@@ -1,0 +1,6 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_account" android:icon="@android:drawable/ic_menu_myplaces" android:title="@string/nav_account" />
+    <item android:id="@+id/nav_contacts" android:icon="@android:drawable/ic_menu_search" android:title="@string/nav_contacts" />
+    <item android:id="@+id/nav_chat" android:icon="@android:drawable/ic_dialog_email" android:title="@string/nav_chat" />
+    <item android:id="@+id/nav_groups" android:icon="@android:drawable/ic_menu_agenda" android:title="@string/nav_groups" />
+</menu>

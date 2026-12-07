@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">StudyTalk</string>
+    <string name="intro">Khởi đầu cho ứng dụng trò chuyện học tập.</string>
+    <string name="nav_account">Tài khoản</string>
+    <string name="nav_contacts">Danh bạ</string>
+    <string name="nav_chat">Trò chuyện</string>
+    <string name="nav_groups">Nhóm &amp; AI</string>
+    <string name="account_description">Khu vực phát triển màn hình tài khoản và hồ sơ.</string>
+    <string name="contacts_description">Khu vực tìm người dùng và xem danh sách hội thoại.</string>
+    <string name="chat_description">Khu vực phát triển màn hình trò chuyện và tin nhắn.</string>
+    <string name="groups_description">Khu vực quản lý nhóm và trợ lý học tập.</string>
+    <string name="placeholder_notice">Đây là khung dự án. Các chức năng chưa được xây dựng.</string>
+</resources>

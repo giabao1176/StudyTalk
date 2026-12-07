@@ -1,0 +1,53 @@
+package vn.edu.course.studytalk.ui;
+
+import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.databinding.ActivityMainBinding;
+import vn.edu.course.studytalk.ui.account.AccountFragment;
+import vn.edu.course.studytalk.ui.chat.ChatFragment;
+import vn.edu.course.studytalk.ui.contacts.ContactsFragment;
+import vn.edu.course.studytalk.ui.groups.GroupsFragment;
+
+public class MainActivity extends AppCompatActivity {
+    private ActivityMainBinding binding;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+
+        binding.bottomNavigation.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            Fragment fragment;
+            if (id == R.id.nav_account) fragment = new AccountFragment();
+            else if (id == R.id.nav_contacts) fragment = new ContactsFragment();
+            else if (id == R.id.nav_chat) fragment = new ChatFragment();
+            else if (id == R.id.nav_groups) fragment = new GroupsFragment();
+            else return false;
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, fragment).commit();
+            return true;
+        });
+        if (savedInstanceState == null) {
+            binding.bottomNavigation.setSelectedItemId(R.id.nav_account);
+            getSupportFragmentManager().executePendingTransactions();
+            if (getSupportFragmentManager().findFragmentById(R.id.fragment_container) == null) {
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, new AccountFragment()).commit();
+            }
+        }
+    }
+}
