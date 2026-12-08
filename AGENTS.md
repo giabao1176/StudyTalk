@@ -51,7 +51,7 @@ Trong Android, nhóm tách theo tính năng như `auth`, `contacts`, `chat`, `gr
 
 ## 6. Giao diện và cách trình bày thống nhất
 
-Nhóm tạo `docs/ui-guidelines.md` trước khi chia màn hình và điền các giá trị đã chốt. Các số dưới đây là gợi ý khởi đầu để cùng quyết định, không phải thiết kế đã được duyệt.
+Nhóm dùng `docs/giao-dien/` để thống nhất giao diện và ghi các giá trị đã chốt. Các số dưới đây là gợi ý khởi đầu để cùng quyết định, không phải thiết kế đã được duyệt.
 
 - Màu: một màu chính, một màu phụ, màu nền, màu chữ và màu lỗi; khai báo bằng theme/colors, không để mỗi màn hình tự chọn màu.
 - Chữ và đơn vị: cùng họ chữ, cấp tiêu đề/nội dung/chú thích; kích thước chữ dùng `sp`, khoảng cách dùng `dp`. Gợi ý khoảng đệm màn hình 16dp, khoảng cách nội dung 8dp hoặc 16dp; chỉ thay đổi khi giao diện cần.
@@ -59,7 +59,7 @@ Nhóm tạo `docs/ui-guidelines.md` trước khi chia màn hình và điền cá
 - Văn bản: tiếng Việt rõ dấu, tài nguyên mặc định và bản dịch có cùng tên/placeholder. Mỗi màn hình hỗ trợ tiếng Việt và tiếng Anh; không khẳng định chuyển ngôn ngữ trong app nếu nhóm mới chỉ hỗ trợ theo thiết bị.
 - Chat: tin của mình căn một phía, tin người khác phía còn lại; hiển thị thời gian và trạng thái gửi nhất quán. Hành động gửi ảnh, tệp, giọng nói và lỗi mạng có thông báo dễ hiểu.
 - Danh sách, biểu tượng và accessibility: có rỗng/tải/lỗi; ảnh hoặc nút chỉ có biểu tượng có mô tả cho trình đọc màn hình; kiểm tra chữ và nút ở màn hình nhỏ, màn hình ngang, cỡ chữ lớn và dark mode nếu nhóm hỗ trợ.
-- Trước khi ghép: chụp ảnh các màn hình, đối chiếu với `docs/ui-guidelines.md` và nhờ một thành viên khác review. Không tự thêm hiệu ứng gây khó dùng hoặc làm khác phong cách chung.
+- Trước khi ghép: chụp ảnh các màn hình, đối chiếu với `docs/giao-dien/quy-uoc.md` và nhờ một thành viên khác review. Không tự thêm hiệu ứng gây khó dùng hoặc làm khác phong cách chung.
 
 ## 7. Hợp đồng dữ liệu, API và tích hợp
 
@@ -84,10 +84,10 @@ Nhóm tạo `docs/ui-guidelines.md` trước khi chia màn hình và điền cá
 
 ## 10. Git và phối hợp bốn người
 
-- Nhánh đề xuất: `feature/auth`, `feature/contacts`, `feature/chat`, `feature/groups-ai`. Mỗi nhánh xuất phát từ `main` cập nhật; nhánh chia nhỏ hơn khi tác vụ lớn.
-- Commit nhỏ, dễ hiểu, ví dụ `feat(auth): add login screen`, `fix(chat): handle retry`, `test(groups): verify access`. Commit và PR phải phản ánh công việc người tạo thực sự thực hiện; không tạo commit hình thức để làm đẹp lịch sử.
+- Nhánh cá nhân: `thanh-hai`, `gia-huy`, `hieu-nhan`, `thanh-nam`. Mỗi nhánh xuất phát từ `main`; thay đổi đưa vào `main` qua PR, không push trực tiếp. Xem `docs/phan-cong.md`.
+- Commit và tiêu đề PR dùng `[dd/mm/yyyy] - Author - Action - Description`, theo `docs/commit-pr.md`. Commit và PR phải phản ánh công việc người tạo thực sự thực hiện; không tạo commit hình thức để làm đẹp lịch sử.
 - Một người làm, người khác review; tác giả chạy kiểm tra phù hợp, cập nhật nhánh và xử lý conflict cùng người liên quan trước khi merge. Không ép push lên nhánh chung hoặc xóa lịch sử khi chưa được nhóm thống nhất.
-- Bảng việc chỉ là phân công ban đầu: A tài khoản; B danh bạ/danh sách hội thoại; C chat và media; D nhóm/AI và hỗ trợ C kết nối, hàng đợi. Mỗi người chịu trách nhiệm giao diện, logic, phần back end liên quan, test và demo. Cả nhóm điều chỉnh khối lượng theo tiến độ thực tế.
+- Phân công theo tên và nội dung hỗ trợ lẫn nhau ở `docs/phan-cong.md`. Mỗi người chịu trách nhiệm giao diện, logic, phần back end liên quan, test và demo. Cả nhóm điều chỉnh khối lượng theo tiến độ thực tế.
 
 ## 11. Các quyết định nhóm phải chốt và cập nhật
 

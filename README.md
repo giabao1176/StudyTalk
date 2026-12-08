@@ -42,6 +42,6 @@ Chuyển tab hiện dùng `FragmentManager` để giữ khung gọn; chưa cài 
 
 ## Làm việc nhóm
 
-Đọc `AGENTS.md`, `docs/ui-guidelines.md` và `docs/api-contract.md` trước khi code. Chốt package, giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Tạo các nhánh riêng cho account, contacts, chat và groups-ai; mỗi người làm giao diện, logic, test và phần API đã phân công. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
+Đọc `AGENTS.md`, `docs/phan-cong.md`, `docs/commit-pr.md`, `docs/giao-dien/` và `docs/api-contract.md` trước khi code. Mỗi bạn làm trên nhánh cá nhân và mở PR vào `main`; chốt giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
 
 **Khai báo dùng AI:** khung Android, các file hướng dẫn và quy tắc trong phiên bản khởi đầu được tạo với sự hỗ trợ của Codex. Nhóm cần xem lại, hiểu, tự kiểm tra, điều chỉnh và cập nhật việc sử dụng AI khi phát triển/nộp bài theo quy định môn học.
