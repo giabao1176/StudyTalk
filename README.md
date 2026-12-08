@@ -44,4 +44,6 @@ Chuyển tab hiện dùng `FragmentManager` để giữ khung gọn; chưa cài 
 
 Đọc `AGENTS.md`, `docs/phan-cong.md`, `docs/commit-pr.md`, `docs/giao-dien/` và `docs/api-contract.md` trước khi code. Mỗi bạn làm trên nhánh cá nhân và mở PR vào `main`; chốt giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
 
+Tiêu đề commit và PR: `[dd/mm/yyyy] - Author - Action - Description`. Ví dụ `[08/12/2026] - GiaHuy - Docs - Update team assignments`. Xem [quy ước commit và PR](docs/commit-pr.md) để cấu hình đúng tên/email Git, kiểm tra file và push lên nhánh cá nhân.
+
 **Khai báo dùng AI:** khung Android, các file hướng dẫn và quy tắc trong phiên bản khởi đầu được tạo với sự hỗ trợ của Codex. Nhóm cần xem lại, hiểu, tự kiểm tra, điều chỉnh và cập nhật việc sử dụng AI khi phát triển/nộp bài theo quy định môn học.

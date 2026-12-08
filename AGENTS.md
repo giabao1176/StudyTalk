@@ -86,6 +86,7 @@ Nhóm dùng `docs/giao-dien/` để thống nhất giao diện và ghi các giá
 
 - Nhánh cá nhân: `thanh-hai`, `gia-huy`, `hieu-nhan`, `thanh-nam`. Mỗi nhánh xuất phát từ `main`; thay đổi đưa vào `main` qua PR, không push trực tiếp. Xem `docs/phan-cong.md`.
 - Commit và tiêu đề PR dùng `[dd/mm/yyyy] - Author - Action - Description`, theo `docs/commit-pr.md`. Commit và PR phải phản ánh công việc người tạo thực sự thực hiện; không tạo commit hình thức để làm đẹp lịch sử.
+- Mỗi người cấu hình Git bằng tên và email GitHub của chính mình. Ngày và chức năng được ghi trong tiêu đề commit/PR; push đưa commit lên nhánh và không có tiêu đề riêng. Review thủ công vì chưa thiết lập kiểm tra tự động.
 - Một người làm, người khác review; tác giả chạy kiểm tra phù hợp, cập nhật nhánh và xử lý conflict cùng người liên quan trước khi merge. Không ép push lên nhánh chung hoặc xóa lịch sử khi chưa được nhóm thống nhất.
 - Phân công theo tên và nội dung hỗ trợ lẫn nhau ở `docs/phan-cong.md`. Mỗi người chịu trách nhiệm giao diện, logic, phần back end liên quan, test và demo. Cả nhóm điều chỉnh khối lượng theo tiến độ thực tế.
 
