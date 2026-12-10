@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Nhóm học tập</string>
+    <string name="groups_sample_notice">Dữ liệu mẫu. Thành viên và nhóm chỉ có trong phiên sử dụng này.</string>
+    <string name="groups_create">Tạo nhóm</string>
+    <string name="groups_cancel">Hủy</string>
+    <string name="groups_empty">Chưa có nhóm nào.</string>
+    <string name="groups_name_hint">Tên nhóm</string>
+    <string name="groups_choose_members">Chọn thành viên</string>
+    <string name="groups_sample_learner">Học viên %1$d</string>
+    <string name="groups_member_summary">Thành viên (%1$d): %2$s</string>
+    <plurals name="groups_selection_count">
+        <item quantity="other">Đã chọn %1$d thành viên</item>
+    </plurals>
+    <string name="groups_error_name">Hãy nhập tên nhóm.</string>
+    <string name="groups_error_selection">Hãy chọn ít nhất một thành viên mẫu.</string>
+    <string name="groups_error_unknown">Hãy chọn thành viên trong danh sách mẫu.</string>
+    <string name="groups_created">Đã tạo nhóm mẫu.</string>
+    <string name="groups_back">Về danh sách nhóm</string>
+    <string name="groups_rename">Đổi tên nhóm</string>
+    <string name="groups_save">Lưu</string>
+    <string name="groups_members">Thành viên</string>
+    <string name="groups_add_members">Thêm thành viên</string>
+    <string name="groups_search">Tìm theo tên hoặc số thứ tự</string>
+    <string name="groups_remove">Xóa</string>
+    <string name="groups_remove_named">Xóa %1$s</string>
+    <string name="groups_add">Thêm</string>
+    <string name="groups_add_named">Thêm %1$s</string>
+    <string name="groups_member_added">Đã thêm thành viên.</string>
+    <string name="groups_already_member">Học viên này đã có trong nhóm.</string>
+    <string name="groups_remove_title">Xóa thành viên?</string>
+    <string name="groups_remove_confirm">Bạn có muốn xóa %1$s khỏi nhóm này?</string>
+    <string name="groups_not_member">Học viên này đã rời danh sách thành viên.</string>
+    <string name="groups_missing">Nhóm mẫu này không còn trong phiên hiện tại.</string>
+    <string name="groups_no_matches">Không tìm thấy học viên phù hợp.</string>
+    <string name="groups_all_added">Tất cả học viên mẫu đã có trong nhóm.</string>
+    <string name="groups_no_members">Nhóm chưa có thành viên.</string>
+    <plurals name="groups_member_count">
+        <item quantity="other">%1$d thành viên</item>
+    </plurals>
+</resources>

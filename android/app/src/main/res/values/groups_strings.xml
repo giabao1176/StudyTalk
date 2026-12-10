@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Study groups</string>
+    <string name="groups_sample_notice">Sample data. Members and groups are available only for this session.</string>
+    <string name="groups_create">Create group</string>
+    <string name="groups_cancel">Cancel</string>
+    <string name="groups_empty">No groups yet.</string>
+    <string name="groups_name_hint">Group name</string>
+    <string name="groups_choose_members">Choose members</string>
+    <string name="groups_sample_learner">Learner %1$d</string>
+    <string name="groups_member_summary">Members (%1$d): %2$s</string>
+    <plurals name="groups_selection_count">
+        <item quantity="one">%1$d member selected</item>
+        <item quantity="other">%1$d members selected</item>
+    </plurals>
+    <string name="groups_error_name">Enter a group name.</string>
+    <string name="groups_error_selection">Choose at least one sample member.</string>
+    <string name="groups_error_unknown">Choose members from the sample list.</string>
+    <string name="groups_created">Sample group created.</string>
+    <string name="groups_back">Back to groups</string>
+    <string name="groups_rename">Rename group</string>
+    <string name="groups_save">Save</string>
+    <string name="groups_members">Members</string>
+    <string name="groups_add_members">Add members</string>
+    <string name="groups_search">Search by name or number</string>
+    <string name="groups_remove">Remove</string>
+    <string name="groups_remove_named">Remove %1$s</string>
+    <string name="groups_add">Add</string>
+    <string name="groups_add_named">Add %1$s</string>
+    <string name="groups_member_added">Member added.</string>
+    <string name="groups_already_member">This learner is already in the group.</string>
+    <string name="groups_remove_title">Remove member?</string>
+    <string name="groups_remove_confirm">Remove %1$s from this group?</string>
+    <string name="groups_not_member">This learner is no longer in the group.</string>
+    <string name="groups_missing">This sample group is no longer available in this session.</string>
+    <string name="groups_no_matches">No learners match your search.</string>
+    <string name="groups_all_added">All sample learners are already in this group.</string>
+    <string name="groups_no_members">This group has no members yet.</string>
+    <plurals name="groups_member_count">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+</resources>
