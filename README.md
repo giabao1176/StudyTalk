@@ -40,8 +40,43 @@ Trong `data/`, `ScreenRepository` là hợp đồng và `SampleScreenRepository`
 
 Chuyển tab hiện dùng `FragmentManager` để giữ khung gọn; chưa cài Jetpack Navigation, Room, Retrofit, WebSocket hay WorkManager. Nhóm sẽ thêm và kiểm tra các thành phần cần thiết khi phát triển thật.
 
-## Làm việc nhóm
+## Bộ công nghệ định hướng của StudyTalk
 
-Đọc `AGENTS.md`, `docs/ui-guidelines.md` và `docs/api-contract.md` trước khi code. Chốt package, giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Tạo các nhánh riêng cho account, contacts, chat và groups-ai; mỗi người làm giao diện, logic, test và phần API đã phân công. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
+Thành Nam ghi lại định hướng đã thông báo cho nhóm theo yêu cầu của Gia Huy. Trên `main` tại `8eb12d8`, ứng dụng có bốn tab, dùng Java/XML, Material 3, View Binding và ví dụ ViewModel–LiveData–Repository. Thư mục `backend/` trên nhánh này mới có README. Ở nhánh riêng `thanh-nam`, Groups đã quản lý nhóm bằng dữ liệu mẫu. Bản thử nghiệm backend giai đoạn 3.2 trong thư mục làm việc của Nam đã chạy `GET /api/health` với SQLite. Ứng dụng Groups vẫn đọc dữ liệu mẫu.
+
+| Thành phần | Định hướng sử dụng |
+| --- | --- |
+| Công cụ và giao diện Android | Phát triển trong Android Studio bằng Java và XML. Dùng Material 3 và View Binding cho màn hình, RecyclerView và DiffUtil để cập nhật danh sách theo ID. Giữ AGP **9.0.1**, Gradle Wrapper **9.1.0**, `minSdk 26`, `compileSdk 36` và `targetSdk 36` theo cấu hình hiện có. |
+| Kiến trúc và dữ liệu cục bộ | Dùng MVVM. ViewModel giữ trạng thái và cung cấp LiveData cho giao diện. Repository phối hợp nguồn mạng với Room trên Android để ứng dụng đọc được dữ liệu đã lưu khi mất mạng. |
+| Backend và REST API | Dùng một backend Node.js với Express 5, lưu dữ liệu chung bằng SQLite trên server. Android dùng Retrofit khai báo REST API, OkHttp gửi HTTP và Gson chuyển đổi JSON. Server phát triển chạy cổng `8080`. Emulator trên cùng máy dùng địa chỉ gốc `http://10.0.2.2:8080/`. |
+| Realtime và gửi lại tin | Dùng WebSocket chuẩn, thư viện `ws` phía Node.js và WebSocket của OkHttp phía Android. Socket.IO nằm ngoài bộ công nghệ đã chọn. Khi mất mạng, lưu tin chờ gửi trong Room và dùng WorkManager để gửi lại với cùng `clientMessageId`. |
+| Xác thực và AI | Dùng JWT Bearer Token cho API được bảo vệ. Android Keystore quản lý khóa dùng để bảo vệ token lưu trên thiết bị. Khi gọi AI API, Android gửi yêu cầu đến backend. Khóa API của nhà cung cấp chỉ được cấu hình phía server. |
+| Kiểm thử | Dùng JUnit cho logic Android và Node.js Test Runner cho API, ràng buộc SQLite và hành vi gửi lại. |
+
+### Căn cứ từ môn học
+
+| Nội dung đề cương và slide do Thành Nam cung cấp | Áp dụng vào đồ án |
+| --- | --- |
+| Chương 12 · Socket Programming và NodeJS | Chọn Node.js để tự xây dựng server và thực hành kết nối socket. |
+| Session 4 · MVVM, Repository và Room | Tách trạng thái màn hình khỏi việc đọc, ghi dữ liệu trên thiết bị. |
+| Session 5 · Retrofit, OkHttp, WebSocket, offline-first và WorkManager | Dùng REST cho yêu cầu có phản hồi, WebSocket cho tin đến khi đang kết nối và hàng đợi bền vững cho tin gửi lúc mất mạng. |
+| Session 6 · Token authentication và Android Keystore | Xác thực yêu cầu bằng token và bảo vệ khóa mã hóa trên Android. |
+
+## Quy ước phối hợp
+
+| Thành viên | Phụ trách |
+| --- | --- |
+| Thanh Hải | Account, xác thực và quản lý phiên. |
+| Gia Huy | Contacts, danh sách hội thoại và điểm mở Chat. |
+| Hiếu Nhân | Chat và multimedia, gồm gửi nhận tin nhắn, ảnh, âm thanh và tệp. |
+| Thành Nam | Groups và AI, phối hợp với Hiếu Nhân về realtime và gửi lại tin khi kết nối được khôi phục. |
+
+Cả bốn người phát triển trên một backend và một mô hình dữ liệu chung. Chat cá nhân và chat nhóm cùng dùng `Conversation` (loại `DIRECT` hoặc `GROUP`), `Membership` (người dùng thuộc hội thoại) và `Message` (tin trong hội thoại). Định hướng cho các ID dùng chung là UUID dạng String. Khi tích hợp, màn hình Groups và danh sách hội thoại sẽ chuyển cùng `conversationId` khi mở Chat.
+
+Mỗi thành viên bổ sung chức năng vào backend chung. Người đề xuất đổi API phối hợp với người phụ trách client và server, ghi thay đổi vào hợp đồng và thống nhất trước khi triển khai. Chi tiết endpoint, dữ liệu gửi/nhận, thời hạn token và quyền quản trị nhóm vẫn chờ cả nhóm duyệt. [Hợp đồng API đang phác thảo](docs/api-contract.md)
+
+Mỗi người làm giao diện, logic, API, kiểm thử và tài liệu của phần được giao trên nhánh riêng. Nhóm đối chiếu các quyết định về kiến trúc và quyền với yêu cầu của giảng viên. Khi đưa cấu hình hoặc dữ liệu kiểm thử lên Git, dùng cấu hình mẫu và dữ liệu giả. Giữ mật khẩu, token, API key, keystore, cấu hình máy cá nhân, `.env`, `node_modules/`, database chứa dữ liệu thật và thư mục build ngoài Git. Mỗi thành viên ghi rõ phần được AI hỗ trợ, phần đã tự kiểm tra và kết quả thực tế trong README hoặc báo cáo theo yêu cầu môn học. [Quy tắc dự án](AGENTS.md) · [Quy ước giao diện](docs/ui-guidelines.md)
+
+**Khai báo AI cho tài liệu này.** Codex hỗ trợ Thành Nam đối chiếu hiện trạng các nhánh, cấu hình Android và soạn phần công nghệ, căn cứ môn học cùng quy ước phối hợp.
 
 **Khai báo dùng AI:** khung Android, các file hướng dẫn và quy tắc trong phiên bản khởi đầu được tạo với sự hỗ trợ của Codex. Nhóm cần xem lại, hiểu, tự kiểm tra, điều chỉnh và cập nhật việc sử dụng AI khi phát triển/nộp bài theo quy định môn học.
