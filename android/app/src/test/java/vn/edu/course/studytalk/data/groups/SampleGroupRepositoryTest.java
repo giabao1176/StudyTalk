@@ -8,8 +8,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import vn.edu.course.studytalk.data.groups.SampleGroupRepository.CreateResult;
-import vn.edu.course.studytalk.data.groups.SampleGroupRepository.EditResult;
+import vn.edu.course.studytalk.data.groups.GroupRepository.CreateResult;
+import vn.edu.course.studytalk.data.groups.GroupRepository.EditResult;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;

@@ -12,7 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import vn.edu.course.studytalk.R;
-import vn.edu.course.studytalk.data.groups.SampleGroupRepository.EditResult;
+import vn.edu.course.studytalk.data.groups.GroupRepository.EditResult;
 
 public final class RemoveGroupMemberDialogFragment extends DialogFragment {
     private static final String ARG_MEMBER_ID = "member_id";

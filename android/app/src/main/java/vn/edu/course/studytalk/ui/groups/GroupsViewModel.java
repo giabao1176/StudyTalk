@@ -6,20 +6,30 @@ import androidx.lifecycle.ViewModel;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
+import vn.edu.course.studytalk.data.groups.GroupRepository;
+import vn.edu.course.studytalk.data.groups.GroupRepository.CreateResult;
+import vn.edu.course.studytalk.data.groups.GroupRepository.EditResult;
 import vn.edu.course.studytalk.data.groups.SampleGroup;
 import vn.edu.course.studytalk.data.groups.SampleGroupRepository;
-import vn.edu.course.studytalk.data.groups.SampleGroupRepository.CreateResult;
-import vn.edu.course.studytalk.data.groups.SampleGroupRepository.EditResult;
 
 public final class GroupsViewModel extends ViewModel {
-    private final SampleGroupRepository repository = new SampleGroupRepository();
-    private final MutableLiveData<List<SampleGroup>> groups =
-            new MutableLiveData<>(repository.getGroups());
+    private final GroupRepository repository;
+    private final MutableLiveData<List<SampleGroup>> groups;
     private final Set<Integer> selectedIds = new HashSet<>();
     private String draftName = "";
     private CreateResult lastResult;
+
+    public GroupsViewModel() {
+        this(new SampleGroupRepository());
+    }
+
+    public GroupsViewModel(GroupRepository repository) {
+        this.repository = Objects.requireNonNull(repository);
+        groups = new MutableLiveData<>(repository.getGroups());
+    }
 
     public LiveData<List<SampleGroup>> getGroups() {
         return groups;

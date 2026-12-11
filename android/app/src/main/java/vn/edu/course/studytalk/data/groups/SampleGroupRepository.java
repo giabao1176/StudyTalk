@@ -11,28 +11,23 @@ import java.util.regex.Pattern;
  * Dữ liệu mẫu trong bộ nhớ của phiên Activity. Các thao tác sửa phục vụ demo.
  * Nhóm có thể rỗng sau khi xóa thành viên cuối. Quyền quản trị và API chờ cả nhóm thống nhất.
  */
-public final class SampleGroupRepository {
-    public enum CreateResult {
-        CREATED, EMPTY_NAME, EMPTY_SELECTION, UNKNOWN_MEMBER
-    }
-
-    public enum EditResult {
-        UPDATED, GROUP_NOT_FOUND, EMPTY_NAME, UNKNOWN_MEMBER, ALREADY_MEMBER, NOT_MEMBER
-    }
-
+public final class SampleGroupRepository implements GroupRepository {
     private static final List<Integer> MEMBER_IDS =
             Collections.unmodifiableList(Arrays.asList(1, 2, 3, 4));
     private static final Pattern EDGE_SPACES = Pattern.compile("^[\\s\\p{Z}]+|[\\s\\p{Z}]+$");
     private final List<SampleGroup> groups = new ArrayList<>();
 
+    @Override
     public List<Integer> getMemberIds() {
         return MEMBER_IDS;
     }
 
+    @Override
     public List<SampleGroup> getGroups() {
         return Collections.unmodifiableList(new ArrayList<>(groups));
     }
 
+    @Override
     public CreateResult createGroup(String rawName, Set<Integer> selectedIds) {
         String name = trimName(rawName);
         if (name.isEmpty()) {
@@ -52,6 +47,7 @@ public final class SampleGroupRepository {
         return CreateResult.CREATED;
     }
 
+    @Override
     public SampleGroup getGroup(int groupId) {
         for (SampleGroup group : groups) {
             if (group.getId() == groupId) {
@@ -61,6 +57,7 @@ public final class SampleGroupRepository {
         return null;
     }
 
+    @Override
     public EditResult renameGroup(int groupId, String rawName) {
         SampleGroup group = getGroup(groupId);
         if (group == null) {
@@ -73,6 +70,7 @@ public final class SampleGroupRepository {
         return replaceGroup(group, name, group.getMemberIds());
     }
 
+    @Override
     public EditResult addMember(int groupId, int memberId) {
         SampleGroup group = getGroup(groupId);
         if (group == null) {
@@ -90,6 +88,7 @@ public final class SampleGroupRepository {
         return replaceGroup(group, group.getName(), members);
     }
 
+    @Override
     public EditResult removeMember(int groupId, int memberId) {
         SampleGroup group = getGroup(groupId);
         if (group == null) {

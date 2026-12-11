@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import vn.edu.course.studytalk.R;
-import vn.edu.course.studytalk.data.groups.SampleGroupRepository.CreateResult;
+import vn.edu.course.studytalk.data.groups.GroupRepository.CreateResult;
 import vn.edu.course.studytalk.databinding.DialogCreateGroupBinding;
 
 public final class CreateGroupDialogFragment extends DialogFragment {

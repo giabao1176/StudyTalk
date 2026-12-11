@@ -14,7 +14,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.groups.SampleGroup;
-import vn.edu.course.studytalk.data.groups.SampleGroupRepository.EditResult;
+import vn.edu.course.studytalk.data.groups.GroupRepository.EditResult;
 import vn.edu.course.studytalk.databinding.DialogRenameGroupBinding;
 
 public final class RenameGroupDialogFragment extends DialogFragment {
