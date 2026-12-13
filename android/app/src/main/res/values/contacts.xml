@@ -1,0 +1,16 @@
+<resources>
+    <string name="contacts_title">Find people</string>
+    <string name="contacts_demo_notice">Demo data only. Contacts are cleared when the app process stops. Try 0900000001.</string>
+    <string name="contacts_phone_hint">Phone number</string>
+    <string name="contacts_search">Search</string>
+    <string name="contacts_add">Add contact</string>
+    <string name="contacts_search_hint">Enter a 10-digit phone number starting with 0.</string>
+    <string name="contacts_invalid_phone">Enter 10 digits starting with 0.</string>
+    <string name="contacts_not_found">No user found in the demo data.</string>
+    <string name="contacts_found">User found in demo data.</string>
+    <string name="contacts_added">Contact added to the demo list.</string>
+    <string name="contacts_already_added">This contact is already in the list.</string>
+    <string name="contacts_list_title">Demo contacts</string>
+    <string name="contacts_empty">No contacts added yet.</string>
+    <string name="contact_item_format">%1$s · %2$s</string>
+</resources>

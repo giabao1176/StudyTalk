@@ -1,0 +1,16 @@
+<resources>
+    <string name="contacts_title">Tìm người dùng</string>
+    <string name="contacts_demo_notice">Dữ liệu thử nghiệm, danh bạ sẽ mất khi ứng dụng kết thúc. Thử số 0900000001.</string>
+    <string name="contacts_phone_hint">Số điện thoại</string>
+    <string name="contacts_search">Tìm kiếm</string>
+    <string name="contacts_add">Thêm liên hệ</string>
+    <string name="contacts_search_hint">Nhập số điện thoại có 10 chữ số, bắt đầu bằng 0.</string>
+    <string name="contacts_invalid_phone">Hãy nhập 10 chữ số, bắt đầu bằng 0.</string>
+    <string name="contacts_not_found">Không tìm thấy người dùng trong dữ liệu thử nghiệm.</string>
+    <string name="contacts_found">Đã tìm thấy người dùng thử nghiệm.</string>
+    <string name="contacts_added">Đã thêm vào danh bạ thử nghiệm.</string>
+    <string name="contacts_already_added">Liên hệ này đã có trong danh bạ.</string>
+    <string name="contacts_list_title">Danh bạ thử nghiệm</string>
+    <string name="contacts_empty">Chưa có liên hệ nào.</string>
+    <string name="contact_item_format">%1$s · %2$s</string>
+</resources>
