@@ -1,0 +1,26 @@
+<resources>
+    <string name="ac_login">Đăng nhập</string>
+    <string name="ac_register">Tạo tài khoản</string>
+    <string name="ac_profile">Hồ sơ của tôi</string>
+    <string name="ac_switch">Đã có tài khoản? Đăng nhập</string>
+    <string name="ac_phone">Số điện thoại</string>
+    <string name="ac_name">Tên hiển thị</string>
+    <string name="ac_pass">Mật khẩu</string>
+    <string name="ac_logout">Đăng xuất</string>
+    <string name="ac_save">Lưu thay đổi</string>
+    <string name="ac_again">Thử lại</string>
+    <string name="ac_loading">Đang xử lý…</string>
+    <string name="ac_network">Không thể hoàn tất. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="ac_local">Đã đăng xuất trên máy này. Máy chủ chưa xác nhận thu hồi phiên.</string>
+    <string name="ac_bad_phone">Nhập 10 chữ số bắt đầu bằng 0.</string>
+    <string name="ac_bad_pass">Mật khẩu cần từ 8 đến 128 ký tự.</string>
+    <string name="ac_bad_name">Tên hiển thị cần từ 1 đến 60 ký tự.</string>
+    <string name="ac_wrong">Sai số điện thoại hoặc mật khẩu.</string>
+    <string name="ac_expired">Phiên đã hết hạn. Vui lòng đăng nhập lại.</string>
+    <string name="ac_duplicate">Số điện thoại này đã được đăng ký.</string>
+    <string name="ac_limit">Thử quá nhiều lần. Vui lòng đợi một phút.</string>
+    <string name="ac_saved">Đã lưu thay đổi.</string>
+    <string name="ac_unreachable">Không kết nối được máy chủ StudyTalk. Kiểm tra kết nối.</string>
+    <string name="ac_storage">Không đọc được phiên bảo mật. Hãy đăng xuất rồi thử lại.</string>
+    <string name="ac_server">Máy chủ không xử lý được yêu cầu. Vui lòng thử lại sau.</string>
+</resources>
