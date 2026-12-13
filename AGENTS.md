@@ -51,7 +51,7 @@ Trong Android, nhóm tách theo tính năng như `auth`, `contacts`, `chat`, `gr
 
 ## 6. Giao diện và cách trình bày thống nhất
 
-Nhóm dùng `docs/giao-dien/` để thống nhất giao diện và ghi các giá trị đã chốt. Các số dưới đây là gợi ý khởi đầu để cùng quyết định, không phải thiết kế đã được duyệt.
+Giao diện chung lấy cảm hứng Auralis: đọc `docs/giao-dien/quy-uoc.md` và dùng `android/app/src/main/res/values/study_design.xml`, `themes.xml`. Theme hiện sáng, dùng font hệ thống; chưa khẳng định hỗ trợ giao diện tối. Đối chiếu giao diện trên thiết bị nhỏ, cỡ chữ lớn và chia sẻ ảnh khi review. Điều chỉnh màn hình hiện có mà không ghi đè logic của thành viên khác.
 
 - Màu: một màu chính, một màu phụ, màu nền, màu chữ và màu lỗi; khai báo bằng theme/colors, không để mỗi màn hình tự chọn màu.
 - Chữ và đơn vị: cùng họ chữ, cấp tiêu đề/nội dung/chú thích; kích thước chữ dùng `sp`, khoảng cách dùng `dp`. Gợi ý khoảng đệm màn hình 16dp, khoảng cách nội dung 8dp hoặc 16dp; chỉ thay đổi khi giao diện cần.
@@ -85,6 +85,8 @@ Nhóm dùng `docs/giao-dien/` để thống nhất giao diện và ghi các giá
 ## 10. Git và phối hợp bốn người
 
 - Nhánh cá nhân: `thanh-hai`, `gia-huy`, `hieu-nhan`, `thanh-nam`. Mỗi nhánh xuất phát từ `main`; thay đổi đưa vào `main` qua PR, không push trực tiếp. Xem `docs/phan-cong.md`.
+- Ưu tiên chỉ dùng bốn nhánh cá nhân và `main`; không tự tạo thêm nhánh công việc. Nhánh phát sinh trước đó không phải nguồn sự thật chung; không xóa nhánh của người khác hoặc nhánh có công việc chưa tích hợp. Trước khi bắt đầu và sau mỗi lần `main` thay đổi: lưu/commit công việc, `git fetch origin`, rồi `git merge origin/main` trên nhánh cá nhân; xử lý xung đột theo nội dung thực tế, chạy kiểm tra và push nhánh cá nhân.
+- `main` là nguồn chung sau khi PR được merge. Các AI phải đọc `AGENTS.md`, quy ước giao diện, mã, thay đổi liên quan trên `main` và nhánh cá nhân trước khi viết; không coi dữ liệu giả, đề xuất API hoặc code ở nhánh chưa merge là chức năng đã tích hợp. Phối hợp và cập nhật hợp đồng khi đổi model, ID, điều hướng, endpoint, xác thực hoặc cấu hình chung; không âm thầm tạo bản sao không tương thích.
 - Commit và tiêu đề PR dùng `[dd/mm/yyyy] - Author - Action - Description`, theo `docs/commit-pr.md`. Commit và PR phải phản ánh công việc người tạo thực sự thực hiện; không tạo commit hình thức để làm đẹp lịch sử.
 - Mỗi người cấu hình Git bằng tên và email GitHub của chính mình. Ngày và chức năng được ghi trong tiêu đề commit/PR; push đưa commit lên nhánh và không có tiêu đề riêng. Review thủ công vì chưa thiết lập kiểm tra tự động.
 - Một người làm, người khác review; tác giả chạy kiểm tra phù hợp, cập nhật nhánh và xử lý conflict cùng người liên quan trước khi merge. Không ép push lên nhánh chung hoặc xóa lịch sử khi chưa được nhóm thống nhất.
@@ -92,6 +94,8 @@ Nhóm dùng `docs/giao-dien/` để thống nhất giao diện và ghi các giá
 
 ## 11. Các quyết định nhóm phải chốt và cập nhật
 
+- Tại lần kiểm tra ngày 13/12/2026, `main` có theme Auralis nhưng chưa tích hợp chức năng account, contacts, nhóm hay chat thật. Nhánh `thanh-hai` có API account thử nghiệm Node và SQLite; `thanh-nam` có nhóm dùng dữ liệu mẫu; `gia-huy` có danh bạ/hội thoại mẫu. Nhánh `docs/tech-stack` nêu định hướng Express 5, SQLite, Retrofit, Room và WebSocket; các nội dung này chưa đồng nghĩa đã triển khai hoặc toàn nhóm đã chốt. Kiểm tra lại `main` và PR hiện hành trước khi dựa vào mốc này.
+- Khi tích hợp: Account cung cấp định danh và phiên; Contacts cung cấp người dùng và điểm mở hội thoại; Groups và Contacts cần phối hợp với Chat của Nhân về `conversationId`. Hiện chưa chốt hợp đồng, trạng thái phiên, bảo mật và cách mở Chat; thảo luận và ghi API trước khi thay dữ liệu mẫu bằng dữ liệu thật.
 - [ ] Ngôn ngữ back end, framework, database server, cách chạy và lưu tệp.
 - [ ] Tên package, cấu trúc thư mục, phiên bản SDK/JDK/Gradle và thư viện đã kiểm tra tương thích.
 - [ ] Màu, font, nút, khoảng cách, chuỗi, ví dụ giao diện và cách chuyển ngôn ngữ.

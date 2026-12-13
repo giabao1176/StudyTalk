@@ -54,7 +54,7 @@ Các bạn khác thay tên, ngày, nội dung và nhánh bằng công việc th�
 
 ## Nhánh và PR
 
-Mỗi bạn làm trên nhánh cá nhân trong [phân công](phan-cong.md), rồi mở PR trực tiếp vào `main`. Chọn người khác review, sửa góp ý, kiểm tra và merge theo thống nhất nhóm. Phần việc lớn có thể chia nhánh nhỏ nếu cả nhóm đồng ý; PR vẫn nêu rõ nhánh đích.
+Mỗi bạn làm trên nhánh cá nhân trong [phân công](phan-cong.md), rồi mở PR trực tiếp vào `main`. Chọn người khác review, sửa góp ý, kiểm tra và merge theo thống nhất nhóm. Ưu tiên chỉ dùng bốn nhánh cá nhân và `main`; không tự tạo thêm nhánh cho tác vụ. Đồng bộ `origin/main` vào nhánh của mình trước khi tích hợp, xử lý conflict và kiểm tra lại.
 
 Trong PR ghi: **Mục đích**; **Thay đổi** và luồng ảnh hưởng; **Kiểm chứng** gồm lệnh/kịch bản, kết quả thực tế, phần chưa chạy hoặc bị chặn; ảnh nếu thay đổi giao diện; ghi nhận việc dùng AI khi có.
 
