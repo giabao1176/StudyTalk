@@ -1,5 +1,6 @@
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/contact_text" android:layout_width="match_parent"
     android:layout_height="wrap_content" android:minHeight="48dp"
-    android:gravity="center_vertical" android:padding="8dp"
+    android:gravity="center_vertical" android:padding="@dimen/study_space_medium"
+    android:background="@drawable/study_contact_background"
     android:textAppearance="?attr/textAppearanceBodyLarge" />
