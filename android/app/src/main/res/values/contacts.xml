@@ -13,4 +13,9 @@
     <string name="contacts_list_title">Demo contacts</string>
     <string name="contacts_empty">No contacts added yet.</string>
     <string name="contact_item_format">%1$s · %2$s</string>
+    <string name="contact_open_conversation">Open a sample conversation with %1$s, %2$s</string>
+    <string name="conversations_title">Sample conversations</string>
+    <string name="conversations_empty">No sample conversations yet. Tap a contact to create one.</string>
+    <string name="conversation_with">Conversation with %1$s</string>
+    <string name="conversation_demo_notice">Sample conversation opened. Sending messages is not connected yet; this is not a real chat. Data is cleared when the app process stops.</string>
 </resources>

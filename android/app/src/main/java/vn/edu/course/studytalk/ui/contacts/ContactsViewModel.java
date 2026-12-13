@@ -8,10 +8,14 @@ import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.contacts.Contact;
 import vn.edu.course.studytalk.data.contacts.ContactRepository;
 import vn.edu.course.studytalk.data.contacts.SampleContactRepository;
+import vn.edu.course.studytalk.data.conversations.Conversation;
+import vn.edu.course.studytalk.data.conversations.ConversationRepository;
+import vn.edu.course.studytalk.data.conversations.SampleConversationRepository;
 
 /** ViewModel giữ danh bạ thử nghiệm khi chuyển tab hoặc xoay. */
 public final class ContactsViewModel extends ViewModel {
     private final ContactRepository repository;
+    private final ConversationRepository conversations = new SampleConversationRepository();
     private final MutableLiveData<State> state = new MutableLiveData<>();
     public ContactsViewModel() { this(new SampleContactRepository()); }
     ContactsViewModel(ContactRepository repository) {
@@ -19,6 +23,12 @@ public final class ContactsViewModel extends ViewModel {
         state.setValue(new State(null, false, R.string.contacts_search_hint, repository.getContacts()));
     }
     public LiveData<State> getState() { return state; }
+    public Conversation openDirectConversation(Contact contact) {
+        return conversations.getOrCreateDirect(contact);
+    }
+    public List<Conversation> getConversations() {
+        return conversations.getConversations();
+    }
     public void clearSearch() {
         state.setValue(new State(null, false, R.string.contacts_search_hint, repository.getContacts()));
     }

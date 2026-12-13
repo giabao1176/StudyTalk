@@ -21,6 +21,9 @@
         android:layout_height="wrap_content" android:layout_marginTop="8dp" />
     <Button android:id="@+id/button_add" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:enabled="false" android:text="@string/contacts_add" />
+    <Button android:id="@+id/button_conversations" android:layout_width="match_parent"
+        android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"
+        android:text="@string/conversations_title" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:text="@string/contacts_list_title"
         android:textAppearance="?attr/textAppearanceTitleMedium" />
