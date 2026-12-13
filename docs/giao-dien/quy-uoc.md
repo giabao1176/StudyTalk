@@ -36,4 +36,12 @@ Khoảng cách thường dùng là 8, 16 và 24dp qua `study_space_small`, `stud
 | Nhân | Dùng theme chung cho danh sách tin và màn chat; thiết kế hai kiểu bong bóng theo quy tắc trên. |
 | Nam | Áp dụng cho danh sách, tạo/sửa nhóm và trợ lý AI; giữ các trạng thái và thao tác đã có. |
 
-Nhánh `gia-huy` đang chứa bộ tài nguyên này. Để các nhánh khác có cùng phiên bản, cần đưa thay đổi dùng chung vào `main` qua PR và review, sau đó mỗi bạn đồng bộ `main` vào nhánh của mình; tự chỉnh phần màn hình của mình và xử lý xung đột cùng người liên quan. Việc có tài liệu/theme trên nhánh này chưa có nghĩa các nhánh khác đã được cập nhật.
+Đưa thay đổi dùng chung vào `main` qua PR và review. Sau khi PR được merge, mỗi bạn lưu hoặc commit công việc đang làm, rồi mở Terminal tại thư mục gốc repository và chạy:
+
+```bash
+git switch ten-nhanh-cua-ban
+git fetch origin
+git merge origin/main
+```
+
+Thay `ten-nhanh-cua-ban` bằng `thanh-hai`, `gia-huy`, `hieu-nhan` hoặc `thanh-nam`. Nếu có conflict, đọc các phần Git đánh dấu và phối hợp với người liên quan; sau khi giải quyết, chạy `git add` trên các file đã sửa rồi `git commit` để hoàn tất merge. Mở lại dự án Android, kiểm tra màn hình của mình và chạy test/build trước khi `git push origin ten-nhanh-cua-ban`. Không force-push hoặc tự ghi đè thay đổi của bạn khác. Nếu chưa merge PR vào `main` thì các lệnh trên chưa đưa bộ giao diện mới về.
