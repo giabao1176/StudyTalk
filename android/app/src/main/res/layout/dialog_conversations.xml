@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="@dimen/study_space_medium">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/conversations_demo_label" android:textColor="@color/study_secondary" />
+    <TextView android:id="@+id/conversations_empty" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="@dimen/study_space_medium"
+        android:text="@string/conversations_empty" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/conversation_list"
+        android:layout_width="match_parent" android:layout_height="240dp"
+        android:layout_marginTop="@dimen/study_space_small" />
+</LinearLayout>

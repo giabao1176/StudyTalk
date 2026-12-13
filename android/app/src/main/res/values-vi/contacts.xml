@@ -15,6 +15,7 @@
     <string name="contact_item_format">%1$s · %2$s</string>
     <string name="contact_open_conversation">Mở hội thoại thử nghiệm với %1$s, %2$s</string>
     <string name="conversations_title">Hội thoại thử nghiệm</string>
+    <string name="conversations_demo_label">Danh sách thử nghiệm lưu tạm trong bộ nhớ, chưa đồng bộ lên máy chủ.</string>
     <string name="conversations_empty">Chưa có hội thoại thử nghiệm. Nhấn vào một liên hệ để tạo.</string>
     <string name="conversation_with">Hội thoại với %1$s</string>
     <string name="conversation_demo_notice">Đã mở hội thoại thử nghiệm. Chức năng gửi tin nhắn chưa được kết nối; đây chưa phải cuộc trò chuyện thật. Dữ liệu sẽ mất khi tiến trình ứng dụng kết thúc.</string>

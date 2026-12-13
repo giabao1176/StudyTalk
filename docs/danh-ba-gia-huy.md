@@ -6,7 +6,7 @@
 - Dữ liệu mẫu: `0900000001`, `0900000002` và `0900000003`. Nhập một số, nhấn **Tìm kiếm**, sau đó nhấn **Thêm liên hệ**.
 - `ContactsFragment` nhận thao tác và hiển thị; `ContactsViewModel` quản lý trạng thái; `ContactRepository` là hợp đồng truy cập dữ liệu; `SampleContactRepository` hiện cung cấp dữ liệu mẫu. Danh sách hiển thị bằng RecyclerView.
 - Danh bạ hiện nằm trong bộ nhớ của ứng dụng, không phải cơ sở dữ liệu; sẽ mất khi tiến trình ứng dụng kết thúc. ViewModel giữ trạng thái khi đổi cấu hình thông thường, chẳng hạn xoay màn hình.
-- Sau khi thêm liên hệ, nhấn vào liên hệ để tạo hoặc mở hội thoại cá nhân thử nghiệm. Nút **Hội thoại thử nghiệm** mở danh sách đã tạo; chọn cùng một người nhiều lần không tạo bản trùng. Hộp thoại hiện chỉ xác nhận hội thoại mẫu, chưa phải màn hình gửi tin nhắn.
+- Sau khi thêm liên hệ, nhấn vào liên hệ để tạo hoặc mở hội thoại cá nhân thử nghiệm. Nút **Hội thoại thử nghiệm** mở danh sách đã tạo bằng RecyclerView; chọn cùng một người nhiều lần không tạo bản trùng. Hộp thoại hiện chỉ xác nhận hội thoại mẫu, chưa phải màn hình gửi tin nhắn.
 
 ## Cần tiếp tục và phối hợp
 

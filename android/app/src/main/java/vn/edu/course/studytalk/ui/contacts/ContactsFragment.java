@@ -14,7 +14,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.databinding.FragmentContactsBinding;
-import java.util.List;
 import vn.edu.course.studytalk.data.conversations.Conversation;
 
 public final class ContactsFragment extends Fragment {
@@ -40,7 +39,8 @@ public final class ContactsFragment extends Fragment {
         });
         binding.buttonSearch.setOnClickListener(v -> model.search(binding.phoneInput.getText().toString()));
         binding.buttonAdd.setOnClickListener(v -> model.add());
-        binding.buttonConversations.setOnClickListener(v -> showConversations(model));
+        binding.buttonConversations.setOnClickListener(v ->
+                new ConversationListDialogFragment().show(getChildFragmentManager(), "conversations"));
         model.getState().observe(getViewLifecycleOwner(), current -> {
             binding.searchStatus.setText(current.messageRes);
             binding.buttonAdd.setEnabled(current.found != null && !current.alreadyAdded);
@@ -49,20 +49,6 @@ public final class ContactsFragment extends Fragment {
             binding.searchResult.setText(current.found == null ? "" :
                     getString(R.string.contact_item_format, current.found.name, current.found.phone));
         });
-    }
-
-    private void showConversations(ContactsViewModel model) {
-        List<Conversation> conversations = model.getConversations();
-        if (conversations.isEmpty()) {
-            new AlertDialog.Builder(requireContext()).setTitle(R.string.conversations_title)
-                    .setMessage(R.string.conversations_empty).setPositiveButton(android.R.string.ok, null).show();
-            return;
-        }
-        String[] names = new String[conversations.size()];
-        for (int i = 0; i < conversations.size(); i++) names[i] = conversations.get(i).contactName;
-        new AlertDialog.Builder(requireContext()).setTitle(R.string.conversations_title)
-                .setItems(names, (dialog, which) -> showConversation(conversations.get(which)))
-                .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void showConversation(Conversation conversation) {
