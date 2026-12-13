@@ -1,0 +1,16 @@
+<resources>
+    <color name="study_background">#F7F7F5</color>
+    <color name="study_panel">#F3F2EF</color>
+    <color name="study_card">#FCFCFB</color>
+    <color name="study_border">#E7E7E4</color>
+    <color name="study_primary">#111111</color>
+    <color name="study_on_primary">#FFFFFF</color>
+    <color name="study_text">#111111</color>
+    <color name="study_secondary">#616161</color>
+    <color name="study_error">#BA1A1A</color>
+    <dimen name="study_space_small">8dp</dimen>
+    <dimen name="study_space_medium">16dp</dimen>
+    <dimen name="study_space_large">24dp</dimen>
+    <dimen name="study_corner_card">24dp</dimen>
+    <dimen name="study_corner_control">12dp</dimen>
+</resources>
