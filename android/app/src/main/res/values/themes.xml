@@ -1,3 +1,18 @@
 <resources>
-    <style name="Theme.StudyTalk" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.StudyTalk" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/study_primary</item>
+        <item name="colorOnPrimary">@color/study_on_primary</item>
+        <item name="colorSecondary">@color/study_secondary</item>
+        <item name="colorSurface">@color/study_background</item>
+        <item name="colorOnSurface">@color/study_text</item>
+        <item name="android:colorBackground">@color/study_background</item>
+        <item name="android:statusBarColor">@color/study_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="materialButtonStyle">@style/Widget.StudyTalk.Button</item>
+    </style>
+    <style name="Widget.StudyTalk.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">@dimen/study_corner_control</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
 </resources>
