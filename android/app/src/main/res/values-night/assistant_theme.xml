@@ -1,0 +1,16 @@
+<resources>
+    <style name="Theme.StudyTalk.Groups" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#F7F7F5</item>
+        <item name="colorOnPrimary">#191A1C</item>
+        <item name="colorSurface">#191A1C</item>
+        <item name="colorOnSurface">#F7F7F5</item>
+        <item name="colorSurfaceContainerLow">#222326</item>
+        <item name="colorSurfaceContainerHigh">#26272A</item>
+        <item name="colorSurfaceVariant">#26272A</item>
+        <item name="colorOnSurfaceVariant">#CECED1</item>
+        <item name="colorOutlineVariant">#47474B</item>
+        <item name="colorSecondaryContainer">#EBEBE7</item>
+        <item name="colorOnSecondaryContainer">#161719</item>
+        <item name="materialButtonStyle">@style/Widget.StudyTalk.Button</item>
+    </style>
+</resources>
