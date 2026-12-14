@@ -1,0 +1,48 @@
+<resources>
+    <!-- Scoped to Groups and its assistant. The shared Activity keeps Theme.StudyTalk. -->
+    <style name="GroupsCard" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="cardCornerRadius">@dimen/study_corner_card</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="GroupsIcon" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="iconSize">22dp</item>
+    </style>
+
+    <style name="GroupsField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/study_corner_control</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/study_corner_control</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/study_corner_control</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/study_corner_control</item>
+        <item name="boxStrokeColor">@color/groups_outline</item>
+    </style>
+
+    <style name="GroupsSecondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">@dimen/study_corner_control</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="GroupsTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="GroupsNotice" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/study_space_small</item>
+        <item name="android:background">@drawable/groups_notice</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+    </style>
+</resources>

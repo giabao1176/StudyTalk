@@ -1,194 +1,188 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { existsSync, readFileSync } = require('node:fs');
+const { existsSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
-const { randomUUID } = require('node:crypto');
+const { randomBytes, randomUUID } = require('node:crypto');
+const { accountApi } = require('../account/server.cjs');
 const { openDatabase } = require('../database/open');
-const { seedDemo } = require('../database/seed-demo');
 const { tempDatabasePath } = require('./temp-db');
+const { testUser, testSettings, withServer } = require('./http');
 
-test('creates all five tables and preserves data when reopened', t => {
-    const filename = tempDatabasePath(t);
-    const id = randomUUID();
-    let db = openDatabase(filename);
-    try {
-        const tables = db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name").all();
-        assert.deepEqual(tables.map(row => row.name), [
-            'attachments', 'conversations', 'memberships', 'messages', 'users'
-        ]);
-        assert.equal(db.prepare('SELECT count(*) AS n FROM users').get().n, 0);
-        db.prepare('INSERT INTO users (id, display_name) VALUES (?, ?)').run(id, "Test O'Brien");
-    } finally {
-        db.close();
-    }
-    assert.ok(existsSync(filename));
-    db = openDatabase(filename);
-    try {
-        assert.equal(db.prepare('SELECT display_name FROM users WHERE id = ?').get(id).display_name, "Test O'Brien");
-        assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
-    } finally {
-        db.close();
-    }
-});
-
-test('independent paths keep test fixtures out of another database', t => {
-    const first = openDatabase(tempDatabasePath(t));
-    const second = openDatabase(tempDatabasePath(t));
-    try {
-        seedDemo(first);
-        assert.equal(first.prepare('SELECT count(*) AS n FROM users').get().n, 2);
-        assert.equal(second.prepare('SELECT count(*) AS n FROM users').get().n, 0);
-    } finally {
-        first.close();
-        second.close();
-    }
-});
-
-test('does not initialize a second user directory in an existing unversioned database', t => {
-    const filename = tempDatabasePath(t);
-    const db = new DatabaseSync(filename);
-    db.exec('CREATE TABLE account_users (id TEXT PRIMARY KEY)');
-    db.close();
-    assert.throws(() => openDatabase(filename).close(), /unversioned/);
-    const original = new DatabaseSync(filename, { readOnly: true });
-    try {
-        assert.equal(original.prepare('PRAGMA user_version').get().user_version, 0);
-        const tables = original.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all();
-        assert.deepEqual(tables.map(row => row.name), ['account_users']);
-    } finally {
-        original.close();
-    }
-});
-
-test('refuses an incomplete schema even if the health query could read users', t => {
-    const filename = tempDatabasePath(t);
-    const db = openDatabase(filename);
-    db.exec('DROP TABLE attachments');
-    db.close();
-    assert.throws(() => openDatabase(filename).close(), /attachments/);
-});
-
-test('refuses a v2 database missing a validation trigger', t => {
-    const filename = tempDatabasePath(t);
-    const db = openDatabase(filename);
-    db.exec('DROP TRIGGER check_attachments_UPDATE');
-    db.close();
-    assert.throws(() => openDatabase(filename).close(), /Missing StudyTalk trigger/);
-});
-
-function createV1Database(filename) {
-    const db = new DatabaseSync(filename);
-    db.exec(readFileSync(path.join(__dirname, '../database/schema.sql'), 'utf8'));
-    db.exec('PRAGMA user_version = 1');
-    seedDemo(db);
-    return db;
+function backups(filename) {
+    const directory = path.dirname(filename);
+    return readdirSync(directory).filter(name => name.startsWith('test.sqlite.before-groups-'))
+        .map(name => path.join(directory, name));
 }
 
-test('upgrades a populated v1 file once and preserves its memberships', t => {
-    const filename = tempDatabasePath(t);
-    const db = createV1Database(filename);
-    const query = 'SELECT * FROM memberships ORDER BY user_id';
-    const original = db.prepare(query).all();
-    db.close();
-    for (let i = 0; i < 2; i++) {
-        const upgraded = openDatabase(filename);
-        try {
-            assert.equal(upgraded.prepare('PRAGMA user_version').get().user_version, 2);
-            assert.deepEqual(upgraded.prepare(query).all(), original);
-            assert.deepEqual(upgraded.prepare('PRAGMA foreign_key_check').all(), []);
-            assert.throws(() => upgraded.prepare('UPDATE users SET display_name = ?').run('\t'), /display_name/);
-        } finally {
-            upgraded.close();
-        }
-    }
-});
-
-test('invalid legacy data rolls back the migration and leaves v1 intact', t => {
-    const filename = tempDatabasePath(t);
-    const db = createV1Database(filename);
-    db.prepare('UPDATE conversations SET name = ?').run('\u00a0');
-    db.close();
-    assert.throws(() => openDatabase(filename).close(), /Invalid conversations.name/);
-    const original = new DatabaseSync(filename, { readOnly: true });
+// Prepare an Account-only database through Hai's unmodified registration handler.
+async function createAccountOnly(filename, key) {
+    const db = new DatabaseSync(filename);
     try {
-        assert.equal(original.prepare('PRAGMA user_version').get().user_version, 1);
-        assert.equal(original.prepare('SELECT name FROM conversations').get().name, '\u00a0');
-        assert.equal(original.prepare("SELECT count(*) AS n FROM sqlite_schema WHERE type = 'trigger'").get().n, 0);
-    } finally {
-        original.close();
-    }
-});
-
-test('rejects an unsupported schema version without altering existing data', t => {
-    const filename = tempDatabasePath(t);
-    const db = openDatabase(filename);
-    try {
-        db.exec('PRAGMA user_version = 99');
+        let result;
+        await accountApi(db, key).handler({
+            method: 'POST', url: '/api/account/register', headers: {},
+            socket: { remoteAddress: '127.0.0.1' }, body: testUser(1, 'An')
+        }, {
+            writeHead(status) { assert.equal(status, 201); },
+            end(json) { result = JSON.parse(json); }
+        });
+        return result;
     } finally {
         db.close();
     }
-    assert.throws(() => openDatabase(filename), /Unsupported StudyTalk database schema version: 99/);
-    const reopened = new DatabaseSync(filename);
+}
+
+test('upgrades a populated Account file once, retaining the original user, password and session', async t => {
+    const settings = testSettings(t);
+    const file = settings.databasePath;
+    const account = await createAccountOnly(file, settings.jwtSecret);
+    const snapshot = db => ({
+        users: db.prepare('SELECT * FROM account_users').all(),
+        sessions: db.prepare('SELECT * FROM account_sessions').all()
+    });
+    const original = new DatabaseSync(file, { readOnly: true });
+    const before = snapshot(original);
+    original.close();
+    for (let i = 0; i < 2; i++) {
+        await withServer(settings, async call => {
+            const me = await call('GET', '/account/me', 200, account.token);
+            assert.deepEqual(me.user, account.user);
+        });
+        const db = new DatabaseSync(file, { readOnly: true });
+        try {
+            assert.deepEqual(snapshot(db), before);
+            assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+            assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+        } finally {
+            db.close();
+        }
+    }
+    assert.equal(backups(file).length, 1);
+    const backup = new DatabaseSync(backups(file)[0], { readOnly: true });
     try {
-        assert.equal(reopened.prepare('PRAGMA user_version').get().user_version, 99);
+        assert.deepEqual(snapshot(backup), before);
+        assert.equal(backup.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'memberships'").get(), undefined);
+    } finally {
+        backup.close();
+    }
+});
+
+test('a failed upgrade rolls back DDL without losing existing Account sessions', async t => {
+    const file = tempDatabasePath(t);
+    const key = randomBytes(32);
+    const existing = await createAccountOnly(file, key);
+    const db = new DatabaseSync(file);
+    db.exec('CREATE INDEX memberships_by_user ON account_users(phone)');
+    db.close();
+    assert.throws(() => openDatabase(file, key), /already exists/);
+    const reopened = new DatabaseSync(file);
+    try {
+        const session = accountApi(reopened, key).authenticate('Bearer ' + existing.token);
+        assert.equal(session.userId, existing.user.id);
+        assert.equal(reopened.prepare("SELECT 1 FROM sqlite_schema WHERE name='conversations'").get(), undefined);
     } finally {
         reopened.close();
     }
 });
 
-test('demo seed is repeatable and memberships require existing users and conversations', t => {
-    const db = openDatabase(':memory:');
-    t.after(() => db.close());
-    seedDemo(db);
-    seedDemo(db);
-    assert.equal(db.prepare('SELECT count(*) AS n FROM memberships').get().n, 2);
-    const { conversation_id, user_id } = db.prepare('SELECT * FROM memberships LIMIT 1').get();
-    const add = db.prepare("INSERT INTO memberships VALUES (?, ?, 'MEMBER')");
-    assert.throws(() => add.run(conversation_id, user_id), /UNIQUE constraint/);
-    assert.throws(() => add.run(randomUUID(), user_id), /FOREIGN KEY constraint/);
-    assert.throws(() => add.run(conversation_id, randomUUID()), /FOREIGN KEY constraint/);
-    assert.throws(() => db.exec("UPDATE memberships SET role = 'OWNER'"), /CHECK constraint/);
+for (const version of [0, 1, 2, 99]) {
+    test('refuses an unrelated or legacy users table without mutation, version ' + version, t => {
+        const file = tempDatabasePath(t);
+        const original = new DatabaseSync(file);
+        original.exec(`CREATE TABLE users (id TEXT PRIMARY KEY);
+            INSERT INTO users VALUES ('preserve'); PRAGMA user_version = ${version}`);
+        original.close();
+        assert.throws(() => openDatabase(file, randomBytes(32)), /Expected an Account database/);
+        const db = new DatabaseSync(file, { readOnly: true });
+        try {
+            assert.equal(db.prepare('PRAGMA user_version').get().user_version, version);
+            assert.equal(db.prepare('SELECT id FROM users').get().id, 'preserve');
+            assert.equal(db.prepare("SELECT 1 FROM sqlite_schema WHERE name='account_users'").get(), undefined);
+        } finally {
+            db.close();
+        }
+    });
+}
+
+test('refuses an incomplete schema even if the health query could read account_users', t => {
+    const file = tempDatabasePath(t);
+    const key = randomBytes(32);
+    const { db } = openDatabase(file, key);
+    db.exec('DROP TABLE attachments');
+    db.close();
+    assert.throws(() => openDatabase(file, key), /attachments/);
 });
 
-test('messages reject duplicate retries and attachments require an existing message', t => {
-    const db = openDatabase(':memory:');
-    t.after(() => db.close());
-    seedDemo(db);
-    const { conversation_id, user_id } = db.prepare('SELECT * FROM memberships LIMIT 1').get();
-    const addMessage = db.prepare(`INSERT INTO messages (id, conversation_id, sender_id, client_message_id, type, body)
-                                   VALUES (?, ?, ?, ?, 'TEXT', ?)`);
-    const clientId = randomUUID();
-    const messageId = randomUUID();
-    addMessage.run(messageId, conversation_id, user_id, clientId, 'Test');
-    assert.throws(() => addMessage.run(randomUUID(), conversation_id, user_id, clientId, 'Test'), /UNIQUE constraint/);
-    const attach = db.prepare('INSERT INTO attachments (id, message_id, storage_key, mime_type, size_bytes) VALUES (?, ?, ?, ?, ?)');
-    assert.throws(() => attach.run(randomUUID(), randomUUID(), 'test-file', 'text/plain', 4), /FOREIGN KEY constraint/);
-    attach.run(randomUUID(), messageId, 'test-file', 'text/plain', 4);
-    assert.throws(() => attach.run(randomUUID(), messageId, 'test-file', 'text/plain', 4), /UNIQUE constraint/);
-    for (const size of ['invalid', 3.25, -1]) {
-        assert.throws(() => attach.run(randomUUID(), messageId, 'bad-size', 'text/plain', size), /size_bytes/);
-        assert.throws(() => db.prepare('UPDATE attachments SET size_bytes = ?').run(size), /size_bytes/);
+test('independent paths keep account data isolated, foreign keys stay enabled after reopening', async t => {
+    const first = testSettings(t);
+    const second = testSettings(t);
+    await withServer(first, call => call('POST', '/account/register', 201, null, testUser(1, "O'Brien")));
+    assert.ok(existsSync(first.databasePath));
+    for (const settings of [first, second]) {
+        const { db } = openDatabase(settings.databasePath, settings.jwtSecret);
+        try {
+            assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
+            assert.equal(db.prepare('SELECT displayName FROM account_users').get()?.displayName,
+                settings === first ? "O'Brien" : undefined);
+        } finally {
+            db.close();
+        }
     }
 });
 
-test('conversation type and group name are checked', t => {
-    const db = openDatabase(':memory:');
+async function withMember(t, run) {
+    const settings = testSettings(t);
+    const result = await withServer(settings, call =>
+        call('POST', '/account/register', 201, null, testUser(1, 'An')));
+    const { db } = openDatabase(settings.databasePath, settings.jwtSecret);
+    try {
+        const id = randomUUID();
+        db.prepare("INSERT INTO conversations VALUES (?, 'GROUP', 'Java')").run(id);
+        db.prepare("INSERT INTO memberships VALUES (?, ?, 'ADMIN')").run(id, result.user.id);
+        run(db, id, result.user.id);
+    } finally {
+        db.close();
+    }
+}
+
+test('memberships require real users, valid roles, existing conversations and unique pairs', t =>
+    withMember(t, (db, id, userId) => {
+        const add = db.prepare("INSERT INTO memberships VALUES (?, ?, 'MEMBER')");
+        assert.throws(() => add.run(id, userId), /UNIQUE constraint/);
+        assert.throws(() => add.run(randomUUID(), userId), /FOREIGN KEY constraint/);
+        assert.throws(() => add.run(id, randomUUID()), /FOREIGN KEY constraint/);
+        assert.throws(() => db.exec("UPDATE memberships SET role = 'OWNER'"), /CHECK constraint/);
+    }));
+
+test('messages reject duplicate retries and unknown senders, attachments validate ID, key and size', t =>
+    withMember(t, (db, id, userId) => {
+        const add = db.prepare(`INSERT INTO messages (id, conversation_id, sender_id, client_message_id, type, body)
+                                VALUES (?, ?, ?, ?, 'TEXT', 'Test')`);
+        const clientId = randomUUID();
+        const messageId = randomUUID();
+        assert.throws(() => add.run(messageId, id, randomUUID(), clientId), /FOREIGN KEY constraint/);
+        add.run(messageId, id, userId, clientId);
+        assert.throws(() => add.run(randomUUID(), id, userId, clientId), /UNIQUE constraint/);
+        const attach = db.prepare("INSERT INTO attachments VALUES (?, ?, ?, 'text/plain', ?)");
+        assert.throws(() => attach.run(randomUUID(), randomUUID(), 'test-file', 4), /FOREIGN KEY constraint/);
+        attach.run(randomUUID(), messageId, 'test-file', 4);
+        assert.throws(() => attach.run(randomUUID(), messageId, 'test-file', 4), /UNIQUE constraint/);
+        for (const size of ['invalid', 3.25, -1]) {
+            assert.throws(() => attach.run(randomUUID(), messageId, 'bad-size', size), /size_bytes/);
+            assert.throws(() => db.prepare('UPDATE attachments SET size_bytes = ?').run(size), /size_bytes/);
+        }
+    }));
+
+test('conversation type and group name are checked on insert and update', t => {
+    const { db } = openDatabase(':memory:', randomBytes(32));
     t.after(() => db.close());
     const add = db.prepare('INSERT INTO conversations (id, type, name) VALUES (?, ?, ?)');
     assert.throws(() => add.run(randomUUID(), 'OTHER', 'Test'), /CHECK constraint/);
-    assert.throws(() => add.run(randomUUID(), 'GROUP', null), /name/);
+    assert.throws(() => add.run(randomUUID(), 'GROUP', null), /CHECK constraint/);
     add.run(randomUUID(), 'DIRECT', null);
-});
-
-test('rejects blank Unicode names on insert and update', t => {
-    const db = openDatabase(':memory:');
-    t.after(() => db.close());
-    seedDemo(db);
     const blank = ' \t\n\u00a0\u202f\u3000';
-    const user = db.prepare('INSERT INTO users (id, display_name) VALUES (?, ?)');
-    const group = db.prepare("INSERT INTO conversations (id, type, name) VALUES (?, 'GROUP', ?)");
-    assert.throws(() => user.run(randomUUID(), blank), /display_name/);
-    assert.throws(() => group.run(randomUUID(), blank), /name/);
-    assert.throws(() => db.prepare('UPDATE conversations SET name = ?').run(blank), /name/);
+    assert.throws(() => add.run(randomUUID(), 'GROUP', blank), /CHECK constraint/);
+    add.run(randomUUID(), 'GROUP', 'Java');
+    assert.throws(() => db.prepare("UPDATE conversations SET name = ? WHERE type = 'GROUP'").run(blank), /CHECK constraint/);
 });

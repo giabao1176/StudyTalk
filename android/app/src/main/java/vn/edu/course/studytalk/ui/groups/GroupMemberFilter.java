@@ -4,7 +4,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 final class GroupMemberFilter {
@@ -15,10 +15,10 @@ final class GroupMemberFilter {
     private GroupMemberFilter() {
     }
 
-    static List<Integer> matching(List<Integer> ids, String query, IntFunction<String> displayName) {
+    static <T> List<T> matching(List<T> ids, String query, Function<T, String> displayName) {
         String term = normalize(query);
-        List<Integer> matches = new ArrayList<>();
-        for (int id : ids) {
+        List<T> matches = new ArrayList<>();
+        for (T id : ids) {
             if (normalize(displayName.apply(id)).contains(term)) {
                 matches.add(id);
             }

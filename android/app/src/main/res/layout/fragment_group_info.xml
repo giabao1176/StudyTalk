@@ -4,6 +4,7 @@
     android:id="@+id/group_info_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:theme="@style/Theme.StudyTalk.Groups"
     android:fillViewport="true">
 
     <LinearLayout
@@ -11,76 +12,132 @@
         android:layout_height="wrap_content"
         android:focusableInTouchMode="true"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/study_space_medium">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/back_to_groups"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/groups_back" />
-
-        <TextView
-            android:id="@+id/group_name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/back_to_groups"
+                style="@style/GroupsIcon"
+                android:contentDescription="@string/groups_back"
+                android:tooltipText="@string/groups_back"
+                app:icon="@drawable/ic_ai_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/groups_details"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/retry_groups"
+                style="@style/GroupsIcon"
+                android:contentDescription="@string/groups_refresh"
+                android:tooltipText="@string/groups_refresh"
+                app:icon="@drawable/ic_study_refresh" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/groups_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/groups_sample_notice"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/groups_status"
+            style="@style/GroupsNotice"
+            android:text="@string/groups_loading"
+            android:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/group_management"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/GroupsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/study_space_medium">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/study_space_medium">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/group_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/GroupsTitle" />
+
+                            <TextView
+                                android:id="@+id/member_count"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:accessibilityLiveRegion="polite"
+                                android:textAppearance="?attr/textAppearanceBodyMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/rename_group"
+                            style="@style/GroupsIcon"
+                            android:contentDescription="@string/groups_rename"
+                            android:tooltipText="@string/groups_rename"
+                            android:visibility="gone"
+                            app:icon="@drawable/ic_study_edit" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/open_add_member"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/study_space_medium"
+                        app:iconGravity="textStart"
+                        android:text="@string/groups_add_member"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_study_plus" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:id="@+id/member_count"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:accessibilityLiveRegion="polite"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/rename_group"
-                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="48dp"
-                android:text="@string/groups_rename" />
-
-            <com.google.android.material.tabs.TabLayout
-                android:id="@+id/member_tabs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:tabMode="auto">
-
-                <com.google.android.material.tabs.TabItem
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/groups_members" />
-
-                <com.google.android.material.tabs.TabItem
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/groups_add_members" />
-            </com.google.android.material.tabs.TabLayout>
+                android:layout_marginTop="@dimen/study_space_large"
+                android:text="@string/groups_members"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                style="@style/GroupsField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/study_space_small"
                 android:hint="@string/groups_search"
+                app:startIconDrawable="@drawable/ic_study_search"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -95,7 +152,7 @@
                 android:id="@+id/empty_members"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/study_space_small"
                 android:accessibilityLiveRegion="polite"
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
@@ -103,7 +160,7 @@
                 android:id="@+id/member_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/study_space_small"
                 android:nestedScrollingEnabled="false" />
         </LinearLayout>
     </LinearLayout>

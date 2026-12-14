@@ -1,62 +1,42 @@
-# API quản lý nhóm StudyTalk · Đề xuất 3.3
+# Groups API 3.3 · Hợp đồng đã chạy trong worktree tích hợp
 
-Ngày 13/12/2026 · Phần Groups của Nguyễn Thành Nam · Chờ nhóm duyệt
+Các route REST tiếp tục là nguồn dữ liệu của [đồng bộ 4.2](realtime-4.2.md). Quyền nhận WebSocket được kiểm tra theo [hợp đồng sự kiện](../api-contract.md) từ 4.2. Phần còn lại mô tả checkpoint 3.3.
 
-**Trạng thái.** Trên `thanh-nam`, Express mới phục vụ `GET /api/health`. Các đường dẫn Groups, thay đổi bảng tài khoản và luồng Android dưới đây chưa triển khai. [Kết quả rà soát các nhánh](integration-proposal.md) · [Hướng dẫn backend](../../backend/README.md)
+Ngày 13/12/2026 · Nguyễn Thành Nam · `integration/thanh-nam-account-3.3`
 
-## 1. Một tài khoản cho mọi tính năng
+Bảy route dưới đây chạy trong Express của worktree tích hợp. Nhánh `thanh-nam` giữ checkpoint 3.2 và thiết kế từ main. Các quy tắc nghiệp vụ ở đây là **đề xuất triển khai của Nam đang chờ nhóm review**. [Android 3.4](android-3.4.md) kết nối sáu route đầu tiên. [Groups 4.1](groups-4.1.md) bổ sung thao tác PUT từ Android và đề xuất tra cứu chính xác theo số điện thoại cho ADMIN. Xem [tình trạng tích hợp](integration-proposal.md) và [hướng dẫn khởi động](../../backend/README.md).
 
-Trên `origin/thanh-hai` tại `3e87bde`, Account đã có server Node với SQLite. Các route `POST /api/account/register`, `POST /api/account/login` trả `{token,user}`. `GET /api/account/me` và `PATCH /api/account/me` trả `{user}`. `POST /api/account/logout` thu hồi phiên hiện tại. Mật khẩu được xử lý bằng scrypt và salt riêng. Số điện thoại là chuỗi khớp `^0[0-9]{9}$`, chưa xác minh OTP.
+## Xác thực và định danh
 
-**Đề xuất Hải và Nam cùng chuyển schema trước khi gắn route.**
+- Đăng ký bằng `POST /api/account/register` với `phone`, `displayName`, `password`. Đăng nhập bằng `POST /api/account/login` với `phone`, `password`. Account trả `{token,user}`. Số điện thoại khớp `^0[0-9]{9}$`. Chưa xác minh OTP.
+- Gửi `Authorization: Bearer <token>` trên mọi route Groups. [Middleware](../../backend/middleware/require-user.js) chuyển nguyên header cho `account.authenticate` của Hải. Account kiểm tra chữ ký HS256, `exp`, `sub` và phiên `jti` còn hiệu lực trong `account_sessions`. Thời hạn mặc định là 24 giờ. `POST /api/account/logout` thu hồi riêng phiên hiện hành.
+- Server lấy người thao tác từ `req.auth.userId`. ID trong đường dẫn thành viên là người đích. Quyền lấy từ `memberships.role` ở từng hội thoại. Khóa ngoại `memberships.user_id` và `messages.sender_id` trỏ thẳng đến `account_users.id`. Tên hiển thị được đọc từ `account_users.displayName`.
+- ID đi qua API dưới dạng UUID String và lưu bằng SQLite TEXT. Server chuẩn hóa UUID đầu vào thành chữ thường. Không dùng ID số hay tiền tố `sample-` của prototype. `Conversation.id` là `conversationId` duy nhất để Groups, Contacts và Chat dùng chung sau này. Hai nhóm có thể trùng tên.
 
-1. Giữ một tiến trình `backend/server.js`, một kết nối `DatabaseSync` do `openDatabase` quản lý và một bảng `users`. Mở rộng `users(id, display_name)` với `phone` duy nhất, `salt`, `digest`. Hải điều chỉnh truy vấn Account để đọc và ghi bảng này, trả `display_name AS displayName`. Chỉ Account được ghi thông tin xác thực. Đặt khóa ngoại của `account_sessions` về `users.id`. Giữ nguyên UUID khi chuyển dữ liệu để bảo toàn tham chiếu của Membership và Message.
-2. Đưa DDL vào bước nâng phiên bản tiếp theo sau v2. Tách biệt dữ liệu mẫu. Các tài khoản mẫu chưa có thông tin đăng nhập không được tìm thấy hay mời qua API thật. Nếu cần giữ dữ liệu từ `dev.sqlite`, thử nhập trên bản sao, dừng khi trùng số khác UUID hoặc trùng UUID khác hồ sơ. Đối chiếu số bản ghi và khóa ngoại trước khi duyệt. Không tự ghép theo tên, tạo tài khoản bóng hoặc chạy đồng bộ hai bảng.
-3. Sau khi Hải chỉnh module, khởi tạo `accountApi(db, secret)` một lần, gắn `app.use(account.handler)` trước route 404. Handler hiện so khớp cả tiền tố `/api/account/`, nên cần giữ nguyên đường dẫn. Thống nhất giới hạn JSON của Account trước khi thêm bộ đọc body chung. Hai server thử nghiệm cùng nghe cổng 8080, chỉ khởi động server chung khi tích hợp.
+## Các route đã kiểm thử
 
-### Cách dùng phiên
+Đường dẫn tương đối tính từ `http://127.0.0.1:8080` khi chạy với cấu hình mặc định. Gửi JSON với `Content-Type: application/json` cho POST và PATCH. Giới hạn body JSON của Groups là 16 KiB.
 
-Hải phát JWT HS256 chứa `sub` (UUID người dùng), `jti` (ID phiên) và `exp` (giây Unix), mặc định 24 giờ, chưa có refresh token. `authenticate` kiểm tra chữ ký và thời hạn, sau đó đối chiếu phiên SQLite còn hạn theo `jti` và `sub`. Server thử nghiệm dùng khóa ngẫu nhiên mỗi lần chạy nếu thiếu `JWT_SECRET`. Khi ghép, cấu hình bí mật ổn định, ngẫu nhiên ít nhất 32 byte ngoài Git. Chốt phạm vi phát và nhận token với Hải. Mã hiện tại chưa có `iss` hoặc `aud`. Nếu dùng cho nhiều ứng dụng nhận token, cần kiểm tra đúng đối tượng nhận theo [RFC 8725 §3.9](https://www.rfc-editor.org/rfc/rfc8725.html#section-3.9).
-
-Mọi route Groups nhận `Authorization: Bearer <token>`. `requireUser` tách token trần, trong khi `account.authenticate` nhận cả giá trị header và trả `{userId,jti}` hoặc `null`. Hàm chuyển đổi sau dùng lại bộ xác minh của Hải.
-
-```js
-const requireAccount = requireUser(token =>
-    account.authenticate('Bearer ' + token)?.userId ?? null
-);
-```
-
-Service chỉ lấy người thao tác từ `req.auth.userId`. Kiểm tra vai trò theo từng hội thoại trong SQLite. Bỏ quyền truy cập ngay khi bị xóa khỏi nhóm, kể cả đọc tin, tải tệp và nhận sự kiện WebSocket. Token vẫn có thể hợp lệ ở hội thoại khác.
-
-Trên Android, `SessionStore` lưu token đã mã hóa AES-GCM trong SharedPreferences, khóa ở Android Keystore. `AccountViewModel` khôi phục bằng `/me`, xóa phiên khi API bảo vệ trả 401 và xóa cục bộ cả khi đăng xuất mất mạng. Khi đó server có thể còn giữ phiên đến hạn. Đề xuất Hải cung cấp trạng thái phiên chung cùng cách gắn Bearer bằng OkHttp ngoài luồng UI. Groups không giữ bản sao token. Khi logout, đổi người hoặc nhận 401 đúng phiên, hủy yêu cầu cũ, bỏ trạng thái Groups, tách Room và công việc WorkManager theo tài khoản. Lỗi 403, 404, 503 không xóa phiên.
-
-## 2. ID và điều hướng
-
-| Mô hình | Quy ước đề xuất |
-| --- | --- |
-| User | Account cấp UUID String. Dùng `user.id` làm `Contact.id`, `displayName` làm `Contact.name`. Huy cung cấp nguồn ứng viên đã xác thực từ danh bạ và tìm chính xác số điện thoại. Danh sách thành viên chỉ trả `userId`, `displayName`, `role`. |
-| Conversation | Server sinh UUID bằng `randomUUID()`. `id` trong JSON là `conversationId` của mọi tính năng. Một nhóm là một dòng `conversations` có `type = GROUP`. Với DIRECT, Huy hiển thị tên người đối diện và giữ `contactId` riêng. Chốt khóa duy nhất cho cặp DIRECT khi triển khai phần đó. |
-| Membership | Khóa chính `(conversation_id, user_id)`. `myRole` lấy từ dòng của tài khoản hiện hành. `memberCount` đếm mọi thành viên kể cả ADMIN, độc lập với bộ lọc và phân trang. |
-
-API kiểm tra định dạng UUID và chuẩn hóa chữ thường trước khi tra cứu, so trùng hoặc lưu `TEXT`. Không gửi ID số 1–4 của Groups, chuỗi `sample-*` của Huy, tên hoặc số điện thoại thay UUID. Các nhóm có thể trùng tên.
-
-Đề xuất Huy và Nhân dùng chung `openChat(String conversationId)`. Từ danh bạ, đợi server lấy hoặc tạo DIRECT rồi truyền `conversation.id`. Từ Groups hoặc danh sách hội thoại, truyền luôn ID hiện có. Điều phối tại Activity, đặt `putString("conversationId", id)` trong arguments của ChatFragment. Khi thiếu ID, hiện danh sách chọn hội thoại. Khi mất quyền, đóng hội thoại, bỏ dữ liệu hiển thị và làm mới danh sách. Giữ cùng ID sau xoay.
-
-## 3. Hợp đồng HTTP dự kiến
-
-Các đường dẫn đều bắt đầu bằng `/api/conversations`. Gửi `Content-Type: application/json` khi có body. Bảng dùng `{id}` cho UUID hội thoại, `{userId}` cho UUID người được thêm hoặc xóa.
-
-| Phương thức và đường dẫn | Ai được gọi và dữ liệu gửi | Thành công |
+| Phương thức và đường dẫn | Điều kiện và dữ liệu gửi | Kết quả |
 | --- | --- | --- |
-| `POST /api/conversations` | Tài khoản hợp lệ, header `Idempotency-Key` là UUID ổn định cho một lần tạo. Body như ví dụ dưới. | `201` trả nhóm. Gửi lại cùng yêu cầu được `200` và cùng ID nếu còn quyền. |
-| `GET /api/conversations?type=GROUP&limit=20&cursor=…` | Chỉ nhóm của tài khoản hiện tại. Huy có thể bỏ bộ lọc loại khi danh sách chung hỗ trợ DIRECT. | `200` trả trang tóm tắt hội thoại. |
-| `GET /api/conversations/{id}` | ADMIN hoặc MEMBER của hội thoại. | `200` trả một tóm tắt cùng dạng với kết quả tạo. |
-| `GET /api/conversations/{id}/members?limit=20&cursor=…` | ADMIN hoặc MEMBER. | `200` trả trang thành viên. |
-| `PATCH /api/conversations/{id}` | ADMIN của GROUP, chỉ nhận `{"name":"Ôn XML"}`. | `200` trả nhóm sau đổi tên. |
-| `PUT /api/conversations/{id}/members/{userId}` | ADMIN của GROUP, body rỗng. Người mới có vai trò MEMBER. | `204` kể cả khi đã có, giữ nguyên vai trò hiện có. |
-| `DELETE /api/conversations/{id}/members/{userId}` | ADMIN của GROUP, body rỗng, chỉ xóa MEMBER. | `204` kể cả khi người đó đã vắng mặt. |
+| `POST /api/conversations` | Có phiên hợp lệ. Trường `type` phải là `GROUP`. Gửi `name`, tùy chọn `memberIds` và header `Idempotency-Key` dạng UUID. | 201 và tóm tắt nhóm. Gửi lại cùng khóa, cùng nội dung được 200 với cùng ID. |
+| `GET /api/conversations?type=GROUP&limit=20` | Chỉ nhóm của người gọi. Bỏ `type` cũng chỉ trả GROUP. | 200 và trang tóm tắt nhóm. |
+| `GET /api/conversations/{id}` | ADMIN hoặc MEMBER. | 200 và tóm tắt nhóm. |
+| `GET /api/conversations/{id}/members?limit=20` | ADMIN hoặc MEMBER. | 200 và trang thành viên. |
+| `PATCH /api/conversations/{id}` | ADMIN. Body chỉ có `{"name":"Ôn XML"}`. | 200 và tóm tắt mới. |
+| `PUT /api/conversations/{id}/members/{userId}` | ADMIN. Body rỗng. Tài khoản đích phải tồn tại. | 204. Thêm lại người đã có giữ nguyên vai trò. |
+| `DELETE /api/conversations/{id}/members/{userId}` | ADMIN. Body rỗng. Chỉ xóa MEMBER. | 204, kể cả khi đã vắng mặt. |
 
-**Ví dụ tạo nhóm.** Client tạo khóa cho lần bấm Tạo và dùng lại nếu timeout. Đề xuất tên sau khi cắt khoảng trắng Unicode dài 1–100 ký tự Unicode, không chứa ký tự điều khiển. Người tạo tự tham gia với vai trò ADMIN. `memberIds` cần ít nhất một người khác, không trùng, không chứa người tạo. Đề xuất tối đa 100 người kể cả ADMIN. Cần nhóm duyệt hai giới hạn này và phạm vi người được mời.
+### Quy tắc đề xuất đã áp dụng
+
+- Tên nhóm sau khi cắt khoảng trắng Unicode dài 1–100 ký tự Unicode, loại ký tự điều khiển. Cho phép tạo nhóm chỉ có ADMIN rồi mời sau, hoặc mời ngay tối đa 99 người khác. Tổng giới hạn 100 tính cả ADMIN. Danh sách ban đầu không lặp, không chứa người tạo.
+- Dùng `Idempotency-Key` mới cho mỗi ý định tạo và dùng lại đúng khóa khi thử lại sau timeout. Khóa gắn với người tạo và nội dung đã chuẩn hóa, gồm tên và danh sách UUID đã sắp xếp. Khác nội dung trả 409. Khi bỏ header, mỗi lần POST hợp lệ tạo một nhóm mới. Chưa có cơ chế dọn các khóa cũ.
+- Không cho xóa ADMIN, kể cả chính mình. Chưa có chuyển quyền hoặc rời nhóm. Người bị xóa mất quyền đọc Groups ngay, các phiên Account vẫn tồn tại. Chưa triển khai quyền nhận sự kiện WebSocket hoặc truy cập tin nhắn.
+- Danh sách trả `items` và `nextCursor`, sắp tăng theo UUID nhóm hoặc UUID thành viên. Trang đầu bỏ `cursor`, trang sau truyền `cursor=<nextCursor>`. `limit` mặc định 20, từ 1 đến 100. Khi hết trang trả `nextCursor: null`. Sau 204, đọc lại chi tiết và danh sách để đồng bộ số thành viên.
+
+### Ví dụ JSON
+
+Tạo nhóm có một người được mời. UUID minh họa cần thay bằng ID từ Account.
 
 ```json
 {
@@ -66,7 +46,7 @@ Các đường dẫn đều bắt đầu bằng `/api/conversations`. Gửi `Con
 }
 ```
 
-**Phản hồi 201 cho người tạo**
+Kết quả tạo cho ADMIN. Với B, cùng ID và số thành viên nhưng `myRole` là `MEMBER`.
 
 ```json
 {
@@ -78,7 +58,7 @@ Các đường dẫn đều bắt đầu bằng `/api/conversations`. Gửi `Con
 }
 ```
 
-**Trang thành viên của nhóm trên**
+Danh sách thành viên chỉ chứa thông tin cần hiển thị.
 
 ```json
 {
@@ -90,25 +70,48 @@ Các đường dẫn đều bắt đầu bằng `/api/conversations`. Gửi `Con
 }
 ```
 
-Hai danh sách dùng `items` và `nextCursor`. Đề xuất sắp tăng theo UUID hội thoại hoặc UUID thành viên trong 3.3. Trang đầu bỏ `cursor`, trang sau dùng ID cuối trang trước. `limit` mặc định 20, cho phép 1–100. Trả `items: []` khi rỗng, `nextCursor: null` khi hết. Sau 204, tải lại chi tiết, danh sách thành viên và danh sách hội thoại theo cùng ID.
+### Lỗi Groups
 
-**Lỗi chung** có dạng `{"error":{"code":"FORBIDDEN"}}`. Account hiện có thể trả `{}` khi lỗi, cần phối hợp để client xử lý theo HTTP status trước.
+Dạng phản hồi `{"error":{"code":"FORBIDDEN"}}`. Account có thể trả `{}` khi lỗi. Android cần đọc HTTP status trước khi đọc body.
 
-| HTTP | Mã và tình huống |
+| HTTP | Mã và nguyên nhân |
 | --- | --- |
-| 400 | `INVALID_INPUT` cho UUID, tên, danh sách, khóa gửi lại hoặc phân trang sai. Từ chối trường gán quyền hay người thao tác trong body. |
-| 401 | `UNAUTHENTICATED` khi thiếu, sai, hết hạn hoặc đã thu hồi phiên. |
+| 400 | `INVALID_INPUT` với tên, UUID, phân trang, danh sách mời hoặc trường không được phép. |
+| 401 | `UNAUTHENTICATED` khi thiếu, sai, hết hạn hoặc đã thu hồi JWT. |
 | 403 | `FORBIDDEN` khi MEMBER yêu cầu quản trị. |
-| 404 | `NOT_FOUND` cho nhóm không tồn tại, người ngoài, người đã bị xóa hoặc dùng thao tác quản lý nhóm với DIRECT. Kiểm tra quyền trước khi tra người đích. |
-| 409 | `ADMIN_PROTECTED` khi tự xóa hoặc xóa ADMIN, `IDEMPOTENCY_CONFLICT` khi dùng lại khóa với dữ liệu khác, `MEMBER_UNAVAILABLE` khi mời người không hợp lệ, `GROUP_FULL` khi vượt giới hạn. |
-| 503 | `AUTH_UNAVAILABLE` khi bộ xác minh lỗi, `DATABASE_UNAVAILABLE` nếu SQLite tạm thời không phục vụ được. Giữ phiên, cho phép thử lại. |
+| 404 | `NOT_FOUND` cho nhóm không tồn tại, DIRECT, người ngoài hoặc người đã bị xóa. |
+| 409 | `ADMIN_PROTECTED`, `IDEMPOTENCY_CONFLICT`, `MEMBER_UNAVAILABLE` hoặc `GROUP_FULL`. |
+| 413 | `PAYLOAD_TOO_LARGE` khi JSON vượt giới hạn. |
+| 500 / 503 | `INTERNAL_ERROR`, `AUTH_UNAVAILABLE` hoặc `DATABASE_UNAVAILABLE`. Giữ phiên và cho phép thử lại. |
 
-## 4. Thứ tự triển khai và kiểm thử
+## Tự kiểm tra
 
-1. **Hải và Nam** thống nhất nguồn User, script chuyển dữ liệu, thời hạn và thu hồi JWT. Thử đăng ký A, B, C qua Account chung rồi tra được cùng UUID từ Contacts và Groups. Kiểm tra hết phiên, đăng xuất từng phiên và khởi động lại với cùng khóa. Chỉ sử dụng dữ liệu giả trong thử nghiệm.
-2. **Nam** thêm route, service và truy vấn có tham số trong backend hiện có. Trước giao dịch, xác thực và kiểm tra cú pháp JSON. Trong `BEGIN IMMEDIATE`, kiểm tra dữ liệu và quyền hiện tại, ghi thay đổi, đọc kết quả rồi `COMMIT`. Nếu lỗi, `ROLLBACK` toàn bộ. Giữ đoạn giao dịch đồng bộ ngắn, tránh `await` giữa các lệnh trên kết nối dùng chung.
-3. **Tạo nhóm.** Lưu khóa chống trùng theo cặp `(creator_id, request_id)`, cùng nội dung chuẩn hóa gồm tên, loại, danh sách UUID đã sắp xếp và `conversation_id`. Kiểm tra khóa trước khi tạo. Xác minh mọi người được mời, ghi một Conversation, một ADMIN, các MEMBER và khóa gửi lại trong cùng giao dịch. Dùng khóa mới cho hai nhóm cùng tên. Thử lỗi giữa chừng và hai lần gửi cùng khóa.
-4. **Đọc và quản trị.** Lọc qua Membership của người gọi ngay trong truy vấn đọc. Khi đổi tên hoặc sửa thành viên, kiểm tra GROUP và ADMIN trong giao dịch. Thêm bằng `ON CONFLICT(conversation_id,user_id) DO NOTHING`, kiểm tra trùng trước giới hạn. Xóa có điều kiện `role = 'MEMBER'`. Sau khi xóa hết MEMBER vẫn còn ADMIN. Tự rời, chuyển quyền và xóa nhóm để nhóm chốt sau.
-5. **Nam, Huy và Nhân** chuyển dần `GroupRepository` đồng bộ, `SampleGroup` và arguments `group_id` kiểu int sang kết quả bất đồng bộ và UUID String. Dùng Retrofit, OkHttp, Gson, ViewModel và LiveData theo kiến trúc hiện tại. Kiểm tra A tạo nhóm với B, B xem được nhưng sửa bị 403, C ở ngoài nhận 404, A thêm rồi xóa C hai lần. So khớp tên, số người và ID từ cả hai điểm vào Chat. Thử xoay, mất mạng, đổi tài khoản, mất quyền và khởi động lại.
+Chạy `node --test tests/groups.test.js` trong thư mục `backend` của worktree tích hợp. Sáu kịch bản dùng đăng ký và đăng nhập HTTP qua module Hải, mỗi test có database và khóa tạm riêng.
 
-Khi nhóm duyệt, cập nhật [hợp đồng chung](../api-contract.md) trước khi client phụ thuộc các route trên. Codex hỗ trợ soạn đề xuất dựa trên các commit đã rà soát và phép thử trong bộ nhớ.
+Để thao tác thủ công, khởi động server với **file thử mới** theo [README backend](../../backend/README.md). Chạy đoạn sau ở cửa sổ PowerShell thứ hai. Mỗi tài khoản thử dùng mật khẩu ngẫu nhiên và nhận token từ Account. Các biến chứa token chỉ dùng trong phiên PowerShell này.
+
+```powershell
+$base = 'http://127.0.0.1:8080/api'
+function New-StudyTestAccount($phone, $name) {
+    $body = @{ phone = $phone; displayName = $name; password = [guid]::NewGuid().ToString() }
+    Invoke-RestMethod -Method Post -Uri "$base/account/register" -ContentType 'application/json' -Body ($body | ConvertTo-Json)
+}
+$a = New-StudyTestAccount '0000000001' 'An'
+$b = New-StudyTestAccount '0000000002' 'Binh'
+$c = New-StudyTestAccount '0000000003' 'Chi'
+$ha = @{ Authorization = "Bearer $($a.token)" }
+$hb = @{ Authorization = "Bearer $($b.token)" }
+$hc = @{ Authorization = "Bearer $($c.token)" }
+$group = Invoke-RestMethod -Method Post -Uri "$base/conversations" -Headers $ha -ContentType 'application/json' -Body '{"type":"GROUP","name":"Java"}'
+$url = "$base/conversations/$($group.id)"
+$target = "$url/members/$($b.user.id)"
+Invoke-RestMethod -Method Put -Uri $target -Headers $ha
+Invoke-RestMethod -Uri "$base/conversations?type=GROUP" -Headers $hb
+Invoke-RestMethod -Uri "$url/members" -Headers $ha
+try { Invoke-RestMethod -Uri $url -Headers $hc } catch { [int]$_.Exception.Response.StatusCode }
+Invoke-RestMethod -Method Patch -Uri $url -Headers $ha -ContentType 'application/json' -Body '{"name":"XML"}'
+Invoke-RestMethod -Method Delete -Uri $target -Headers $ha
+Invoke-RestMethod -Uri $url -Headers $ha
+```
+
+B thấy nhóm Java có hai người. C nhận 404. Sau khi A đổi tên và xóa B, nhóm XML còn một ADMIN. Không chia sẻ nội dung biến `$a`, `$b`, `$c` hoặc header. Codex hỗ trợ Nam triển khai và kiểm thử theo [báo cáo tích hợp](integration-proposal.md).

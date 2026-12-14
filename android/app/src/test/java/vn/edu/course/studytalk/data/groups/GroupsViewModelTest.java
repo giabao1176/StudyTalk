@@ -17,7 +17,7 @@ import java.util.Set;
 
 import vn.edu.course.studytalk.data.groups.GroupRepository.CreateResult;
 import vn.edu.course.studytalk.data.groups.GroupRepository.EditResult;
-import vn.edu.course.studytalk.ui.groups.GroupsViewModel;
+import vn.edu.course.studytalk.ui.groups.SampleGroupsViewModel;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -31,7 +31,7 @@ public class GroupsViewModelTest {
     private static final int BINH = 22;
 
     private final FakeGroupRepository repository = new FakeGroupRepository();
-    private GroupsViewModel model;
+    private SampleGroupsViewModel model;
 
     @Before
     public void setUp() {
@@ -52,7 +52,7 @@ public class GroupsViewModelTest {
                 return true;
             }
         });
-        model = new GroupsViewModel(repository);
+        model = new SampleGroupsViewModel(repository);
     }
 
     @After
@@ -73,7 +73,7 @@ public class GroupsViewModelTest {
         ViewModelStore store = new ViewModelStore();
         try {
             ViewModelProvider.Factory factory = new ViewModelProvider.NewInstanceFactory();
-            GroupsViewModel first = new ViewModelProvider(store, factory).get(GroupsViewModel.class);
+            SampleGroupsViewModel first = new ViewModelProvider(store, factory).get(SampleGroupsViewModel.class);
             first.setDraftName("Java");
             first.setSelected(1, true);
             assertEquals(CreateResult.CREATED, first.createGroup());
@@ -81,7 +81,7 @@ public class GroupsViewModelTest {
             first.setDraftName("XML");
             first.setSelected(2, true);
 
-            GroupsViewModel restored = new ViewModelProvider(store, factory).get(GroupsViewModel.class);
+            SampleGroupsViewModel restored = new ViewModelProvider(store, factory).get(SampleGroupsViewModel.class);
             assertSame(first, restored);
             assertEquals("Java", restored.getGroups().getValue().get(0).getName());
             assertEquals("XML", restored.getDraftName());

@@ -1,5 +1,7 @@
 # Quy ước giao diện StudyTalk
 
+Quy ước cập nhật và các quyết định của nhóm nằm tại [docs/giao-dien/](giao-dien/README.md). Nội dung dưới đây là các nguyên tắc khởi đầu.
+
 Tài liệu đề xuất, nhóm cần thống nhất trước khi bắt đầu thiết kế thật.
 
 - Cùng sử dụng theme Material 3 của dự án, màu sắc và kiểu chữ khai báo chung trong tài nguyên Android.

@@ -1,76 +1,51 @@
-# Backend StudyTalk · Giai đoạn 3.2
+# StudyTalk · Backend tích hợp Account, Groups và trợ lý học tập
 
-Trên nhánh `thanh-nam` của Nguyễn Thành Nam, server hiện cung cấp `GET /api/health`. Android Groups vẫn dùng dữ liệu mẫu trong bộ nhớ. Mã Account ở nhánh riêng của Thanh Hải. Xem [kết quả rà soát](../docs/groups/integration-proposal.md) và [hợp đồng Groups 3.3 đang đề xuất](../docs/groups/api-3.3.md).
+Từ [Groups 4.2](../docs/groups/realtime-4.2.md), chạy `npm.cmd ci` để cài cả `ws`. Cùng HTTP server nhận upgrade tại `/api/realtime`. Chỉ gửi JWT trong header Authorization. Khi triển khai phải dùng HTTPS/WSS. Xem [hợp đồng sự kiện](../docs/api-contract.md) và [test WebSocket](tests/realtime.test.js).
 
-## Chạy trên Windows
+Bản thử cục bộ trên `integration/thanh-nam-account-3.3` ngày 13/12/2026. Một tiến trình Express dùng module `accountApi` của Thanh Hải tại `3e87bde`. Xem [hợp đồng Groups](../docs/groups/api-3.3.md) và [phạm vi tích hợp](../docs/groups/integration-proposal.md). Không đưa nhánh thử này vào PR chính thức khi Account chưa được review.
 
-Môi trường đã kiểm thử gồm Node.js **26.15.0**, npm **11.21.3**, Express **5.3.0** và SQLite **3.54.1** qua `node:sqlite`. Express và các phụ thuộc được khóa phiên bản trong `package-lock.json`. SQLite nằm trong Node.js.
+## Chạy thử trên Windows
 
-Trong PowerShell tại thư mục gốc repository:
+Chạy PowerShell từ thư mục `backend` **trong worktree tích hợp**. Đã kiểm tra với Node.js 26.15.0, npm 11.21.3, Express 5.3.0, SQLite 3.54.1 tích hợp trong Node. Lần đầu cài thư viện bằng `npm.cmd ci`. Sau đó chạy `npm.cmd test` để chạy test gốc của Hải cùng các test của Nam. Các test tự tạo file tạm và tự đóng server.
+
+Thử bằng một file SQLite mới, tách biệt với tài khoản đang có. Lệnh tạo khóa bên dưới dành cho lần đầu của phiên thử này.
 
 ```powershell
-Set-Location .\backend
-node --version
-npm.cmd --version
-npm.cmd ci
-npm.cmd test
+$env:HOST = '127.0.0.1'
+$env:PORT = '8080'
+$env:DATABASE_PATH = Join-Path $env:TEMP ("studytalk-" + [guid]::NewGuid() + ".sqlite")
+$env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
 npm.cmd start
 ```
 
-Server mặc định lắng nghe tại `http://127.0.0.1:8080`. Trong cửa sổ PowerShell thứ hai:
+Mở PowerShell thứ hai và chạy `Invoke-RestMethod http://127.0.0.1:8080/api/health` để thấy `status = ok`. Thử [tạo nhóm và phân quyền](../docs/groups/api-3.3.md). Để thử khởi động lại, nhấn Ctrl+C trong cửa sổ server rồi chỉ chạy lại `npm.cmd start` ở đó để giữ cùng đường dẫn và khóa.
+
+## Cấu hình và dữ liệu
+
+- `npm.cmd start` chạy `server.js` từ `backend`. Chỉ cần tiến trình này. Chạy thêm `node account/server.cjs` sẽ khởi động bản thử độc lập của Hải trên cùng cổng.
+- Đọc `.env` tùy chọn trong `backend/` hoặc biến môi trường. Mặc định `HOST=127.0.0.1`, `PORT=8080`, `DATABASE_PATH=account/dev.sqlite` theo đường dẫn thử của Hải. Đường dẫn tương đối tính từ `backend/` của worktree đang chạy. Hai worktree dùng hai đường dẫn mặc định khác nhau.
+- Muốn tiếp tục dùng phiên của Account phải giữ đúng file và `JWT_SECRET` cũ, bí mật ít nhất 32 byte. Khi thiếu khóa ở chế độ phát triển, server cảnh báo và dùng khóa ngẫu nhiên cho lần chạy đó theo cách của Hải. Phiên cũ sẽ không xác minh được với khóa khác. Chế độ production yêu cầu khóa cố định. Không chia sẻ hoặc commit khóa, token, dữ liệu SQLite hay file sao lưu.
+- Server mở một kết nối `DatabaseSync`, bật khóa ngoại, gọi `accountApi` để quản lý `account_users` và `account_sessions`. Khi gặp file chỉ có hai bảng Account, server sao lưu qua `VACUUM INTO` bên cạnh file gốc với đuôi `.before-groups-<UUID>.sqlite` trước khi thêm bảng. Cần bảo vệ bản sao như dữ liệu gốc. Thử trên bản sao riêng trước khi dùng dữ liệu có giá trị.
+- Server thêm các bảng hội thoại, thành viên, khóa gửi lại, tin nhắn và tệp trong một giao dịch. Các bảng tin nhắn và tệp chỉ có schema. Chưa có route Chat hoặc Contacts. File demo 3.2 có bảng `users`, phiên bản lạ hoặc schema thiếu thành phần sẽ bị từ chối.
+- Khi mở file 4.2 hợp lệ chưa có `ai_history`, backend tạo bản sao `.before-ai-<UUID>.sqlite` bằng VACUUM INTO, sau đó tạo bảng và chỉ mục trong transaction. Không đổi tên hay xóa bảng cũ. Bản sao chứa dữ liệu cá nhân cần bảo vệ như database gốc.
+- `GET /api/health` kiểm tra khả năng đọc bảng người dùng, trả 503 khi lỗi. `GET /api/account/health` là endpoint của Hải. Các API Account, giới hạn đăng ký và đăng nhập theo IP, scrypt, JWT, hồ sơ và thu hồi từng phiên dùng trực tiếp [module Account](account/server.cjs). Emulator debug truy cập máy chủ qua `http://10.0.2.2:8080/`. Chỉ dùng HTTP cục bộ cho dữ liệu thử.
+
+## Trợ lý học tập
+
+Chi tiết tại [giai đoạn 6](../docs/ai/assistant-6.md) và [hợp đồng REST](../docs/api-contract.md). Dùng cùng server, JWT và SQLite. Mặc định `AI_PROVIDER=disabled`. Người đã đăng nhập vẫn có thể xem hoặc xóa lịch sử. Không có yêu cầu ngầm tới nhà cung cấp.
+
+Để chạy thử không phí, thực hiện các lệnh tạo đường dẫn SQLite thử và JWT_SECRET ở trên, sau đó đặt hai biến này trước khi chạy server.
 
 ```powershell
-$r = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/health'
-$r.StatusCode
-$r.Content
+$env:NODE_ENV = 'test'
+$env:AI_PROVIDER = 'mock'
+npm.cmd start
 ```
 
-Kết quả mong đợi là HTTP `200` và `{"status":"ok"}`. Route thực hiện một truy vấn SQLite kể cả khi bảng người dùng đang rỗng. Nếu đọc thất bại, route trả `503` với mã `DATABASE_UNAVAILABLE`. Dừng server bằng **Ctrl+C** trong cửa sổ đầu.
+Chỉ khi chủ dự án chấp thuận chi phí, dùng `AI_PROVIDER=openai`, chọn `OPENAI_MODEL` hỗ trợ Responses API, đặt `OPENAI_API_KEY` trên server và chạy ngoài môi trường test. Không gửi khóa xuống Android, không in biến môi trường, không chép khóa vào Git. Xem [hướng dẫn nhập khóa ẩn](../docs/ai/assistant-6.md). Môi trường test vô hiệu hóa OpenAI ngay cả khi có cấu hình thật.
 
-## Cấu hình, database và dữ liệu mẫu
+## Kiểm thử và ghi nhận AI
 
-Giá trị mặc định đủ để chạy thử. Để thay đổi trên máy cá nhân, chép `.env.example` thành `.env` trong `backend/`, sửa rồi khởi động lại. Biến môi trường PowerShell được ưu tiên hơn giá trị trong file.
+Trong thư mục này, chạy `node --test account/account.test.cjs` để thử riêng Account, `node --test tests/account-integration.test.js tests/database.test.js` để thử xác thực và nâng cấp dữ liệu, `node --test tests/groups.test.js` để thử HTTP Groups. Xem [báo cáo](../docs/groups/integration-proposal.md) để biết kết quả theo từng nhánh.
 
-| Biến | Mặc định khi khởi động server | Ý nghĩa |
-| --- | --- | --- |
-| `HOST` | `127.0.0.1` | Địa chỉ lắng nghe |
-| `PORT` | `8080` | Cổng HTTP |
-| `DATABASE_PATH` | `data/studytalk.sqlite` | File SQLite; đường dẫn tương đối tính từ `backend/` |
-| `NODE_ENV` | Có thể để trống | Lệnh tạo dữ liệu minh họa yêu cầu `development` |
-
-**Phiên bản schema.** Server bật khóa ngoại trên mỗi kết nối. File trống được khởi tạo từ `schema.sql` (v1) rồi nâng lên v2 trong cùng giao dịch. Khi mở file StudyTalk v1 có sẵn, server tự kiểm tra dữ liệu và thêm 6 trigger cho INSERT và UPDATE. Các bản ghi cũ được giữ nguyên.
-
-V2 từ chối tên người và tên nhóm chỉ gồm khoảng trắng Unicode, đồng thời yêu cầu số byte của tệp là số nguyên không âm. Trong các ca thử trên v1, tên chứa tab và khoảng trắng không ngắt dòng, số byte dạng chữ và số thập phân đều vượt qua ràng buộc cũ. Xem cách SQLite xử lý [trim](https://www.sqlite.org/lang_corefunc.html#trim) và [so sánh các kiểu dữ liệu](https://www.sqlite.org/datatype3.html#sort_order).
-
-Nếu dữ liệu cũ vi phạm các điều kiện này, giao dịch nâng cấp được hoàn tác. Server cũng dừng khi thiếu bảng, cột bắt buộc hoặc trigger v2, phiên bản không hỗ trợ hoặc file có sẵn đối tượng nhưng chưa đặt phiên bản. Kiểm tra `DATABASE_PATH` trước khi xử lý. Giữ bản sao để đối chiếu nếu cần sửa dữ liệu. Không trỏ thẳng đến `backend/account/dev.sqlite` của nhánh Hải. Giữ database và file phụ SQLite, `.env` và `node_modules/` ngoài Git.
-
-**Seed tùy chọn.** Trong `backend/`, chạy các lệnh sau để tạo hai học viên giả và một nhóm minh họa trong file riêng `data/demo.sqlite`:
-
-```powershell
-$env:NODE_ENV = 'development'
-npm.cmd run seed:demo
-```
-
-Seed dùng ID cố định và có thể chạy lại. Để mở bản demo, đặt `$env:DATABASE_PATH = 'data/demo.sqlite'` trong cửa sổ khởi động server. Mở cửa sổ PowerShell mới để quay lại cấu hình mặc định. Test tự tạo dữ liệu riêng trong bộ nhớ hoặc thư mục tạm theo từng ca.
-
-## Bàn giao cho bốn thành viên
-
-- **Thanh Hải · Account.** Dùng lại `account.authenticate(authorization)` của Hải qua [hàm chuyển đổi dự kiến](../docs/groups/api-3.3.md). Middleware `requireUser` nhận token trần, đợi hàm xác minh trả UUID hoặc `null`, rồi gán UUID chữ thường vào `req.auth.userId`. Phiên sai trả `401 UNAUTHENTICATED`. Nếu hàm xác minh ném lỗi, trả `503 AUTH_UNAVAILABLE` và giữ phiên trên máy. Health công khai. Server nhánh này chưa gắn route Account hay Groups.
-- **Gia Huy · Contacts.** Phối hợp tên hiển thị, `userId`, phân trang danh bạ và danh sách hội thoại trước khi viết route thật.
-- **Hiếu Nhân · Chat.** Dùng chung `conversationId`, thảo luận phạm vi chống trùng của `clientMessageId`, quyền tải tệp và xác thực WebSocket cùng Nam.
-- **Thành Nam · Groups.** Duy trì schema thử nghiệm và bài test ràng buộc. Nối Groups vào API sau khi hợp đồng và quyền quản lý được duyệt.
-
-Mỗi người có thể chạy cùng phiên bản mã và lockfile với SQLite riêng. Khi cần demo nhiều tài khoản trên **cùng bộ dữ liệu**, chạy một tiến trình server trên máy đã thống nhất và trỏ các client về cùng địa chỉ. Hai emulator trên máy đó có thể mở `http://10.0.2.2:8080/api/health` trong trình duyệt. `10.0.2.2` trỏ tới loopback của máy chạy emulator. Với emulator trên máy khác, dùng IP LAN của máy chủ, đặt `HOST` thành IP LAN đó và chỉ cho phép kết nối trong mạng thử nghiệm được phép. HTTP ở đây phục vụ kiểm tra health cục bộ; môi trường triển khai dùng HTTPS. [Địa chỉ mạng của Android Emulator](https://developer.android.com/studio/run/emulator-networking-address)
-
-## Đọc mã theo luồng yêu cầu
-
-| Vị trí | Trách nhiệm |
-| --- | --- |
-| `server.js`, `config/settings.js` | Đọc cấu hình, mở SQLite, gắn route vào Express, mở cổng và đóng database khi server dừng. |
-| `routes/health.js`, `services/health.js` | Route chuyển kết quả kiểm tra thành HTTP; service chuẩn bị câu SQL và đọc thử bảng `users`. |
-| `database/open.js`, `database/schema.sql`, `database/migrate-v2.js` | Tạo 5 bảng cùng khóa và chỉ mục, kiểm tra cấu trúc, nâng phiên bản trong giao dịch và kiểm tra trigger. |
-| `database/seed-demo.js` | Ghi dữ liệu giả bằng prepared statements vào file demo theo yêu cầu. |
-| `middleware/require-user.js` | Điểm nối xác thực cho các route được bảo vệ tương lai. Health là route công khai. |
-| `tests/database.test.js`, `tests/server.test.js`, `tests/temp-db.js` | Kiểm tra tính bền vững, ràng buộc dữ liệu, HTTP và điểm nối xác thực bằng Node.js Test Runner. |
-
-**Khai báo AI.** Codex hỗ trợ Nam đọc repository, kiểm tra môi trường, viết server, schema, middleware, seed, test và soạn tài liệu. Ngày 13/12/2026, Codex đã bổ sung bước nâng cấp v2, xử lý lỗi xác minh và chạy kiểm thử trên máy phát triển. Các quyết định dùng chung vẫn cần được các thành viên và giảng viên xác nhận theo quy ước dự án.
+Codex hỗ trợ Nguyễn Thành Nam rà soát, tích hợp module Account có sẵn vào Express, điều chỉnh schema, viết API Groups, kiểm thử và soạn tài liệu. Mã nguồn của module Account giữ nguyên từ nhánh Thanh Hải.

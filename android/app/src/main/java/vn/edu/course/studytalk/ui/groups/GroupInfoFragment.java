@@ -2,45 +2,35 @@ package vn.edu.course.studytalk.ui.groups;
 
 import android.os.Bundle;
 import android.view.View;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.tabs.TabLayout;
-
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import vn.edu.course.studytalk.R;
-import vn.edu.course.studytalk.data.groups.SampleGroup;
-import vn.edu.course.studytalk.data.groups.GroupRepository.EditResult;
+import vn.edu.course.studytalk.data.groups.GroupConversation;
+import vn.edu.course.studytalk.data.groups.GroupMembership;
 import vn.edu.course.studytalk.databinding.FragmentGroupInfoBinding;
 
 public final class GroupInfoFragment extends Fragment {
-    static final String ARG_GROUP_ID = "group_id";
-    private static final String STATE_TAB = "member_tab";
-    private static final int ADD_TAB = 1;
+    static final String ARG_GROUP_ID = GroupChatContract.CONVERSATION_ID;
     private FragmentGroupInfoBinding binding;
     private GroupsViewModel model;
-    private int groupId;
+    private String groupId;
     private GroupRosterAdapter members;
-    private GroupRosterAdapter candidates;
 
     public GroupInfoFragment() {
         super(R.layout.fragment_group_info);
     }
 
-    static GroupInfoFragment newInstance(int groupId) {
+    static GroupInfoFragment newInstance(String id) {
         GroupInfoFragment fragment = new GroupInfoFragment();
-        Bundle args = new Bundle();
-        args.putInt(ARG_GROUP_ID, groupId);
-        fragment.setArguments(args);
+        fragment.setArguments(GroupChatContract.arguments(id));
         return fragment;
     }
 
@@ -48,115 +38,73 @@ public final class GroupInfoFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding = FragmentGroupInfoBinding.bind(view);
-        model = new ViewModelProvider(requireActivity()).get(GroupsViewModel.class);
-        groupId = requireArguments().getInt(ARG_GROUP_ID);
-        members = new GroupRosterAdapter(R.string.groups_remove, R.string.groups_remove_named,
-                id -> RemoveGroupMemberDialogFragment.newInstance(groupId, id)
+        GroupsInsets.apply(view);
+        model = GroupsViewModel.from(this);
+        groupId = requireArguments().getString(ARG_GROUP_ID);
+        members = new GroupRosterAdapter(member ->
+                RemoveGroupMemberDialogFragment.newInstance(groupId, member.userId)
                         .showNow(getChildFragmentManager(), "remove_member"));
-        candidates = new GroupRosterAdapter(R.string.groups_add, R.string.groups_add_named, this::addMember);
         binding.memberList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.memberList.setAdapter(members);
         binding.backToGroups.setOnClickListener(button -> getParentFragmentManager().popBackStack());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
-                    @Override
-                    public void handleOnBackPressed() {
+                    @Override public void handleOnBackPressed() {
                         getParentFragmentManager().popBackStack();
                     }
                 });
-        binding.renameGroup.setOnClickListener(button -> RenameGroupDialogFragment.newInstance(groupId)
+        binding.renameGroup.setOnClickListener(button -> GroupNameDialogFragment.newInstance(groupId)
                 .showNow(getChildFragmentManager(), "rename_group"));
-        if (savedInstanceState != null) {
-            binding.memberTabs.selectTab(binding.memberTabs.getTabAt(savedInstanceState.getInt(STATE_TAB)));
-        }
-        binding.memberTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-            @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                binding.memberQuery.clearFocus();
-                InputMethodManager keyboard = requireContext().getSystemService(InputMethodManager.class);
-                keyboard.hideSoftInputFromWindow(binding.memberQuery.getWindowToken(), 0);
-                binding.memberQuery.setText("");
-            }
-
-            @Override
-            public void onTabUnselected(TabLayout.Tab tab) {
-            }
-
-            @Override
-            public void onTabReselected(TabLayout.Tab tab) {
-            }
+        binding.openAddMember.setOnClickListener(button -> {
+            if (!model.canManage(groupId)) return;
+            model.resetInvitation();
+            AddGroupMemberDialogFragment.newInstance(groupId)
+                    .showNow(getChildFragmentManager(), "add_member");
         });
+        binding.retryGroups.setOnClickListener(button -> model.refresh(groupId));
         binding.memberQuery.addTextChangedListener((GroupTextWatcher) text -> render());
-        model.getGroups().observe(getViewLifecycleOwner(), groups -> render());
+        model.groups().observe(getViewLifecycleOwner(), ignored -> render());
+        model.members().observe(getViewLifecycleOwner(), ignored -> render());
+        model.state().observe(getViewLifecycleOwner(), ignored -> render());
+        model.refresh(groupId);
     }
 
     private void render() {
-        SampleGroup group = model.getGroup(groupId);
-        binding.groupManagement.setVisibility(group == null ? View.GONE : View.VISIBLE);
-        if (group == null) {
-            binding.groupName.setText(R.string.groups_missing);
+        GroupsViewModel.Status status = model.state().getValue();
+        binding.retryGroups.setEnabled(!model.busy());
+        binding.groupsStatus.setVisibility(status.message == 0 ? View.GONE : View.VISIBLE);
+        if (status.message != 0) binding.groupsStatus.setText(status.message);
+        GroupConversation group = model.find(groupId);
+        boolean visible = group != null && status != GroupsViewModel.Status.REMOVED;
+        binding.groupsProgress.setVisibility(model.busy() ? View.VISIBLE : View.GONE);
+        binding.groupManagement.setVisibility(visible ? View.VISIBLE : View.GONE);
+        binding.groupName.setText(visible ? group.name : "");
+        if (!visible) {
+            members.submitList(null);
             return;
         }
-        binding.groupName.setText(group.getName());
-        int count = group.getMemberIds().size();
-        binding.memberCount.setText(getResources().getQuantityString(R.plurals.groups_member_count, count, count));
-
-        boolean adding = binding.memberTabs.getSelectedTabPosition() == ADD_TAB;
-        List<Integer> source = group.getMemberIds();
-        if (adding) {
-            source = new ArrayList<>(model.getAvailableMemberIds());
-            source.removeAll(group.getMemberIds());
+        binding.memberCount.setText(getResources().getQuantityString(
+                R.plurals.groups_member_count, group.memberCount, group.memberCount));
+        binding.renameGroup.setVisibility(group.canManage() ? View.VISIBLE : View.GONE);
+        binding.openAddMember.setVisibility(group.canManage() ? View.VISIBLE : View.GONE);
+        binding.openAddMember.setEnabled(model.canManage(groupId));
+        binding.renameGroup.setEnabled(model.canManage(groupId));
+        members.setCanManage(model.canManage(groupId));
+        List<GroupMembership> roster = model.members().getValue();
+        if (roster == null || (!roster.isEmpty() && !groupId.equals(roster.get(0).conversationId))) {
+            roster = Collections.emptyList();
         }
         String query = binding.memberQuery.getText().toString();
-        List<Integer> visible = GroupMemberFilter.matching(source, query,
-                id -> getString(R.string.groups_sample_learner, id));
-        GroupRosterAdapter adapter = adding ? candidates : members;
-        if (binding.memberList.getAdapter() != adapter) {
-            binding.memberList.setAdapter(adapter);
-        }
-        adapter.submitList(visible);
-        binding.emptyMembers.setVisibility(visible.isEmpty() ? View.VISIBLE : View.GONE);
-        if (visible.isEmpty()) {
-            int message = R.string.groups_no_matches;
-            if (source.isEmpty()) {
-                message = adding ? R.string.groups_all_added : R.string.groups_no_members;
-            }
-            binding.emptyMembers.setText(message);
-        }
+        List<GroupMembership> results = GroupMemberFilter.matching(roster, query, member -> member.displayName);
+        members.submitList(results);
+        binding.emptyMembers.setVisibility(results.isEmpty() && !model.busy() ? View.VISIBLE : View.GONE);
+        binding.emptyMembers.setText(roster.isEmpty() ? R.string.groups_no_cache : R.string.groups_no_matches);
     }
 
-    private void addMember(int memberId) {
-        EditResult result = model.addMember(groupId, memberId);
-        int message;
-        switch (result) {
-            case UPDATED:
-                message = R.string.groups_member_added;
-                break;
-            case ALREADY_MEMBER:
-                message = R.string.groups_already_member;
-                break;
-            case GROUP_NOT_FOUND:
-                message = R.string.groups_missing;
-                break;
-            default:
-                message = R.string.groups_error_unknown;
-        }
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (binding != null) {
-            outState.putInt(STATE_TAB, binding.memberTabs.getSelectedTabPosition());
-        }
-    }
-
-    @Override
-    public void onDestroyView() {
+    @Override public void onDestroyView() {
         binding.memberList.setAdapter(null);
         binding = null;
         members = null;
-        candidates = null;
         super.onDestroyView();
     }
 }

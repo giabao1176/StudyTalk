@@ -1,7 +1,6 @@
 package vn.edu.course.studytalk.ui.groups;
 
 import android.content.res.Resources;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -10,28 +9,26 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.IntConsumer;
+import java.util.function.Consumer;
 
 import vn.edu.course.studytalk.R;
-import vn.edu.course.studytalk.data.groups.SampleGroup;
+import vn.edu.course.studytalk.data.groups.GroupConversation;
 import vn.edu.course.studytalk.databinding.ItemStudyGroupBinding;
 
-final class GroupListAdapter extends ListAdapter<SampleGroup, GroupListAdapter.GroupHolder> {
-    private final IntConsumer openGroup;
+final class GroupListAdapter extends ListAdapter<GroupConversation, GroupListAdapter.GroupHolder> {
+    private final Consumer<String> openGroup;
 
-    GroupListAdapter(IntConsumer openGroup) {
-        super(new DiffUtil.ItemCallback<SampleGroup>() {
+    GroupListAdapter(Consumer<String> openGroup) {
+        super(new DiffUtil.ItemCallback<GroupConversation>() {
             @Override
-            public boolean areItemsTheSame(@NonNull SampleGroup oldGroup, @NonNull SampleGroup newGroup) {
-                return oldGroup.getId() == newGroup.getId();
+            public boolean areItemsTheSame(@NonNull GroupConversation oldGroup, @NonNull GroupConversation newGroup) {
+                return oldGroup.accountId.equals(newGroup.accountId) && oldGroup.id.equals(newGroup.id);
             }
 
             @Override
-            public boolean areContentsTheSame(@NonNull SampleGroup oldGroup, @NonNull SampleGroup newGroup) {
-                return oldGroup.getName().equals(newGroup.getName())
-                        && oldGroup.getMemberIds().equals(newGroup.getMemberIds());
+            public boolean areContentsTheSame(@NonNull GroupConversation oldGroup, @NonNull GroupConversation newGroup) {
+                return oldGroup.name.equals(newGroup.name) && oldGroup.memberCount == newGroup.memberCount
+                        && oldGroup.myRole.equals(newGroup.myRole);
             }
         });
         this.openGroup = openGroup;
@@ -46,17 +43,13 @@ final class GroupListAdapter extends ListAdapter<SampleGroup, GroupListAdapter.G
 
     @Override
     public void onBindViewHolder(@NonNull GroupHolder holder, int position) {
-        SampleGroup group = getItem(position);
+        GroupConversation group = getItem(position);
         Resources resources = holder.itemView.getResources();
-        List<String> members = new ArrayList<>();
-        for (int id : group.getMemberIds()) {
-            members.add(resources.getString(R.string.groups_sample_learner, id));
-        }
-        holder.binding.groupName.setText(group.getName());
-        holder.binding.groupMembers.setText(members.isEmpty()
-                ? resources.getQuantityString(R.plurals.groups_member_count, 0, 0)
-                : resources.getString(R.string.groups_member_summary, members.size(), TextUtils.join(", ", members)));
-        holder.itemView.setOnClickListener(view -> openGroup.accept(group.getId()));
+        holder.binding.groupName.setText(group.name);
+        String count = resources.getQuantityString(R.plurals.groups_member_count, group.memberCount, group.memberCount);
+        holder.binding.groupMembers.setText(group.canManage()
+                ? resources.getString(R.string.groups_admin_name, count) : count);
+        holder.itemView.setOnClickListener(view -> openGroup.accept(group.id));
     }
 
     static final class GroupHolder extends RecyclerView.ViewHolder {

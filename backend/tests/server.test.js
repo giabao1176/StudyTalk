@@ -2,11 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { randomUUID } = require('node:crypto');
-const { DatabaseSync } = require('node:sqlite');
 const express = require('express');
 const { startServer } = require('../server');
 const { readSettings } = require('../config/settings');
-const { seedDemo } = require('../database/seed-demo');
 const { requireUser } = require('../middleware/require-user');
 const { healthRouter } = require('../routes/health');
 const { tempDatabasePath } = require('./temp-db');
@@ -35,39 +33,6 @@ test('real server starts on an isolated database and serves public health', asyn
     }
 });
 
-test('a server restart preserves the group and its members on disk', async t => {
-    const databasePath = tempDatabasePath(t);
-    const settings = { host: '127.0.0.1', port: 0, databasePath };
-    const query = `SELECT c.id, c.name, u.id AS user_id, u.display_name, m.role
-                   FROM conversations c JOIN memberships m ON c.id = m.conversation_id
-                   JOIN users u ON u.id = m.user_id ORDER BY u.id`;
-    let before;
-    for (const firstStart of [true, false]) {
-        const server = await startServer(settings);
-        try {
-            const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/health');
-            assert.equal(response.status, 200);
-            assert.deepEqual(await response.json(), { status: 'ok' });
-            const db = new DatabaseSync(databasePath, { readOnly: !firstStart });
-            try {
-                if (firstStart) {
-                    seedDemo(db);
-                    db.prepare('UPDATE conversations SET name = ?').run(randomUUID());
-                    before = db.prepare(query).all();
-                    assert.equal(before.length, 2);
-                } else {
-                    assert.deepEqual(db.prepare(query).all(), before);
-                    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
-                }
-            } finally {
-                db.close();
-            }
-        } finally {
-            await closeServer(server);
-        }
-    }
-});
-
 test('health returns 503 for a database failure without exposing details', async () => {
     const app = express();
     app.use('/api', healthRouter(() => { throw new Error('test database failure'); }));
@@ -87,10 +52,9 @@ test('auth middleware takes identity only from the injected verifier', async () 
     const userId = randomUUID();
     const sampleToken = randomUUID();
     const app = express();
-    const guard = requireUser(async token => {
-        if (token === 'unavailable') throw new Error('private verifier detail');
-        if (token === 'sample') return 'sample-1';
-        return token === sampleToken ? userId.toUpperCase() : null;
+    const guard = requireUser(header => {
+        if (header === 'Bearer unavailable') throw new Error('private verifier detail');
+        return header === 'Bearer ' + sampleToken ? { userId } : null;
     });
     app.get('/test', guard, (req, res) => res.json(req.auth));
     const server = app.listen(0, '127.0.0.1');

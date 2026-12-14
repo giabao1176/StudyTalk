@@ -3,4 +3,6 @@
     android:id="@+id/group_list"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp" />
+    android:theme="@style/Theme.StudyTalk.Groups"
+    android:clipToPadding="false"
+    android:padding="@dimen/study_space_medium" />
