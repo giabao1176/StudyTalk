@@ -65,7 +65,7 @@ Khi tạo nhóm, `BEGIN IMMEDIATE` mở transaction ghi. Server thêm Conversati
 
 [SessionStore](../../android/app/src/main/java/vn/edu/course/studytalk/ui/account/SessionStore.java) dùng khóa AES trong Android Keystore để mã hóa JWT bằng GCM. SharedPreferences chứa IV và dữ liệu đã mã hóa. Khóa AES trên điện thoại, bí mật ký JWT trên backend và khóa gọi OpenAI là ba loại khóa có mục đích riêng. Android chỉ đọc `sub` và `exp` để chọn vùng cache khi cần. Server quyết định quyền thật.
 
-`sessionAvailable()` báo có thể thử dùng phiên. Khi restore lỗi mạng, `retry` có thể là true dù chưa xác nhận được hồ sơ. `recheckSession()` yêu cầu Account chạy lại restore, không cấp JWT mới. Nếu đăng xuất khi không có mạng, máy xóa phiên cục bộ nhưng chưa thể bảo đảm server đã thu hồi jti.
+`AccountViewModel.session()` phân biệt đang kiểm tra, chưa đăng nhập, hợp lệ, ngoại tuyến và bị từ chối. Chỉ hai trạng thái `VALID` và `OFFLINE` cho phép thử dùng dữ liệu. Sau 401 hoặc 4401, `recheckSession()` lưu cờ khóa cùng token mã hóa trước khi kiểm tra lại. Groups tháo observer Room, trợ lý bỏ lịch sử trên màn hình và hủy yêu cầu đang chạy. Mỗi ViewModel bỏ qua kết quả thuộc lượt cũ. Nếu mất mạng lúc kiểm tra, người dùng thử lại ở Tài khoản. Chỉ khi server xác nhận thành công mới mở lại và đồng bộ bù. Đăng xuất ngoại tuyến chỉ xóa phiên trên máy.
 
 ### WebSocket, heartbeat và đồng bộ bù
 
@@ -76,7 +76,7 @@ Khi tạo nhóm, `BEGIN IMMEDIATE` mở transaction ghi. Server thêm Conversati
 
 ### Trợ lý học tập và bảo vệ khóa
 
-[AssistantViewModel](../../android/app/src/main/java/vn/edu/course/studytalk/ui/assistant/AssistantViewModel.java) tạo `requestId` cho lượt hỏi. Thử lại giữ ID nếu bản nháp và chế độ không đổi. [REST repository](../../android/app/src/main/java/vn/edu/course/studytalk/data/assistant/RestAssistantRepository.java) dùng token của Account và kiểm tra lại token sau HTTP. Header `X-AI-Source` giúp phát hiện server đổi nguồn sau khi người dùng đã thấy nhãn mô phỏng.
+[AssistantViewModel](../../android/app/src/main/java/vn/edu/course/studytalk/ui/assistant/AssistantViewModel.java) tạo `requestId` cho lượt hỏi. Thử lại giữ ID nếu bản nháp và chế độ không đổi. [REST repository](../../android/app/src/main/java/vn/edu/course/studytalk/data/assistant/RestAssistantRepository.java) dùng token của Account và kiểm tra lại token sau HTTP. Android gửi nguồn đã hiển thị qua `X-AI-Source`. Server yêu cầu giá trị `openai` khi bật OpenAI, kể cả lúc thử lại. Thiếu hoặc sai nguồn trả 409 trước khi gọi dịch vụ.
 
 [AiProvider](../../backend/services/ai-provider.js) trong JavaScript là quy ước chung `source` và `answer({mode, question, signal})`. Mock chỉ bật rõ ràng trong môi trường test. Adapter OpenAI lấy khóa và tên model phía server. Dữ liệu học tập gửi ra ngoài chỉ có văn bản người dùng nhập, cùng chỉ dẫn cố định theo chế độ. Không tự đưa danh bạ, JWT, hồ sơ, lịch sử hay chat nhóm vào prompt.
 
@@ -84,7 +84,7 @@ Khi tạo nhóm, `BEGIN IMMEDIATE` mở transaction ghi. Server thêm Conversati
 
 ## 4. Vấn đáp dự kiến
 
-**Nếu Account đang lưu hồ sơ thì tín hiệu hết phiên đi đâu?** Trong [AccountViewModel](../../android/app/src/main/java/vn/edu/course/studytalk/ui/account/AccountViewModel.java), ba tín hiệu đến khi cùng một thao tác đang bận chỉ đặt một cờ `recheckPending`. Khi thao tác xong, ViewModel xóa cờ rồi kiểm tra lại phiên còn khả dụng qua `GET /api/account/me`. Nếu server trả 401, Account xóa token. Nếu người dùng đã đăng xuất hoặc ViewModel đã đóng worker, không gửi yêu cầu bù. [Test hồi quy](../../android/app/src/androidTest/java/vn/edu/course/studytalk/ui/account/AccountRecheckTest.java) kiểm tra cả ba tình huống.
+**Nếu Account đang lưu hồ sơ thì tín hiệu hết phiên đi đâu?** [AccountViewModel](../../android/app/src/main/java/vn/edu/course/studytalk/ui/account/AccountViewModel.java) khóa dữ liệu ngay từ tín hiệu đầu và đặt cờ `recheckPending`. Các tín hiệu trùng không tạo yêu cầu mới. Khi thao tác xong, ViewModel bỏ qua kết quả cũ rồi xác minh bằng `GET /api/account/me`. Nếu chính thao tác đang chạy trả 401 thì Account xóa token. Đăng xuất chặn yêu cầu bù. [Test hồi quy](../../android/app/src/androidTest/java/vn/edu/course/studytalk/ui/account/AccountRecheckTest.java) kiểm tra khóa khi đang bận, xác minh lại, đăng nhập lại và đăng xuất.
 
 | Giảng viên hỏi | Ý chính Nam cần trả lời |
 | --- | --- |

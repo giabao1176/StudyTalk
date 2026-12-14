@@ -51,6 +51,7 @@ public final class AssistantViewModel extends ViewModel {
     private String source;
     private Question request;
     private Runnable retry;
+    private Runnable rejected;
     private volatile int generation;
 
     AssistantViewModel(Supplier<AssistantRepository> factory, Executor worker, Executor main) {
@@ -59,12 +60,14 @@ public final class AssistantViewModel extends ViewModel {
         this.main = main;
     }
 
-    static ViewModelProvider.Factory factory(Context context) {
+    static ViewModelProvider.Factory factory(Context context, Runnable rejected) {
         Context app = context.getApplicationContext();
         return new ViewModelProvider.Factory() {
             @Override @NonNull public <T extends ViewModel> T create(@NonNull Class<T> type) {
-                return type.cast(new AssistantViewModel(() -> RestAssistantRepository.create(app),
-                        WORKER, ContextCompat.getMainExecutor(app)));
+                AssistantViewModel model = new AssistantViewModel(() -> RestAssistantRepository.create(app),
+                        WORKER, ContextCompat.getMainExecutor(app));
+                model.rejected = rejected;
+                return type.cast(model);
             }
         };
     }
@@ -203,6 +206,7 @@ public final class AssistantViewModel extends ViewModel {
             if (result == State.EXPIRED) discard();
             else if (result != State.INVALID) retry = tryAgain;
             state.setValue(result);
+            if (result == State.EXPIRED && rejected != null) rejected.run();
         });
     }
 

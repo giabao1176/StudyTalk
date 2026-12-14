@@ -39,8 +39,9 @@ public final class AssistantFragment extends Fragment {
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle saved) {
-        model = new ViewModelProvider(this, AssistantViewModel.factory(requireContext())).get(AssistantViewModel.class);
         AccountViewModel account = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
+        model = new ViewModelProvider(this, AssistantViewModel.factory(requireContext(),
+                account::recheckSession)).get(AssistantViewModel.class);
         answers = new AnswerAdapter();
         binding.aiHistoryList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.aiHistoryList.setItemAnimator(null);
@@ -73,11 +74,8 @@ public final class AssistantFragment extends Fragment {
             model.edit(model.draft(), task);
             showHint();
         });
-        account.sessionAvailable().observe(getViewLifecycleOwner(), model::session);
-        model.state().observe(getViewLifecycleOwner(), status -> {
-            render(status);
-            if (status == State.EXPIRED) account.recheckSession();
-        });
+        account.session().observe(getViewLifecycleOwner(), session -> model.session(session.allowsData()));
+        model.state().observe(getViewLifecycleOwner(), this::render);
     }
 
     private void showHint() {
@@ -115,6 +113,7 @@ public final class AssistantFragment extends Fragment {
         binding.aiOlder.setVisibility(model.hasOlder() ? View.VISIBLE : View.GONE);
         binding.aiOlder.setEnabled(active);
         binding.aiEmpty.setVisibility(status == State.READY && model.rows().isEmpty() ? View.VISIBLE : View.GONE);
+        binding.aiHistoryList.setVisibility(model.signedIn() ? View.VISIBLE : View.GONE);
         answers.submitList(model.rows().isEmpty() ? null : model.rows());
         if (!model.signedIn()) {
             Fragment confirm = getChildFragmentManager().findFragmentByTag("clear");

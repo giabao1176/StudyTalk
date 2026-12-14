@@ -29,6 +29,13 @@ public final class RemoveGroupMemberDialogFragment extends DialogFragment {
 
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         GroupsViewModel model = GroupsViewModel.from(requireParentFragment());
+        // The dialog contains a display name even after the roster has been detached.
+        model.state().observe(this, status -> {
+            if (status == GroupsViewModel.Status.EXPIRED || status == GroupsViewModel.Status.SIGN_IN
+                    || status == GroupsViewModel.Status.REMOVED) {
+                dismissAllowingStateLoss();
+            }
+        });
         String groupId = requireArguments().getString(GroupInfoFragment.ARG_GROUP_ID);
         String memberId = requireArguments().getString(ARG_MEMBER_ID);
         List<GroupMembership> rows = model.members().getValue();

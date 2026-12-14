@@ -1,4 +1,4 @@
-// Run only with two disposable emulators. Requires debug + androidTest APKs.
+// Use two disposable emulators, or one for --preview or --revocation. Requires both APKs.
 // Uses the integration server, with its own temporary SQLite file and JWT key.
 const { execFile, spawn } = require('node:child_process');
 const { randomBytes, randomInt } = require('node:crypto');
@@ -83,6 +83,9 @@ async function stop(server) {
 }
 
 async function verify() {
+    if (member === '--revocation' && /^emulator-\d+$/.test(admin)) {
+        return require('./revocation.cjs')(name => scenario(admin, name));
+    }
     if (!(preview ? [admin] : [admin, member]).every(id => /^emulator-\d+$/.test(id)) || admin === member) {
         throw new Error('Specify two different disposable emulator IDs');
     }

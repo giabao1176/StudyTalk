@@ -12,10 +12,16 @@ import retrofit2.Response;
 import vn.edu.course.studytalk.R;
 
 public final class AccountViewModel extends AndroidViewModel {
+    public enum Session {
+        CHECKING, SIGNED_OUT, VALID, OFFLINE, REJECTED;
+
+        public boolean allowsData() { return this == VALID || this == OFFLINE; }
+    }
+
     private final AccountRepository repo;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     final MutableLiveData<Integer> message = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> sessionAvailable = new MutableLiveData<>();
+    private final MutableLiveData<Session> session = new MutableLiveData<>(Session.CHECKING);
     private boolean recheckPending;
     AccountRepository.User user;
     boolean registering, busy, retry;
@@ -26,29 +32,42 @@ public final class AccountViewModel extends AndroidViewModel {
         run("restore", "", "", "");
     }
 
-    // Let Account revalidate the current session after a protected feature reports HTTP 401.
+    // A protected request returned 401 or the socket closed with 4401. Lock before GET /me.
     public void recheckSession() {
-        if (worker.isShutdown() || Boolean.FALSE.equals(sessionAvailable.getValue())) return;
+        if (worker.isShutdown() || !session.getValue().allowsData()) return;
+        repo.store.setRejected(true);
+        user = null;
+        retry = true;
+        session.setValue(Session.REJECTED);
         // Several screens can report the same rejection while a profile edit is in flight.
         if (busy) {
             recheckPending = true;
+            message.setValue(R.string.ac_expired);
             return;
         }
         run("restore", "", "", "");
     }
 
     // Consumers must still read SessionStore on a worker and authenticate with the server.
-    public LiveData<Boolean> sessionAvailable() { return sessionAvailable; }
+    public LiveData<Session> session() { return session; }
+
+    // Worker results are published together on main, only after checking for a newer rejection.
+    private static final class Pending {
+        AccountRepository.User user;
+        boolean retry;
+    }
 
     void run(String action, String phone, String password, String name) {
         if (busy) return;
         busy = true;
-        if (action.equals("logout")) sessionAvailable.setValue(false);
+        if (action.equals("logout")) session.setValue(Session.SIGNED_OUT);
         message.setValue(R.string.ac_loading);
+        Pending pending = new Pending();
+        pending.user = user;
         worker.execute(() -> {
             int result;
             try {
-                result = perform(action, phone, password, name);
+                result = perform(action, phone, password, name, pending);
             } catch (Exception failure) {
                 if (failure instanceof java.net.ConnectException ||
                         failure instanceof java.net.SocketTimeoutException ||
@@ -60,31 +79,41 @@ public final class AccountViewModel extends AndroidViewModel {
                 } else {
                     result = R.string.ac_network;
                 }
-                if (action.equals("restore")) retry = true;
+                if (action.equals("restore")) pending.retry = true;
                 if (action.equals("logout")) result = R.string.ac_local;
             }
             if (action.equals("logout")) {
                 repo.store.clear();
-                user = null;
-                retry = false;
-                registering = false;
+                pending.user = null;
             }
             final int notice = result;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 busy = false;
-                boolean recheck = recheckPending;
-                recheckPending = false;
-                boolean available = user != null || retry;
-                if (!Boolean.valueOf(available).equals(sessionAvailable.getValue())) {
-                    sessionAvailable.setValue(available);
+                if (worker.isShutdown()) return;
+                if (recheckPending && notice != R.string.ac_expired) {
+                    // An earlier edit or restore cannot clear a newer rejection.
+                    recheckPending = false;
+                    user = null;
+                    retry = true;
+                    run("restore", "", "", "");
+                    return;
                 }
+                recheckPending = false;
+                user = pending.user;
+                retry = pending.retry;
+                if (user != null || action.equals("logout")) registering = false;
+                if (action.equals("restore") && notice == 0 && user != null && repo.store.rejected()) {
+                    repo.store.setRejected(false);
+                }
+                Session next = repo.store.rejected() ? Session.REJECTED
+                        : user != null ? Session.VALID : retry ? Session.OFFLINE : Session.SIGNED_OUT;
+                if (next != session.getValue()) session.setValue(next);
                 message.setValue(notice);
-                if (recheck && available) recheckSession();
             });
         });
     }
 
-    private int perform(String action, String phone, String password, String name) throws Exception {
+    private int perform(String action, String phone, String password, String name, Pending pending) throws Exception {
         Map<String,String> args = new HashMap<>();
         boolean auth = action.equals("register") || action.equals("login");
         if (auth) {
@@ -99,19 +128,17 @@ public final class AccountViewModel extends AndroidViewModel {
         }
         Response<AccountRepository.Result> response = repo.request(action, args);
         if (response == null) {
-            retry = false;
-            user = null;
+            pending.user = null;
             return 0;
         }
         if (response.code() == 401) {
             if (auth) return R.string.ac_wrong;
             repo.store.clear();
-            user = null;
-            retry = false;
+            pending.user = null;
             return action.equals("logout") ? 0 : R.string.ac_expired;
         }
         if (!response.isSuccessful()) {
-            if (action.equals("restore")) retry = true;
+            if (action.equals("restore")) pending.retry = true;
             if (action.equals("logout")) return R.string.ac_local;
             if (response.code() == 409) return R.string.ac_duplicate;
             if (response.code() == 429) return R.string.ac_limit;
@@ -121,9 +148,7 @@ public final class AccountViewModel extends AndroidViewModel {
         AccountRepository.Result data = response.body();
         if (data == null || data.user == null) throw new java.io.IOException();
         if (auth) repo.store.save(data.token);
-        user = data.user;
-        registering = false;
-        retry = false;
+        pending.user = data.user;
         return action.equals("edit") ? R.string.ac_saved : 0;
     }
 

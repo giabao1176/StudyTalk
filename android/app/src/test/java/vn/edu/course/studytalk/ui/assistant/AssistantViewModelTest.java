@@ -113,6 +113,29 @@ public class AssistantViewModelTest {
         assertTrue(model.rows().isEmpty());
     }
 
+    @Test public void revokedSessionDropsVisibleHistoryDraftAndPendingAnswer() {
+        model.edit("First", "quiz");
+        model.send();
+        tasks.remove().run();
+        assertEquals(1, model.rows().size());
+        model.edit("Next", "explain");
+        model.send();
+        model.session(false);
+        tasks.remove().run();
+        model.refresh();
+        model.send();
+        model.retry();
+        model.older();
+        model.clearConfirmed();
+        assertTrue(tasks.isEmpty());
+        assertTrue(fake.closed);
+        assertTrue(model.rows().isEmpty());
+        assertEquals("", model.draft());
+        assertNull(model.source());
+        assertFalse(model.signedIn());
+        assertFalse(model.canRetry());
+    }
+
     @Test public void timeoutLimitAndExpiredSession() {
         model.edit("Question", "explain");
         fake.error = new AssistantRepository.Failure(504);

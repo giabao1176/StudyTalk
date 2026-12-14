@@ -98,6 +98,28 @@ test('rejects bad modes, unknown fields, empty, oversized or invalid text before
         await call('POST', ask, 201, token, { ...question(), question: '🌙'.repeat(4000) });
     }));
 
+test('paid source needs explicit confirmation before a new call, even on retry', async t => {
+    let calls = 0;
+    const fake = { source: 'openai', answer: async () => { calls++; return 'Offline fixture'; } };
+    await withServer({ ...settings(t, fake), databasePath: ':memory:' }, async call => {
+        const { token } = await register(call);
+        const body = question();
+        for (const headers of [{}, { 'X-AI-Source': '' }, { 'X-AI-Source': 'mock' }]) {
+            const error = await call('POST', ask, 409, token, body, headers);
+            assert.equal(error.error.code, 'AI_SOURCE_CHANGED');
+        }
+        assert.equal(calls, 0);
+        const headers = { 'X-AI-Source': (await call('GET', history, 200, token)).source };
+        const saved = await call('POST', ask, 201, token, body, headers);
+        await call('POST', ask, 409, token, body);
+        assert.deepEqual(await call('POST', ask, 200, token, body, headers), saved);
+        assert.equal(calls, 1);
+        for (let i = 0; i < 4; i++) await call('POST', ask, 201, token, question(), headers);
+        await call('POST', ask, 429, token, question(), headers);
+        assert.equal(calls, 5);
+    });
+});
+
 test('limits are shared across sessions of one account and independent across accounts', t =>
     withServer(settings(t), async call => {
         const fields = testUser(1, 'Study');

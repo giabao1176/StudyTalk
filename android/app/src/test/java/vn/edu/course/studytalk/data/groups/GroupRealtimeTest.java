@@ -125,14 +125,31 @@ public class GroupRealtimeTest {
         assertTrue(pending.isEmpty());
     }
 
+    @Test public void revalidatedSessionReopensExactlyOneSocketAndCatchesUp() {
+        FakeSocket rejected = start();
+        rejected.open();
+        rejected.listener.onClosing(rejected, 4401, "");
+        assertTrue(pending.isEmpty());
+        assertTrue(rejected.cancelled);
+        FakeSocket resumed = start(); // Account successfully revalidated the same token
+        assertEquals(2, sockets.size());
+        assertSame(resumed, start());
+        rejected.fail(null);
+        resumed.open();
+        assertEquals(Arrays.asList("snapshot", "snapshot"), syncs);
+        assertTrue(pending.isEmpty());
+    }
+
     @Test public void signedOutOrMalformedLocalSessionsCannotStartSockets() {
         token = null;
         realtime.setActive(true);
-        realtime.setActive(false);
         token = "invalid";
         realtime.setActive(true);
         assertTrue(sockets.isEmpty());
         assertEquals(Collections.singletonList(GroupRealtime.State.REJECTED), states);
+        token = token(owner);
+        start().open();
+        assertEquals(Collections.singletonList("snapshot"), syncs);
     }
 
     private static final class FakeSocket implements WebSocket {

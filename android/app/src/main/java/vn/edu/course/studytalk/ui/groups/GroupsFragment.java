@@ -23,15 +23,8 @@ public final class GroupsFragment extends Fragment {
             GroupsViewModel model = GroupsViewModel.from(list);
             ViewModelProvider models = new ViewModelProvider(requireActivity());
             AccountViewModel account = models.get(AccountViewModel.class);
-            account.sessionAvailable().observe(getViewLifecycleOwner(), available -> {
-                if (!available) model.sessionEnded();
-            });
+            account.session().observe(getViewLifecycleOwner(), model::session);
             models.get(GroupRealtimeViewModel.class).state().observe(getViewLifecycleOwner(), model::realtime);
-            model.state().observe(getViewLifecycleOwner(), status -> {
-                if (status == GroupsViewModel.Status.EXPIRED) {
-                    account.recheckSession();
-                }
-            });
         }
     }
 }

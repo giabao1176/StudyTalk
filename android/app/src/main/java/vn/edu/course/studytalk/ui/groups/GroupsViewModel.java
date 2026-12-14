@@ -22,6 +22,7 @@ import vn.edu.course.studytalk.data.groups.GroupMembership;
 import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.data.groups.GroupsRepository;
 import vn.edu.course.studytalk.data.groups.RoomGroupsRepository;
+import vn.edu.course.studytalk.ui.account.AccountViewModel;
 
 public final class GroupsViewModel extends ViewModel {
     enum Status {
@@ -49,6 +50,10 @@ public final class GroupsViewModel extends ViewModel {
     private String loadingId;
     private boolean reading;
     private boolean writing;
+    private boolean locked = true;
+    private boolean requested;
+    private String requestedId;
+    private Runnable rejected;
     private String draftPhone = "";
     private GroupCandidate candidate;
     private boolean searched;
@@ -64,8 +69,11 @@ public final class GroupsViewModel extends ViewModel {
     static GroupsViewModel from(Fragment screen) {
         return new ViewModelProvider(screen.requireParentFragment(), new ViewModelProvider.Factory() {
             @NonNull @Override public <T extends ViewModel> T create(@NonNull Class<T> type) {
-                return type.cast(new GroupsViewModel(RoomGroupsRepository.create(screen.requireContext()),
-                        RoomGroupsRepository.worker(), ContextCompat.getMainExecutor(screen.requireContext())));
+                GroupsViewModel model = new GroupsViewModel(RoomGroupsRepository.create(screen.requireContext()),
+                        RoomGroupsRepository.worker(), ContextCompat.getMainExecutor(screen.requireContext()));
+                model.rejected = new ViewModelProvider(screen.requireActivity())
+                        .get(AccountViewModel.class)::recheckSession;
+                return type.cast(model);
             }
         }).get(GroupsViewModel.class);
     }
@@ -127,16 +135,29 @@ public final class GroupsViewModel extends ViewModel {
     }
 
     void refresh(String id) {
-        if (writing || (reading && Objects.equals(loadingId, id))) return;
+        requested = true;
+        requestedId = id;
+        if (locked || writing || (reading && Objects.equals(loadingId, id))) return;
         submit(id, false, account -> repository.refresh(account, id));
     }
 
+    void session(AccountViewModel.Session session) {
+        if (session.allowsData()) {
+            if (!locked) return;
+            locked = false;
+            if (requested) refresh(requestedId);
+        } else if (session != AccountViewModel.Session.CHECKING) {
+            sessionEnded();
+            state.setValue(session == AccountViewModel.Session.REJECTED ? Status.EXPIRED : Status.SIGN_IN);
+        }
+    }
+
     void sessionEnded() {
+        locked = true;
         generation++;
         writing = false;
         reading = false;
         bind(null, null);
-        if (state.getValue() != Status.EXPIRED) state.setValue(Status.SIGN_IN);
     }
 
     void realtime(GroupRealtime.State update) {
@@ -307,10 +328,11 @@ public final class GroupsViewModel extends ViewModel {
             if (ticket != generation) return;
             writing = false;
             reading = false;
-            if (result == Status.SIGN_IN || result == Status.EXPIRED) bind(null, null);
+            if (result == Status.SIGN_IN || result == Status.EXPIRED) sessionEnded();
             if (result == Status.REMOVED || result == Status.FORBIDDEN) resetInvitation();
             if (result == Status.READY && apply != null) apply.run();
             state.setValue(result);
+            if (result == Status.EXPIRED && rejected != null) rejected.run();
         });
     }
 

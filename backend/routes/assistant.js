@@ -63,15 +63,17 @@ function assistantRouter(db, authenticate, provider, timeoutMs) {
         const { mode, requestId } = body;
         const question = body.question.trim();
         const owner = req.auth.userId;
+        // Only the mock accepts legacy requests without an explicit source confirmation.
+        const expected = req.get('X-AI-Source');
+        if (provider && (source !== 'mock' || expected !== undefined) && expected !== source) {
+            return fail(res, 409, 'AI_SOURCE_CHANGED');
+        }
         const previous = existing.get(owner, requestId);
         if (previous) {
             if (previous.question !== question || previous.mode !== mode) return fail(res, 409, 'REQUEST_CONFLICT');
             return res.json(previous);
         }
         if (!provider) return fail(res, 503, 'AI_DISABLED');
-        // A client that displayed the mock notice must never silently switch to a paid provider.
-        const expected = req.get('X-AI-Source');
-        if (expected && expected !== source) return fail(res, 409, 'AI_SOURCE_CHANGED');
         if (pending.has(owner)) return fail(res, 409, 'AI_BUSY');
         const now = Date.now();
         for (const [id, times] of attempts) if (times.at(-1) <= now - WINDOW) attempts.delete(id);

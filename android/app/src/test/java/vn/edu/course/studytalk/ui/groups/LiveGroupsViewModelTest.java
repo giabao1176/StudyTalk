@@ -19,6 +19,7 @@ import vn.edu.course.studytalk.data.groups.GroupConversation;
 import vn.edu.course.studytalk.data.groups.GroupMembership;
 import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.data.groups.GroupsRepository;
+import vn.edu.course.studytalk.ui.account.AccountViewModel.Session;
 
 import static org.junit.Assert.*;
 
@@ -36,6 +37,7 @@ public class LiveGroupsViewModelTest {
         model = new GroupsViewModel(fake, tasks::add, Runnable::run);
         model.groups().observeForever(ignored -> {});
         model.members().observeForever(ignored -> {});
+        model.session(Session.VALID);
     }
 
     @After public void finish() { ArchTaskExecutor.getInstance().setDelegate(null); }
@@ -68,8 +70,72 @@ public class LiveGroupsViewModelTest {
         assertTrue(model.groups().getValue().isEmpty());
         fake.owner = null;
         model.refresh(null);
+        assertTrue(tasks.isEmpty());
+        model.session(Session.VALID);
         tasks.remove().run();
         assertEquals(GroupsViewModel.Status.SIGN_IN, model.state().getValue());
+    }
+
+    @Test public void offlineRefreshAfterSocketRejectionCannotReattachRoom() {
+        model.refresh("group");
+        tasks.remove().run();
+        assertEquals(1, model.members().getValue().size());
+        model.realtime(GroupRealtime.State.REJECTED);
+        assertLockedOffline();
+    }
+
+    @Test public void offlineRefreshAfterHttp401CannotReattachRoom() {
+        fake.failure = new GroupsRepository.Failure(401);
+        model.refresh("group");
+        tasks.remove().run();
+        assertLockedOffline();
+    }
+
+    private void assertLockedOffline() {
+        fake.failure = new IOException();
+        model.refresh("group");
+        while (!tasks.isEmpty()) tasks.remove().run();
+        assertTrue(model.groups().getValue().isEmpty());
+        assertTrue(model.members().getValue().isEmpty());
+        assertFalse(fake.first.hasObservers());
+        assertFalse(model.signedIn());
+        fake.failure = null;
+        model.session(Session.VALID);
+        tasks.remove().run();
+        assertNotNull(model.find("group"));
+        assertEquals(1, model.members().getValue().size());
+    }
+
+    @Test public void lateHttpResultAndBindingCannotBypassLockOrOverwriteAnotherAccount() {
+        ArrayDeque<Runnable> main = new ArrayDeque<>();
+        model = new GroupsViewModel(fake, tasks::add, main::add);
+        model.groups().observeForever(ignored -> {});
+        model.refresh(null);
+        assertTrue(tasks.isEmpty());
+        model.session(Session.VALID);
+        tasks.remove().run();
+        model.session(Session.REJECTED);
+        model.refresh(null);
+        assertTrue(tasks.isEmpty());
+        fake.owner = "B";
+        model.session(Session.VALID);
+        tasks.remove().run();
+        while (!main.isEmpty()) main.remove().run();
+        assertFalse(fake.first.hasObservers());
+        assertNull(model.find("group"));
+        assertEquals(GroupsViewModel.Status.READY, model.state().getValue());
+    }
+
+    @Test public void forbiddenActionDoesNotRevokeOfflineAccess() {
+        fake.failure = new GroupsRepository.Failure(403);
+        model.refresh("group");
+        tasks.remove().run();
+        assertEquals(GroupsViewModel.Status.FORBIDDEN, model.state().getValue());
+        assertTrue(model.signedIn());
+        fake.failure = new IOException();
+        model.refresh(null);
+        tasks.remove().run();
+        assertNotNull(model.find("group"));
     }
 
     @Test public void changedAccountStopsReceivingOldRowsAndCannotReuseOldAdminRights() {

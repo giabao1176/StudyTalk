@@ -1,10 +1,27 @@
-# Bàn giao Groups và trợ lý học tập · Giai đoạn 8.3
+# Bàn giao Groups và trợ lý học tập · Giai đoạn 8.4
 
 Nguyễn Thành Nam · 14/12/2026 · [Tài liệu ôn bảo vệ](defense-guide.md)
 
-**Nhánh bàn giao** là `thanh-nam`, đích PR là `main`. Mốc `0493394` kết hợp lịch sử cá nhân `008f101` với năm commit đã tách trên nền `671477b`. Mã Android và backend khớp `5c46761`. Account và danh bạ mẫu đã vào main. Groups, trợ lý và hai điểm nối phiên vẫn chờ review của nhóm.
+**Nhánh bàn giao** là `thanh-nam` cho [PR #5 vào main](https://github.com/giabao1176/StudyTalk/pull/5). Bản sửa 8.4 nối tiếp `38a6451` trên nền `671477b`. Cần người khác trong nhóm review bản sửa trước khi merge.
 
-### Kiểm tra tích hợp ngày 14/12/2026
+## Sửa lỗi sau review ngày 14/12/2026
+
+| Mã | Tái hiện trên mã 8.3 | Kiểm tra sau sửa |
+| --- | --- | --- |
+| P1-01 | Sau khi server thu hồi phiên và ngắt kết nối đến `/me`, làm mới ở chi tiết nhóm đưa tên và danh sách thành viên trở lại từ Room. | Ứng dụng khóa theo phiên, ngắt observer và bỏ qua kết quả cũ. Kể cả gọi trực tiếp trình xử lý nút đã tắt, xoay hoặc khởi động lại khi mất mạng, dữ liệu vẫn ẩn. Mất mạng thông thường vẫn đọc được cache. |
+| P1-02 | Cùng tình huống, lịch sử AI còn hiện và hai nút Gửi, Làm mới vẫn bật. | Cả WebSocket 4401 và HTTP 401 đều khóa màn hình trợ lý. Ứng dụng hủy yêu cầu, xóa bản nháp khỏi màn hình, bỏ qua callback cũ. Không xóa lịch sử hợp lệ của tài khoản. |
+| P2-01 | Test JVM cho thấy kết nối đã dừng nhưng cờ hoạt động còn bật, gọi lại không tạo socket mới. | Một lần `/me` thành công sau 4401 mô phỏng dẫn đến đúng một socket mới. Tên nhóm đổi khi kết nối bị ngắt được tải lại. Phiên bị thu hồi thật trong SQLite thử không tự mở lại socket. |
+| P2-02 | Provider giả có nguồn `openai` trả 201 khi thiếu header. | Thiếu, rỗng hoặc sai nguồn trả 409 trước khi gọi provider. Gửi đúng nguồn trả 201, thử lại trả 200 mà không gọi trùng. Lượt mới thứ sáu trong một phút trả 429. |
+
+Trước sửa, hai test JVM về Room và một test về socket thất bại trong 22 test chọn lọc. Test Node mới cũng thất bại. Hai ca P1 còn tái hiện trực tiếp trên emulator. Khi kiểm tra thêm P1-01, hộp thoại xác nhận xóa vẫn hiện tên thành viên sau khi danh sách đã ẩn. Ca này thất bại trước khi bổ sung xử lý đóng hộp thoại và đạt sau sửa. Lệnh chạy lại ở mục 5.
+
+- Backend đạt 44/44. Build debug và androidTest thành công. Lint có 0 lỗi, 15 cảnh báo. Không đổi AGP, Gradle, SDK, schema hay thư viện trong 8.4.
+- JVM đạt 67/67. Trong đó 43 test dùng lớp hiện hành của Groups và AI, 18 test dùng prototype Groups (`SampleGroupRepositoryTest` và `GroupsViewModelTest`), 6 test dùng danh bạ và hội thoại mẫu. Các ca instrumentation được tính riêng.
+- [Kịch bản thu hồi](../../android/tools/revocation.cjs) chạy trên emulator API 37, Express và SQLite trong bộ nhớ. Server lần lượt trả 4401 ở Groups, 4401 khi AI đang trả lời và 401 cho POST AI. Khi kiểm tra lại, server ngắt HTTP. Mỗi ca kiểm tra thêm một tiến trình Android mới khi vẫn mất mạng, rồi cho `/me` trả 401. Phiên mới phải đăng nhập lại. Bài thử kiểm tra không có kết nối mới trong thời gian bị khóa. Ngắt REST trước khi heartbeat báo thu hồi có thể kích hoạt reconnect hợp lệ.
+- Hai emulator 5580 và 5582 kiểm tra Room, tạo và mời vào nhóm, đổi tên, ngắt mạng, đồng bộ bù, xóa thành viên và đổi tài khoản. Kiểm tra thêm Account khi lưu hồ sơ, đăng nhập lại, Contacts mẫu và ba chế độ AI mock. Trên 5582, chọn chờ khi System UI treo rồi chạy lại Contacts thành công. Chưa thử máy vật lý hoặc gọi OpenAI thật.
+- P2-03 thuộc Gia Huy. Contacts mẫu dùng ViewModel của Activity và chưa phân vùng theo tài khoản. Ba mục P3 cần theo dõi là tách test prototype, thống nhất runner chung và cập nhật tên hồ sơ trên máy khác khi chưa có sự kiện nhóm. Bản sửa không triển khai Contacts, Chat hay Outbox.
+
+### Lịch sử kiểm tra tích hợp 8.3 ngày 14/12/2026
 
 Trên cây mã `0493394`, chạy các lệnh ở mục 5 trong checkout thử riêng, dùng SQLite tạm và hai phiên Medium Phone API 37 với `-read-only -no-snapshot`. Lượt này chạy đầy đủ sau lần kiểm tra nhanh 30 test tại `5c46761`.
 
@@ -38,10 +55,10 @@ Chưa thử máy vật lý, API OpenAI tính phí, chat thật hoặc hàng đ�
 | Mốc | Trạng thái ngày 14/12/2026 |
 | --- | --- |
 | `origin/main` | `671477b`. Gia Huy đã merge [Account #3](https://github.com/giabao1176/StudyTalk/pull/3) tại `30f1a54` rồi [Contacts #2](https://github.com/giabao1176/StudyTalk/pull/2) tại `671477b`. GitHub chưa ghi nhận review chính thức trên hai PR này. |
-| `origin/thanh-hai` | `f6dc757`. Đã có cả hai thay đổi lint do Huy tích hợp. Giữ nguyên SessionStore và account_network.xml trên main. |
+| `origin/thanh-hai` | `f6dc757`. Đã có cả hai thay đổi lint do Huy tích hợp. Bản 8.4 giữ cấu hình mạng và mã hóa, thêm cờ khóa vào SessionStore. |
 | `origin/gia-huy` | `aaf2255`. SampleContactRepository và SampleConversationRepository dùng dữ liệu trong bộ nhớ. |
 | `origin/hieu-nhan` | `8eb12d8`. ChatFragment vẫn kế thừa PlaceholderFragment. |
-| `thanh-nam` | Trước tích hợp ở `008f101`, sau tích hợp chứa `0493394` và lịch sử `origin/thanh-nam` tại `dabe8ed`. |
+| `thanh-nam` | Tích hợp tại `0493394`, mở PR tại `38a6451`. Bản 8.4 giữ lịch sử đã công bố. |
 | `integration/thanh-nam-account-3.3` | Sau `ae35022` có bản sửa phiên `89b9fea` và tài liệu `afc021a`. Giữ để đối chiếu. |
 
 Đã xác minh bundle và SHA-256 của bộ 8.2. Áp dụng thử cả tám bản vá lên `893dde7` bằng Git index biệt lập cho kết quả trùng mã Android và backend ở `afc021a`. Cây 8.3 giữ thêm Contacts và khai báo RecyclerView của Huy. Sửa lint của Account đã có trên main. Các file thử nghiệm `migrate-v2.js`, `seed-demo.js` và giao diện nhóm cũ chỉ còn trong lịch sử. Không dùng SQLite demo 3.2 cho server này.
@@ -80,7 +97,7 @@ Một HTTP server · Express + ws
 - `account_users.id` là UUID String. `account_sessions(jti,userId,exp)` tham chiếu tài khoản. Server xác nhận cả chữ ký JWT, hạn và phiên. Groups dùng `memberships.user_id` và `messages.sender_id`, AI dùng `ai_history.user_id` tham chiếu trực tiếp đến `account_users.id`. Không có bảng tài khoản thứ hai.
 - [Mở SQLite](../../backend/database/open.js) bật foreign_keys. Với file Account gốc hoặc file 4.2 hợp lệ thiếu bảng AI, dùng VACUUM INTO tạo bản sao có UUID trước khi nâng cấp. DDL nằm trong BEGIN IMMEDIATE, lỗi làm đóng kết nối và rollback. Không đưa file demo 3.2 có bảng users vào quy trình. Các bảng messages và attachments mới là schema. Trước khi sử dụng dữ liệu có giá trị, thử trên bản sao, bảo vệ cả file sao lưu.
 - `SessionStore.read()` dùng lại Android Keystore của Hải. Sửa tương thích tại `41ccb41` chỉ thay chuỗi GCM và NoPadding bằng hằng KeyProperties, đặt includeSubdomains=false cho cấu hình mạng debug. File manifest và URL Account được giữ như nhánh Hải.
-- Hai điểm nối do Nam thêm vào [AccountViewModel](../../android/app/src/main/java/vn/edu/course/studytalk/ui/account/AccountViewModel.java) là phần cần Hải review. `sessionAvailable()` công bố LiveData Boolean dựa trên `user != null || retry`, đặt false ngay khi bắt đầu logout. Giá trị true cho phép thử phiên, kể cả lúc khôi phục lỗi mạng. `recheckSession()` chạy lại restore qua GET /me sau 401 hoặc 4401. Nếu Account đang bận, bản sửa 8.2 gộp các tín hiệu đang chờ như mô tả ở đầu tài liệu. Không có tự refresh JWT. Đăng xuất offline chỉ bảo đảm bỏ phiên trên máy.
+- Hải cần review [AccountViewModel](../../android/app/src/main/java/vn/edu/course/studytalk/ui/account/AccountViewModel.java), AccountRepository và SessionStore. `session()` tách `CHECKING`, `SIGNED_OUT`, `VALID`, `OFFLINE` và `REJECTED`. Chỉ `VALID` và `OFFLINE` cho phép thử truy cập. Khi có tín hiệu từ chối, `recheckSession()` khóa ngay. Chỉ Account đọc được token đang khóa để xác minh lại hoặc đăng xuất. Khi đang lưu hồ sơ, gộp tín hiệu và bỏ qua kết quả cũ trước khi xác minh. Không tự gia hạn JWT. Đăng xuất ngoại tuyến chỉ bảo đảm bỏ phiên trên máy.
 - [Cấu hình](../../backend/config/settings.js) lấy HOST, PORT, DATABASE_PATH và JWT_SECRET. Lockfile khóa Express 5.3.0 và ws 8.23.2. Android dùng lại Retrofit và converter-gson 2.11.0. So với Hải, app/build.gradle.kts chỉ thêm Room runtime/compiler 2.8.4 và khai báo runner. PR #2 của Huy còn khai báo RecyclerView 1.3.2. Không đổi phiên bản công nghệ trong 8.1.
 - Giao thức [tra cứu theo số](groups-4.1.md) là đề xuất của Nam chờ Huy và Hải review. Cần thống nhất phạm vi tìm kiếm và UUID thực trước khi tái sử dụng Contacts. Không đưa phone lên URL, không dùng ID mẫu để thêm vào nhóm.
 
@@ -165,7 +182,7 @@ npm.cmd start
 
 ### Instrumentation
 
-Dừng server thủ công trước. Hai script tự mở cùng mã Express ở cổng 8080 với database tạm và JWT ngẫu nhiên. Chỉ dùng hai emulator thử riêng đã đăng xuất. Script Groups điều khiển kết nối, chế độ máy bay và đăng nhập của thiết bị thử. Đổi serial theo `adb devices`. Bài thử chính chạy AI trước, Groups sau.
+Dừng server thủ công trước. Hai script tự mở Express ở cổng 8080 với database tạm và JWT ngẫu nhiên. Chỉ dùng hai emulator thử riêng đã đăng xuất. Script Groups điều khiển kết nối, chế độ máy bay và đăng nhập của thiết bị thử. Đổi serial theo `adb devices`. Chạy kiểm tra thu hồi trước AI và Groups. Có thể bỏ `--evidence` khi chỉ kiểm thử, như lượt 8.4.
 
 ```powershell
 Set-Location (Join-Path (git rev-parse --show-toplevel) 'android')
@@ -182,6 +199,7 @@ foreach ($s in $a,$b) {
 }
 $env:NODE_ENV = 'test'
 $env:AI_PROVIDER = 'mock'
+node tools/verify-groups.cjs $a --revocation
 node tools/verify-assistant.cjs $a --evidence
 node tools/verify-groups.cjs $a $b --evidence
 ```
@@ -207,11 +225,11 @@ Các ảnh dưới đây là ảnh máy ảo **từ checkpoint 7**, không phả
 
 [Xem đủ 22 ảnh và cách chụp lại](ui-review-7.md#ảnh-trên-máy-ảo). Những mốc cũ hơn có [ảnh tra cứu 4.1](groups-4.1.md), [ảnh realtime 4.2](realtime-4.2.md) và [ảnh trợ lý 6](../ai/assistant-6.md).
 
-## 7. Kiểm tra trước khi mở PR
+## 7. Kiểm tra trước khi cập nhật PR #5
 
 - Dùng `origin/main` hiện hành làm nền. Các thay đổi lint của `41ccb41` đã có trong `f6dc757`. Không đưa lại bản vá 01 hoặc commit Account của Hải.
 - Kiểm tra phần thêm vào `AccountViewModel.java` với Hải. Hai điểm nối và bản sửa khi đang bận thuộc phần Nam đề xuất. Giữ nguyên mã backend Account, Contacts, Chat và cấu hình dùng chung ngoài phần tích hợp đã mô tả.
-- Cùng Huy kiểm tra API tra cứu, quyền, Room và runner. Mở PR từ `thanh-nam` vào `main` theo [quy ước nhóm](../commit-pr.md). Việc merge Account chưa bao gồm phê duyệt phần sửa phiên của Nam.
+- Cùng Huy kiểm tra API tra cứu, quyền, Room và runner. Cập nhật PR #5 từ `thanh-nam` vào `main` theo [quy ước nhóm](../commit-pr.md). Việc merge Account chưa bao gồm phê duyệt phần sửa phiên của Nam.
 - Dùng các lệnh dưới ở checkout dự kiến công bố. Nếu main tiến thêm, xem lại phạm vi và chạy lại kiểm tra liên quan. Lệnh cuối phải không có diff.
 
 ```powershell
@@ -233,7 +251,7 @@ git diff --exit-code origin/main...HEAD -- backend/account android/app/src/main/
 
 **Phụ thuộc và rủi ro** — Đề nghị Hải review thông báo và kiểm tra lại phiên, Huy review quyền tra cứu và các thay đổi chung, Nhân xác nhận hợp đồng conversationId. Thử migration trên bản sao. Chat và WorkManager chưa nằm trong phạm vi bàn giao.
 
-**Kiểm chứng ngày 14/12/2026** — `npm.cmd test` đạt 43/43. Build debug và androidTest thành công. `testDebugUnitTest` đạt 60/60. `lintDebug` có 0 lỗi, 15 cảnh báo. Hai emulator API 37 đã kiểm tra Room, Groups, WebSocket, mất mạng, đồng bộ bù và thu hồi quyền. Kịch bản kiểm tra lại phiên, Contacts mẫu và trợ lý mock đều đạt. Khi chụp ảnh cần bật bàn phím ảo và chờ System UI ổn định.
+**Kiểm chứng 8.4 ngày 14/12/2026** — `npm.cmd test` đạt 44/44. Build debug và androidTest thành công. `testDebugUnitTest` đạt 67/67 gồm 43 test hiện hành, 18 test prototype Groups và 6 test mẫu Contacts/hội thoại. `lintDebug` có 0 lỗi, 15 cảnh báo. Hai emulator API 37 đã kiểm tra Room, Groups, WebSocket, mất mạng, đồng bộ bù và thu hồi quyền. Kịch bản 401/4401 khi mất kết nối đến `/me`, Contacts mẫu và trợ lý mock đều đạt. Nguồn OpenAI chỉ được kiểm tra với phản hồi giả.
 
 **Minh chứng** — [Báo cáo, cách chạy và ảnh giai đoạn 7](https://github.com/giabao1176/StudyTalk/blob/thanh-nam/docs/groups/handover.md) · [Màn hình quản trị](https://github.com/giabao1176/StudyTalk/blob/thanh-nam/docs/groups/screenshots/7/realtime-02-admin.png) · [Sau khi kết nối lại](https://github.com/giabao1176/StudyTalk/blob/thanh-nam/docs/groups/screenshots/7/realtime-07-reconnected.png) · [Trợ lý mô phỏng](https://github.com/giabao1176/StudyTalk/blob/thanh-nam/docs/groups/screenshots/7/day-03-answer.png)
 

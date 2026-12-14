@@ -102,14 +102,27 @@ public final class GroupRealtime {
         });
     }
 
+    // A stopped or replaced login has no retry timer. An explicit activation must work again.
+    private void stopped(long ticket, boolean rejected) {
+        main.execute(() -> {
+            if (generation != ticket) return;
+            active = false;
+            generation++;
+            if (rejected) observer.accept(State.REJECTED);
+        });
+    }
+
     private void connect(long ticket) {
         if (ticket != generation) return;
         String token;
         try {
             token = session.read();
-            if (GroupSession.owner(token, System.currentTimeMillis() / 1000L) == null) return;
+            if (GroupSession.owner(token, System.currentTimeMillis() / 1000L) == null) {
+                stopped(ticket, false);
+                return;
+            }
         } catch (Exception unavailable) {
-            report(ticket, State.REJECTED);
+            stopped(ticket, true);
             return;
         }
         Request request = new Request.Builder().url(url).header("Authorization", "Bearer " + token).build();
@@ -130,9 +143,10 @@ public final class GroupRealtime {
             try {
                 if (token.equals(session.read())) return true;
                 disconnect();
+                stopped(ticket, false);
             } catch (Exception unavailable) {
                 disconnect();
-                report(ticket, State.REJECTED);
+                stopped(ticket, true);
             }
             return false;
         }
@@ -140,7 +154,7 @@ public final class GroupRealtime {
         private void lost(boolean rejected) {
             disconnect();
             if (rejected) {
-                report(ticket, State.REJECTED);
+                stopped(ticket, true);
                 return;
             }
             report(ticket, State.DISCONNECTED);

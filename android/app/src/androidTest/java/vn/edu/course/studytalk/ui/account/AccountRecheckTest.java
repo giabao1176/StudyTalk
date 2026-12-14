@@ -27,7 +27,7 @@ public final class AccountRecheckTest {
     private void verify() throws Exception {
         Application app = (Application) device.getTargetContext().getApplicationContext();
         AccountRepository account = new AccountRepository(app);
-        check(account.store.read() == null, "Use a signed-out emulator");
+        check(account.store.readForAccount() == null, "Use a signed-out emulator");
         String phone = "0" + (100000000 + new java.security.SecureRandom().nextInt(900000000));
         String password = UUID.randomUUID().toString();
         Observer<Integer> counter = notice -> {
@@ -41,7 +41,7 @@ public final class AccountRecheckTest {
             awaitIdle();
             device.runOnMainSync(() -> model.run("register", phone, password, "Session test"));
             awaitIdle();
-            check(Boolean.TRUE.equals(model.sessionAvailable().getValue()), "Registration failed");
+            check(model.session().getValue() == AccountViewModel.Session.VALID, "Registration failed");
 
             // The main thread cannot process the edit completion until all three signals arrive.
             int before = starts.get();
@@ -50,10 +50,14 @@ public final class AccountRecheckTest {
                 model.recheckSession();
                 model.recheckSession();
                 model.recheckSession();
+                check(model.session().getValue() == AccountViewModel.Session.REJECTED,
+                        "Busy edit delayed the lock");
             });
             awaitIdle();
             check(starts.get() - before == 2, "Expected one edit and exactly one deferred restore");
             check(model.user != null && "Updated".equals(model.user.displayName), "Profile lost");
+            check(model.session().getValue() == AccountViewModel.Session.VALID && account.store.read() != null,
+                    "Verified session did not reopen");
 
             // Revoke server-side only. A local validation failure must not hide the queued 401.
             check(account.request("logout", Collections.emptyMap()).isSuccessful(), "Revocation failed");
@@ -63,11 +67,11 @@ public final class AccountRecheckTest {
             });
             awaitIdle();
             check(model.message.getValue() == R.string.ac_expired && account.store.read() == null
-                    && Boolean.FALSE.equals(model.sessionAvailable().getValue()), "Expired session retained");
+                    && model.session().getValue() == AccountViewModel.Session.SIGNED_OUT, "Expired session retained");
 
             device.runOnMainSync(() -> model.run("login", phone, password, ""));
             awaitIdle();
-            check(Boolean.TRUE.equals(model.sessionAvailable().getValue()), "Login failed");
+            check(model.session().getValue() == AccountViewModel.Session.VALID, "Login failed");
             before = starts.get();
             device.runOnMainSync(() -> {
                 model.run("logout", "", "", "");
@@ -75,7 +79,7 @@ public final class AccountRecheckTest {
             });
             awaitIdle();
             check(starts.get() - before == 1 && account.store.read() == null
-                    && Boolean.FALSE.equals(model.sessionAvailable().getValue()), "Rechecked after logout");
+                    && model.session().getValue() == AccountViewModel.Session.SIGNED_OUT, "Rechecked after logout");
         } finally {
             device.runOnMainSync(() -> {
                 model.message.removeObserver(counter);

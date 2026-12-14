@@ -71,7 +71,7 @@ public final class GroupInfoFragment extends Fragment {
 
     private void render() {
         GroupsViewModel.Status status = model.state().getValue();
-        binding.retryGroups.setEnabled(!model.busy());
+        binding.retryGroups.setEnabled(model.signedIn() && !model.busy());
         binding.groupsStatus.setVisibility(status.message == 0 ? View.GONE : View.VISIBLE);
         if (status.message != 0) binding.groupsStatus.setText(status.message);
         GroupConversation group = model.find(groupId);

@@ -15,6 +15,25 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import static org.junit.Assert.*;
 
 public class RestAssistantRepositoryTest {
+    @Test public void paidSourceMustComeFromHistoryAndBeSentExplicitly() throws Exception {
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(chain -> {
+            boolean history = chain.request().method().equals("GET");
+            if (!history) assertEquals("openai", chain.request().header("X-AI-Source"));
+            String body = history ? "{\"source\":\"openai\",\"items\":[]}"
+                    : "{\"id\":1,\"source\":\"openai\",\"mode\":\"quiz\",\"question\":\"q\",\"answer\":\"fixture\"}";
+            return new Response.Builder().protocol(Protocol.HTTP_1_1).request(chain.request()).message("fixture")
+                    .code(history ? 200 : 201).body(ResponseBody.create(MediaType.get("application/json"), body)).build();
+        }).build();
+        RestAssistantRepository.Api api = new Retrofit.Builder().baseUrl("https://localhost/").client(client)
+                .addConverterFactory(GsonConverterFactory.create()).build().create(RestAssistantRepository.Api.class);
+        String token = UUID.randomUUID().toString();
+        RestAssistantRepository repo = new RestAssistantRepository(() -> token, api);
+        AssistantRepository.Question question = new AssistantRepository.Question("quiz", "q", UUID.randomUUID().toString());
+        assertEquals(503, assertThrows(AssistantRepository.Failure.class, () -> repo.ask(question)).code);
+        assertEquals("openai", repo.history(null).source);
+        assertEquals("fixture", repo.ask(question).answer);
+    }
+
     @Test public void tokenReplacementDuringHttpDiscardsTheAnswer() throws Exception {
         AtomicReference<String> session = new AtomicReference<>(UUID.randomUUID().toString());
         OkHttpClient client = new OkHttpClient.Builder().addInterceptor(chain -> {

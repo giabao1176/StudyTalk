@@ -50,6 +50,19 @@ final class GroupDeviceFlow {
                 checkAssistant();
                 return;
             }
+            if (scenario.equals("locked-start")) {
+                await("offline recheck", () -> text(R.id.primary_action, string(R.string.ac_again))
+                        && root().findViewById(R.id.primary_action).isEnabled());
+                click(R.id.nav_groups);
+                await("cold start hides Room", this::lockedGroups);
+                click(R.id.open_assistant);
+                await("cold start locks AI", this::lockedAssistant);
+                return;
+            }
+            if (scenario.equals("reject-ai") || scenario.equals("reject-groups")) {
+                checkRejection(scenario.equals("reject-ai"));
+                return;
+            }
             if (scenario.equals("first") || scenario.equals("second")) {
                 signUpAndIn(scenario.equals("first") ? "Nam" : "Bình");
                 click(R.id.nav_groups);
@@ -133,11 +146,57 @@ final class GroupDeviceFlow {
                 throw new AssertionError("Unknown scenario");
             }
         } finally {
-            if (scenario.equals("invite") || scenario.equals("assistant") || scenario.equals("preview")) {
+            if (scenario.equals("invite") || scenario.equals("assistant") || scenario.equals("preview")
+                    || scenario.startsWith("reject-")) {
                 test.getUiAutomation().setRotation(android.app.UiAutomation.ROTATION_UNFREEZE);
             }
             test.runOnMainSync(activity::finish);
         }
+    }
+
+    private boolean lockedGroups() {
+        return text(R.id.groups_status, string(R.string.ac_expired)) && !visible(R.id.group_name)
+                && !visible(R.id.member_name) && !root().findViewById(R.id.retry_groups).isEnabled();
+    }
+
+    private boolean lockedAssistant() {
+        return visible(R.id.ai_status) && !visible(R.id.ai_answer) && !visible(R.id.ai_question)
+                && text(R.id.ai_input, "") && !root().findViewById(R.id.ai_send).isEnabled()
+                && !root().findViewById(R.id.ai_refresh).isEnabled();
+    }
+
+    private void checkRejection(boolean ai) {
+        if (ai) {
+            signUpAndIn("Lan");
+            openAssistant();
+            test.runOnMainSync(() -> set(R.id.ai_input, "Visible question"));
+            click(R.id.ai_send);
+            await("mock history", () -> visible(R.id.ai_answer) && visible(R.id.ai_question));
+            test.runOnMainSync(() -> set(R.id.ai_input, "Pending question"));
+            click(R.id.ai_send);
+            await("answer in flight", () -> visible(R.id.ai_progress));
+        } else {
+            click(R.id.nav_groups);
+            click(R.id.group_name);
+            await("cached roster", () -> visible(R.id.member_name) && ready());
+            signal("revalidate");
+            await("same login restored", () -> text(R.id.group_name, "Reconnected")
+                    && visible(R.id.member_name) && ready());
+            click(R.id.member_action);
+            await("member confirmation open", () -> form() != null && form().isShowing());
+        }
+        signal("revoke");
+        BooleanSupplier locked = ai ? this::lockedAssistant : this::lockedGroups;
+        await("private data hidden", locked);
+        if (!ai) await("member confirmation hidden on rejection", () -> form() == null, 5);
+        // performClick also invokes a disabled button's listener. The model must reject it.
+        test.runOnMainSync(() -> root().findViewById(ai ? R.id.ai_refresh : R.id.retry_groups).performClick());
+        SystemClock.sleep(600);
+        await("refresh blocked", locked);
+        rotate(android.app.UiAutomation.ROTATION_FREEZE_90, Configuration.ORIENTATION_LANDSCAPE);
+        await("lock after rotation", locked);
+        rotate(android.app.UiAutomation.ROTATION_FREEZE_0, Configuration.ORIENTATION_PORTRAIT);
+        await("lock after return", locked);
     }
 
     private void signal(String step) {
@@ -445,7 +504,7 @@ final class GroupDeviceFlow {
             if (!test.getUiAutomation().setRotation(rotation)) throw new AssertionError("Cannot rotate");
             await("rotation " + orientation, () -> activity != previous
                     && activity.getResources().getConfiguration().orientation == orientation
-                    && ((visible(R.id.group_name) && ready()) || visible(R.id.ai_input)));
+                    && ((visible(R.id.group_name) && ready()) || visible(R.id.ai_input) || lockedGroups()));
         } finally {
             app.unregisterActivityLifecycleCallbacks(listener);
         }

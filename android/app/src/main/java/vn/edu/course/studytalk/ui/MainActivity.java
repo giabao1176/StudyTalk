@@ -8,7 +8,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.ui.account.AccountViewModel;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
 import vn.edu.course.studytalk.R;
@@ -32,10 +31,8 @@ public class MainActivity extends AppCompatActivity {
         ViewModelProvider models = new ViewModelProvider(this);
         account = models.get(AccountViewModel.class);
         realtime = models.get(GroupRealtimeViewModel.class);
-        account.sessionAvailable().observe(this, realtime::setActive);
-        realtime.state().observe(this, state -> {
-            if (state == GroupRealtime.State.REJECTED) account.recheckSession();
-        });
+        realtime.onRejected(account::recheckSession);
+        account.session().observe(this, session -> realtime.setActive(session.allowsData()));
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -66,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override protected void onStart() {
         super.onStart();
-        realtime.setActive(Boolean.TRUE.equals(account.sessionAvailable().getValue()));
+        realtime.setActive(account.session().getValue().allowsData());
     }
 
     @Override protected void onStop() {
