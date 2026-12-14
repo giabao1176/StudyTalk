@@ -1,0 +1,226 @@
+# Bàn giao Groups và trợ lý học tập · Giai đoạn 8.3
+
+Nguyễn Thành Nam · 14/12/2026 · [Tài liệu ôn bảo vệ](defense-guide.md)
+
+**Bản đề xuất để review** dựa trên `origin/main` tại `671477b`. Account và danh bạ mẫu đã vào main. Nhóm vẫn cần xem xét hai điểm nối phiên, thay đổi Groups và trợ lý. Chưa có xác nhận riêng của Hải cho phần sửa phiên hoặc của Huy cho tên nhánh bổ sung.
+
+### Kiểm tra ngày 14/12/2026
+
+Hai APK debug và androidTest đã build được trên bản đề xuất. 30/30 test JVM liên quan đạt, gồm LiveGroupsViewModelTest (14), AssistantViewModelTest (5), GroupRealtimeTest (5), SampleContactRepositoryTest (2) và SampleConversationRepositoryTest (4). Có cảnh báo công cụ đọc SDK XML đến phiên bản 3 gặp file phiên bản 4. Giữ nguyên SDK và Gradle. Không chạy lại server, máy ảo hoặc lint trong 8.3. Phần mã phiên khớp cây đã chạy test thiết bị của 8.2. Backend khớp mã đã kiểm thử.
+
+Từ thư mục `android`, chạy lại các kiểm tra 8.3 bằng PowerShell.
+
+```powershell
+.\gradlew.bat --offline --max-workers=2 --console=plain -q assembleDebug assembleDebugAndroidTest testDebugUnitTest --tests '*LiveGroupsViewModelTest' --tests '*AssistantViewModelTest' --tests '*GroupRealtimeTest' --tests '*SampleContactRepositoryTest' --tests '*SampleConversationRepositoryTest'
+```
+
+## Cập nhật 8.2 ngày 13/12/2026
+
+Các kết quả dưới đây thuộc worktree tích hợp ngày 13/12, trước khi Account và Contacts được ghép vào main.
+
+- Lỗi ở `ae35022` xảy ra khi Account đang bận và `run()` bỏ qua tín hiệu hết phiên. Bản vá 07 bổ sung một cờ chờ trên luồng chính. Khi thao tác kết thúc, ViewModel lấy và xóa cờ trước khi thông báo cho observer. Nếu còn phiên có thể kiểm tra, nó dùng lại restore của Hải một lần. Đăng xuất, mất phiên hoặc worker đã đóng sẽ chặn yêu cầu bổ sung. Không giữ lại token trong cờ và không tự gia hạn JWT.
+- [Test hồi quy](../../android/app/src/androidTest/java/vn/edu/course/studytalk/ui/account/AccountRecheckTest.java) chạy bằng [runner hiện có](../../android/app/src/androidTest/java/vn/edu/course/studytalk/data/groups/GroupRoomTestRunner.java) trên một emulator API 37 chỉ đọc và Express với SQLite trong bộ nhớ. Trước sửa, PATCH thành công nhưng thiếu GET. Sau sửa, ba tín hiệu cùng lúc chỉ tạo một GET 200. Thu hồi phiên ở server rồi báo hết phiên lúc kiểm tra tên rỗng dẫn đến GET 401 và xóa token. Đăng nhập lại và đăng xuất không tạo thêm GET. Đạt ba lần trên bản sửa.
+- Chạy lại `npm.cmd test` đạt 43/43. `assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug --offline --rerun-tasks --continue --max-workers=2` đạt 54/54 test JVM, lint 0 lỗi, 20 cảnh báo. Test thiết bị tính riêng. Số 60/60 và kịch bản hai máy ở mục 4 thuộc lượt ghép thử 8.1. Không gọi OpenAI.
+- Chạy lại test mới bằng backend demo tạm ở mục 5, cài hai APK vừa build trên emulator thử đã đăng xuất, sau đó dùng lệnh sau trong PowerShell có biến `$adb` và `$a` như mục 5. Dùng số điện thoại ngẫu nhiên cho tài khoản thử. Lệnh cần hiện `PASS Account recheck`.
+
+```powershell
+& $adb -s $a shell am instrument -w -e scenario account-recheck vn.edu.course.studytalk.test/vn.edu.course.studytalk.data.groups.GroupRoomTestRunner
+```
+
+## 1. Mốc Git và tình trạng nhóm
+
+| Mốc | Trạng thái ngày 14/12/2026 |
+| --- | --- |
+| `origin/main` | `671477b`. Gia Huy đã merge [Account #3](https://github.com/giabao1176/StudyTalk/pull/3) tại `30f1a54` rồi [Contacts #2](https://github.com/giabao1176/StudyTalk/pull/2) tại `671477b`. GitHub chưa ghi nhận review chính thức trên hai PR này. |
+| `origin/thanh-hai` | `f6dc757`. Đã có cả hai thay đổi lint do Huy tích hợp. Giữ nguyên SessionStore và account_network.xml trên main. |
+| `origin/gia-huy` | `aaf2255`. SampleContactRepository và SampleConversationRepository dùng dữ liệu trong bộ nhớ. |
+| `origin/hieu-nhan` | `8eb12d8`. ChatFragment vẫn kế thừa PlaceholderFragment. |
+| `thanh-nam` | `008f101`. Nhánh cá nhân cũ, chưa chứa phần tích hợp. |
+| `integration/thanh-nam-account-3.3` | Mốc `ae35022` được giữ nguyên. Bản sửa phiên `89b9fea` và tài liệu được lưu riêng trên nhánh này. Không dùng cả lịch sử tích hợp để mở PR. |
+
+Đã xác minh bundle 8.2 và giữ bộ tám bản vá cục bộ để khôi phục. Không đưa bundle, thông tin máy cá nhân và script dùng riêng lên GitHub. Kết quả kiểm tra ngày 13/12 trong tài liệu cũ là các mốc lịch sử.
+
+## 2. Phần đã hoàn thành và ranh giới đóng góp
+
+| Phần của Nam | Hành vi có thể kiểm tra | Mã hoặc hợp đồng |
+| --- | --- | --- |
+| Groups REST | Tạo nhóm kèm ADMIN, xem các nhóm của mình, chi tiết, thành viên, đổi tên, thêm và xóa MEMBER. Kiểm tra vai trò, chống trùng, rollback. | [7 API](api-3.3.md) · [Dịch vụ](../../backend/services/groups.js) |
+| Tra cứu | POST số đăng ký chính xác, giới hạn theo ADMIN, chỉ trả id và tên ứng viên có thể thêm. Lọc danh sách hiện tại theo tên trên máy. | [Tra cứu thành viên](groups-4.1.md) |
+| Android | Java/XML, View Binding, ViewModel, LiveData, Repository, Retrofit, Gson, OkHttp, Room phân vùng theo tài khoản. Giao diện tiếng Việt/Anh, xoay máy và nền tối trong Groups và AI. | [Android 3.4](android-3.4.md) · [Giao diện 7](ui-review-7.md) |
+| Realtime | Thông báo thay đổi nhóm, kiểm tra quyền khi phát, heartbeat, thử kết nối lại và đồng bộ bù. | [WebSocket](realtime-4.2.md) · [Hợp đồng sự kiện](../api-contract.md) |
+| Trợ lý | Giải thích, tóm tắt, ôn tập, thử lại, sao chép, lịch sử riêng phân trang và xóa có xác nhận. Có adapter OpenAI và provider mô phỏng. | [Trợ lý 6](../ai/assistant-6.md) · [Router](../../backend/routes/assistant.js) |
+
+### Kiến trúc ở thời điểm bàn giao
+
+```text
+Android · tab Nhóm & AI
+  Fragment / XML → ViewModel → Repository trên Executor
+     ↑ LiveData                  ├─ Room (cache Groups theo tài khoản)
+     └───────────────────────────┤
+                                 ├─ Retrofit + Gson → OkHttp + Bearer → REST
+                                 └─ OkHttp WebSocket ← sự kiện nhóm sau COMMIT
+
+Một HTTP server · Express + ws
+  /api/account/*       → accountApi của Hải → account_users, account_sessions
+  /api/conversations   → requireUser → Membership → transaction Groups
+  /api/realtime        → xác thực upgrade, kiểm tra phiên và quyền khi phát
+  /api/ai/*            → requireUser → AiProvider → kiểm tra lại phiên → ai_history
+  Các module dùng chung một kết nối DatabaseSync tới SQLite.
+```
+
+### Review tích hợp với Thanh Hải
+
+- So với `893dde7`, cả ba blob của `backend/account/` trùng hoàn toàn, gồm server.cjs, account.test.cjs và .gitignore. [accountApi](../../backend/account/server.cjs) do Hải viết. Đăng ký, đăng nhập, scrypt, JWT HS256, đọc/sửa hồ sơ và đăng xuất đều dùng lại. [Express](../../backend/server.js) của bản tích hợp gắn `account.handler` trước các route khác, sau đó gọi `account.authenticate` qua middleware hoặc qua WebSocket. Khối `require.main === module` của Hải chỉ khởi động nếu chạy trực tiếp. Chạy duy nhất `npm.cmd start` từ backend.
+- `account_users.id` là UUID String. `account_sessions(jti,userId,exp)` tham chiếu tài khoản. Server xác nhận cả chữ ký JWT, hạn và phiên. Groups dùng `memberships.user_id` và `messages.sender_id`, AI dùng `ai_history.user_id` tham chiếu trực tiếp đến `account_users.id`. Không có bảng tài khoản thứ hai.
+- [Mở SQLite](../../backend/database/open.js) bật foreign_keys. Với file Account gốc hoặc file 4.2 hợp lệ thiếu bảng AI, dùng VACUUM INTO tạo bản sao có UUID trước khi nâng cấp. DDL nằm trong BEGIN IMMEDIATE, lỗi làm đóng kết nối và rollback. Không đưa file demo 3.2 có bảng users vào quy trình. Các bảng messages và attachments mới là schema. Trước khi sử dụng dữ liệu có giá trị, thử trên bản sao, bảo vệ cả file sao lưu.
+- `SessionStore.read()` dùng lại Android Keystore của Hải. Sửa tương thích tại `41ccb41` chỉ thay chuỗi GCM và NoPadding bằng hằng KeyProperties, đặt includeSubdomains=false cho cấu hình mạng debug. File manifest và URL Account được giữ như nhánh Hải.
+- Hai điểm nối do Nam thêm vào [AccountViewModel](../../android/app/src/main/java/vn/edu/course/studytalk/ui/account/AccountViewModel.java) là phần cần Hải review. `sessionAvailable()` công bố LiveData Boolean dựa trên `user != null || retry`, đặt false ngay khi bắt đầu logout. Giá trị true cho phép thử phiên, kể cả lúc khôi phục lỗi mạng. `recheckSession()` chạy lại restore qua GET /me sau 401 hoặc 4401. Nếu Account đang bận, bản sửa 8.2 gộp các tín hiệu đang chờ như mô tả ở đầu tài liệu. Không có tự refresh JWT. Đăng xuất offline chỉ bảo đảm bỏ phiên trên máy.
+- [Cấu hình](../../backend/config/settings.js) lấy HOST, PORT, DATABASE_PATH và JWT_SECRET. Lockfile khóa Express 5.3.0 và ws 8.23.2. Android dùng lại Retrofit và converter-gson 2.11.0. So với Hải, app/build.gradle.kts chỉ thêm Room runtime/compiler 2.8.4 và khai báo runner. PR #2 của Huy còn khai báo RecyclerView 1.3.2. Không đổi phiên bản công nghệ trong 8.1.
+- Giao thức [tra cứu theo số](groups-4.1.md) là đề xuất của Nam chờ Huy và Hải review. Cần thống nhất phạm vi tìm kiếm và UUID thực trước khi tái sử dụng Contacts. Không đưa phone lên URL, không dùng ID mẫu để thêm vào nhóm.
+
+### Hợp đồng mở Chat đề xuất cho Hiếu Nhân
+
+[GroupChatContract](../../android/app/src/main/java/vn/edu/course/studytalk/ui/groups/GroupChatContract.java) hiện chuyển ID từ danh sách vào chi tiết nhóm. Khi có màn hình Chat đã duyệt, Groups sẽ gọi `GroupChatContract.arguments(conversationId)` từ package ui.groups. Chat đọc `getString(GroupChatContract.CONVERSATION_ID)` từ Bundle. Khóa là `conversationId`, giá trị là UUID String chữ thường dạng chuẩn, ví dụ `9d09aa82-e04d-4a12-8541-65a4ab48162f`. Không gửi JWT, tên thành viên hay đối tượng nhóm qua Bundle.
+
+Trước khi mở và khi tải dữ liệu, kiểm tra lại phiên và quyền trên server. 401 cần đăng nhập lại, 404 nhóm cần dừng hiển thị và loại cache. Giữ ID khi xoay, quay lại đúng nhóm. Chat sẽ cần tự kiểm tra quyền trên từng API của mình. Chưa có nút mở Chat thật, API nhắn tin hay WorkManager. Không sử dụng hộp thoại hội thoại mẫu như minh chứng gửi tin.
+
+## 3. Lịch sử đóng góp của Nam
+
+| Commit | Nội dung |
+| --- | --- |
+| `b0100b4`, `dabe8ed` | Prototype Groups, Repository và tiêm phụ thuộc ViewModel. |
+| `b022b1e` | Tài liệu công nghệ trên nhánh docs/tech-stack riêng. Không tính vào diff Groups. |
+| `9970ab4` | Backend nền tảng 3.2, đã giữ backup cục bộ. |
+| `008f101` | Đồng bộ Auralis từ main vào thanh-nam. |
+| `ffb7edc` | Merge thử Account vào môi trường tích hợp riêng. `3e87bde` là commit của Hải. |
+| `466d94c`, `41ccb41` | API Groups dùng Account và SQLite, sau đó sửa tương thích lint riêng. |
+| `dcdc64f` | JWT, REST, Room và recheckSession. |
+| `f1800ae` | Tìm và thêm thành viên theo số đăng ký. |
+| `2afb9c8` | WebSocket, đồng bộ sau reconnect và sessionAvailable. |
+| `e038800` | Trợ lý học tập có xác thực. |
+| `ae35022` | Giao diện Auralis, kiểm tra phiên, bàn phím, kiểm thử và ảnh. |
+| `89b9fea` | Gộp yêu cầu kiểm tra phiên trong lúc Account bận và bổ sung test thiết bị. |
+
+## 4. Kết quả giai đoạn 8.1 ngày 13/12/2026
+
+| Kiểm tra | Tích hợp `ae35022` | Thử ghép cả PR #2 và #3 với phần Nam |
+| --- | --- | --- |
+| `npm.cmd test` | **43/43 đạt**, 0 bỏ qua | Cùng cây backend. Dùng lại kết quả trên cùng mã, không tính thành lần chạy thứ hai. |
+| `assembleDebug` và `assembleDebugAndroidTest` | Tạo được cả hai APK | Tạo được cả hai APK |
+| `testDebugUnitTest` | **54/54 đạt**, 0 bỏ qua | **60/60 đạt**, 0 bỏ qua, có thêm 6 test của Huy |
+| `lintDebug` | 0 lỗi, 20 cảnh báo | 0 lỗi, 23 cảnh báo |
+| `verify-assistant.cjs` | Đạt trên 5580 | Đạt trên 5580 |
+| `verify-groups.cjs` | Đạt trên 5580 và 5582 | Đạt trên 5580 và 5582 |
+
+- **Backend** thử migration, rollback, JWT và thu hồi phiên, quyền ADMIN/MEMBER, giới hạn truy vấn, WebSocket và AI mock. Test đồng thời kiểm tra sự kiện nhóm vẫn đến khi câu trả lời AI đang chờ. Không gọi OpenAI thật.
+- **Android** dùng hai phiên Medium Phone API 37, `-read-only -no-snapshot`, cơ sở dữ liệu SQLite tạm và JWT thử. A tạo nhóm, tra cứu và mời B qua giao diện, đổi tên, thêm người thứ ba. B mất mạng, đọc cache và đồng bộ bù khi kết nối lại. A xóa B, kiểm tra B mất nhóm cả khi ngừng server. Khởi động lại server, đổi tài khoản và thử phiên hết hạn. Kiểm tra Room trong instrumentation, AI mock qua ba chế độ, rớt HTTP, thử lại, xoay, sao chép, lịch sử, xóa và kết quả trả muộn sau đổi phiên. Hai phiên máy ảo thử đã đóng.
+- **Điều kiện chạy** — Máy 5582 từng báo System UI không phản hồi khi khởi động nguội. Chọn chờ và chạy khi máy đã ổn định. Với bản ghép thử, lượt Gradle offline đầu thiếu RecyclerView 1.3.2. Chạy lại có mạng để tải đúng bản được Huy khai báo. Ba cảnh báo tăng thêm liên quan phiên bản và cách khai báo RecyclerView cùng nền của fragment_contacts. Không đổi dependency hay tắt lint. [Phân loại 20 cảnh báo ban đầu](ui-review-7.md#phân-loại-lint).
+- **Phạm vi** — Bản ghép thử là cây Git dựng cục bộ để kiểm tra, không phải nhánh main hay PR đã duyệt. Không cộng số test của hai biến thể. Chưa thử Chat thật, Contacts online, OpenAI thật hoặc WorkManager.
+- **Rà soát lịch sử** — Khi quét các ref cục bộ bằng `git rev-list --objects --all` và lịch sử đường dẫn, có 31 commit, 240 đường dẫn, 404 phiên bản blob. Không phát hiện database, APK, build, node_modules, key riêng, .env thật hoặc token thật theo tên, chữ ký SQLite và các mẫu văn bản đã kiểm tra. Hai chuỗi cần đọc lại là dữ liệu kiểm thử đăng nhập trong backend/account/account.test.cjs và ví dụ demo trong docs/account-hai.md. Đây là kiểm tra theo mẫu, không bảo đảm phát hiện mọi bí mật trong file nhị phân, ảnh hay đối tượng ngoài các ref. Không viết lại lịch sử.
+
+## 5. Hướng dẫn chạy lại
+
+### Backend test và Android
+
+Mở PowerShell trong checkout cần thử. Dùng cùng worktree, Node.js đã kiểm tra 26.15.0, npm 11.21.3, JDK và Android SDK đang dùng của dự án. Chạy `npm.cmd ci` trong backend trên bản checkout mới để cài từ lockfile. Lệnh ci thay thư mục node_modules cục bộ. Bản đang bàn giao đã có dependencies.
+
+```powershell
+Set-Location (Join-Path (git rev-parse --show-toplevel) 'backend')
+$env:NODE_ENV = 'test'
+$env:AI_PROVIDER = 'mock'
+npm.cmd test
+Set-Location ..\android
+$env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+.\gradlew.bat assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug --continue --rerun-tasks --offline --max-workers=2 --console=plain
+```
+
+Nếu máy mới thiếu dependency, bỏ `--offline` để Gradle tải đúng phiên bản đã khai báo. APK debug nằm trong `android/app/build/outputs/apk/debug/app-debug.apk`. Báo cáo lint ở `android/app/build/reports/lint-results-debug.html` và test JVM ở `android/app/build/reports/tests/testDebugUnitTest/index.html`. Các file build không thuộc Git.
+
+### Demo thủ công miễn phí
+
+Mở Android Studio ở thư mục `android` của worktree tích hợp. Chạy PowerShell mới bên dưới để tách database demo khỏi dữ liệu cá nhân, sau đó Run bản debug trên hai emulator. Nếu cổng 8080 đã có dịch vụ, kiểm tra trước khi chạy. Không khởi động thêm server thử của Account.
+
+```powershell
+Set-Location (Join-Path (git rev-parse --show-toplevel) 'backend')
+$env:HOST = '127.0.0.1'
+$env:PORT = '8080'
+$env:DATABASE_PATH = Join-Path $env:TEMP ("studytalk-demo-" + [guid]::NewGuid() + ".sqlite")
+$env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+$env:NODE_ENV = 'test'
+$env:AI_PROVIDER = 'mock'
+npm.cmd start
+```
+
+Ở cửa sổ khác, chạy `Invoke-RestMethod http://127.0.0.1:8080/api/health`. Android debug dùng `http://10.0.2.2:8080/`. Đăng ký A và B bằng dữ liệu thử. Mở Nhóm & AI, A tạo nhóm rồi tra chính xác số của B. Kiểm tra B thấy nhóm, đổi tên, thử ngắt mạng B, kết nối lại và xóa B. Trong trợ lý, kiểm tra nhãn mô phỏng trước khi gửi. Muốn giữ phiên khi khởi động lại, giữ nguyên cửa sổ server và chỉ chạy lại `npm.cmd start` sau Ctrl+C. Không công khai JWT_SECRET hay file SQLite.
+
+### Instrumentation
+
+Dừng server thủ công trước. Hai script tự mở cùng mã Express ở cổng 8080 với database tạm và JWT ngẫu nhiên. Chỉ dùng hai emulator thử riêng đã đăng xuất. Script Groups điều khiển kết nối, chế độ máy bay và đăng nhập của thiết bị thử. Đổi serial theo `adb devices`. Bài thử chính chạy AI trước, Groups sau.
+
+```powershell
+Set-Location (Join-Path (git rev-parse --show-toplevel) 'android')
+$adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
+& $adb devices
+$a = 'emulator-5580'
+$b = 'emulator-5582'
+foreach ($s in $a,$b) {
+    & $adb -s $s install -r -t app/build/outputs/apk/debug/app-debug.apk
+    & $adb -s $s install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+    & $adb -s $s shell cmd locale set-app-locales vn.edu.course.studytalk --user 0 --locales vi-VN
+}
+$env:NODE_ENV = 'test'
+$env:AI_PROVIDER = 'mock'
+node tools/verify-assistant.cjs $a
+node tools/verify-groups.cjs $a $b
+```
+
+### Bật AI thật khi đã được đồng ý chi phí
+
+Chỉ chủ dự án nhập khóa API trong môi trường riêng phía backend. Dừng server mock, giữ cấu hình server và database thử. Làm theo [đoạn PowerShell nhập khóa ẩn](../ai/assistant-6.md#bật-openai-sau-khi-được-phép-sử-dụng-dịch-vụ-tính-phí). Chọn `NODE_ENV=development` cho demo cục bộ, `AI_PROVIDER=openai`, `OPENAI_MODEL` là model đã được cấp quyền và `OPENAI_API_KEY` nhập qua Read-Host -AsSecureString. Khởi động lại backend bằng `npm.cmd start` và tải lại màn hình trợ lý để kiểm tra nhãn OpenAI. Gửi câu hỏi có thể phát sinh phí. Không sao chép khóa vào Android, Git, ảnh, lịch sử lệnh hoặc chat. Dùng HTTPS/WSS khi triển khai ngoài môi trường thử.
+
+Chỉ câu hỏi chủ động nhập được gửi kèm hướng dẫn cố định theo chế độ. `store=false` trong adapter không phải cam kết xóa dữ liệu ở mọi hệ thống. Khi thiếu cấu hình, POST trả 503. Không tự thay lỗi OpenAI bằng kết quả giả. Chưa kiểm tra model thật, độ trễ, chất lượng câu trả lời hoặc chi phí.
+
+## 6. Minh chứng đã lưu
+
+Các ảnh dưới đây là ảnh máy ảo **từ checkpoint 7**, không phải ảnh mới của lần kiểm tra 8.1. Chỉ dùng tài khoản thử. Ảnh trợ lý chứa phản hồi MockAiProvider.
+
+| Luồng | Ảnh |
+| --- | --- |
+| Danh sách và tạo nhóm | [Rỗng](screenshots/7/realtime-00-empty.png) · [Tạo nhóm](screenshots/7/realtime-00-create.png) · [Báo lỗi](screenshots/7/preview-ui-invalid.png) |
+| Thêm và chỉnh sửa | [Xác nhận ứng viên](screenshots/7/realtime-01-lookup.png) · [ADMIN](screenshots/7/realtime-02-admin.png) · [Đổi tên](screenshots/7/realtime-02-rename.png) |
+| Hai máy | [B được thêm](screenshots/7/realtime-03-invited.png) · [Mất mạng](screenshots/7/realtime-06-offline-member.png) · [Sau reconnect](screenshots/7/realtime-07-reconnected.png) |
+| Thu hồi quyền | [Hỏi trước khi xóa](screenshots/7/realtime-07-confirm.png) · [B mất quyền](screenshots/7/realtime-08-removed.png) · [Cache ADMIN](screenshots/7/realtime-09-offline.png) |
+| Bố cục | [Tên dài](screenshots/7/preview-ui-long-list.png) · [Xoay ngang](screenshots/7/preview-ui-landscape.png) · [Bàn phím](screenshots/7/preview-ui-filter.png) |
+| Trợ lý | [Nhập câu hỏi](screenshots/7/day-01-draft.png) · [Thử lại](screenshots/7/day-02-retry.png) · [Trả lời mock](screenshots/7/day-03-answer.png) · [Lịch sử](screenshots/7/night-04-history.png) · [Xác nhận xóa](screenshots/7/day-05-confirm.png) |
+
+[Xem đủ 22 ảnh và cách chụp lại](ui-review-7.md#ảnh-trên-máy-ảo). Những mốc cũ hơn có [ảnh tra cứu 4.1](groups-4.1.md), [ảnh realtime 4.2](realtime-4.2.md) và [ảnh trợ lý 6](../ai/assistant-6.md).
+
+## 7. Kiểm tra trước khi mở PR
+
+- Dùng `origin/main` hiện hành làm nền. Các thay đổi lint của `41ccb41` đã có trong `f6dc757`. Không đưa lại bản vá 01 hoặc commit Account của Hải.
+- Kiểm tra phần thêm vào `AccountViewModel.java` với Hải. Hai điểm nối và bản sửa khi đang bận thuộc phần Nam đề xuất. Giữ nguyên mã backend Account, Contacts, Chat và cấu hình dùng chung ngoài phần tích hợp đã mô tả.
+- Cùng Huy kiểm tra API tra cứu, quyền, Room, runner và cách mở PR theo [quy ước nhóm](https://github.com/giabao1176/StudyTalk/blob/671477b2ed5d70bd66221d8f7ffbcacec2fee9b6/docs/commit-pr.md). Chỉ dùng nhánh công bố riêng khi Huy xác nhận. Không coi việc merge Account là phê duyệt phần sửa phiên của Nam.
+- Dùng các lệnh dưới ở checkout dự kiến công bố. Nếu main tiến thêm, xem lại phạm vi và chạy lại kiểm tra liên quan. Lệnh cuối phải không có diff.
+
+```powershell
+git fetch origin
+git status -sb
+git log --oneline origin/main..HEAD
+git diff --check origin/main...HEAD
+git diff --stat origin/main...HEAD
+git diff --exit-code origin/main...HEAD -- backend/account android/app/src/main/java/vn/edu/course/studytalk/ui/contacts android/app/src/main/java/vn/edu/course/studytalk/ui/chat
+```
+
+## 8. Bản nháp Pull Request bằng tiếng Việt
+
+**Tiêu đề gợi ý theo quy ước nhóm** — `[dd/mm/yyyy] - ThanhNam - Add - Integrate study groups, realtime updates and study assistant`. Thay ngày bằng ngày mở PR.
+
+**Mục đích** — Bổ sung quản lý nhóm học tập, đồng bộ thay đổi giữa hai thiết bị và trợ lý học tập trong tab Nhóm & AI. Dùng chung xác thực và dữ liệu Account của Thanh Hải.
+
+**Thay đổi** — API quản lý nhóm và tra cứu theo số chính xác cho ADMIN. Android dùng Room theo tài khoản và đọc bù qua REST khi WebSocket kết nối lại. Trợ lý có ba chế độ, lưu lịch sử riêng, kiểm soát lượt hỏi và xác nhận xóa. Hỗ trợ giao diện Anh/Việt theo Auralis. Không bổ sung API Chat hay WorkManager.
+
+**Phụ thuộc và rủi ro** — Đề nghị Hải review thông báo và kiểm tra lại phiên, Huy review quyền tra cứu và các thay đổi chung, Nhân xác nhận hợp đồng conversationId. Thử migration trên bản sao. Chat và WorkManager chưa nằm trong phạm vi bàn giao.
+
+**Kiểm chứng** — Xem mục đầu về build và 30 test chạy ngày 14/12. Mục 4 cùng ghi chú 8.2 ghi riêng các lượt kiểm tra trước đó. Ảnh tại mục 6 là ảnh giai đoạn 7. Trợ lý chỉ dùng mock khi kiểm thử. Trước khi gửi PR, đối chiếu lại đúng commit và ghi nhận thay đổi nếu có.
+
+**Khai báo AI** — Nguyễn Thành Nam sử dụng OpenAI Codex để hỗ trợ đối chiếu Git, review mã, phát triển Groups và trợ lý, viết và chạy test, kiểm tra ảnh, tách bản vá và soạn tài liệu. Nam chịu trách nhiệm kiểm tra, hiểu và giải trình phần bàn giao. Account gốc thuộc Thanh Hải, thiết kế chung và Contacts thuộc Gia Huy, Chat thuộc Hiếu Nhân. Không có kết quả kiểm thử OpenAI trả phí.
