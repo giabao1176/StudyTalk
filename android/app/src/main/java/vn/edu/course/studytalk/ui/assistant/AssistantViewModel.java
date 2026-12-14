@@ -1,0 +1,224 @@
+package vn.edu.course.studytalk.ui.assistant;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+
+import java.io.IOException;
+import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.function.Supplier;
+
+import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.assistant.AssistantRepository;
+import vn.edu.course.studytalk.data.assistant.AssistantRepository.Entry;
+import vn.edu.course.studytalk.data.assistant.AssistantRepository.Question;
+import vn.edu.course.studytalk.data.assistant.AssistantRepository.Page;
+import vn.edu.course.studytalk.data.assistant.RestAssistantRepository;
+
+public final class AssistantViewModel extends ViewModel {
+    enum State {
+        SIGNED_OUT(R.string.ai_sign_in), LOADING(R.string.ai_loading), READY(0),
+        ASKING(R.string.ai_thinking), CLEARING(R.string.ai_clearing), INVALID(R.string.ai_invalid),
+        OFFLINE(R.string.ai_offline), TIMEOUT(R.string.ai_timeout), LIMIT(R.string.ai_limit),
+        ERROR(R.string.ai_error), EXPIRED(R.string.ac_expired), BUSY(R.string.ai_busy);
+
+        final int message;
+        State(int message) { this.message = message; }
+    }
+
+    private static final Executor WORKER = Executors.newSingleThreadExecutor();
+    private final Supplier<AssistantRepository> factory;
+    private final Executor worker;
+    private final Executor main;
+    private final MutableLiveData<State> state = new MutableLiveData<>(State.SIGNED_OUT);
+    private AssistantRepository repository;
+    private List<Entry> rows = Collections.emptyList();
+    private Long next;
+    private boolean olderPage;
+    private String draft = "";
+    private String mode = "explain";
+    private String source;
+    private Question request;
+    private Runnable retry;
+    private volatile int generation;
+
+    AssistantViewModel(Supplier<AssistantRepository> factory, Executor worker, Executor main) {
+        this.factory = factory;
+        this.worker = worker;
+        this.main = main;
+    }
+
+    static ViewModelProvider.Factory factory(Context context) {
+        Context app = context.getApplicationContext();
+        return new ViewModelProvider.Factory() {
+            @Override @NonNull public <T extends ViewModel> T create(@NonNull Class<T> type) {
+                return type.cast(new AssistantViewModel(() -> RestAssistantRepository.create(app),
+                        WORKER, ContextCompat.getMainExecutor(app)));
+            }
+        };
+    }
+
+    LiveData<State> state() { return state; }
+    List<Entry> rows() { return rows; }
+    String draft() { return draft; }
+    String source() { return source; }
+    String mode() { return mode; }
+    boolean hasOlder() { return next != null; }
+    boolean signedIn() { return repository != null; }
+    boolean canRetry() { return retry != null && !busy(); }
+    boolean busy() {
+        State s = state.getValue();
+        return s == State.LOADING || s == State.ASKING || s == State.CLEARING;
+    }
+
+    void session(boolean available) {
+        if (!available) {
+            discard();
+            state.setValue(State.SIGNED_OUT);
+        } else if (repository == null) {
+            repository = factory.get();
+            refresh();
+        }
+    }
+
+    void edit(String value, String task) {
+        if (!signedIn() || busy() || (value.equals(draft) && task.equals(mode))) return;
+        draft = value;
+        mode = task;
+        request = null;
+        if (source != null) {
+            retry = null;
+            if (state.getValue() != State.READY) state.setValue(State.READY);
+        }
+    }
+
+    void refresh() { load(null); }
+    void older() { if (next != null) load(next); }
+    void retry() { if (canRetry()) retry.run(); }
+
+    private void load(Long cursor) {
+        submit(State.LOADING, () -> load(cursor), repo -> {
+            Page page = repo.history(cursor);
+            return () -> {
+                rows = page.items;
+                olderPage = cursor != null;
+                next = page.nextCursor;
+                source = page.source;
+            };
+        });
+    }
+
+    void send() {
+        if (!signedIn() || busy() || source == null || source.equals("disabled")) return;
+        if (draft.trim().isEmpty() || draft.codePointCount(0, draft.length()) > 4000) {
+            state.setValue(State.INVALID);
+            return;
+        }
+        if (request == null) request = new Question(mode, draft.trim(), UUID.randomUUID().toString());
+        Question submitted = request;
+        submit(State.ASKING, this::send, repo -> {
+            Entry answer = repo.ask(submitted);
+            return () -> {
+                // Show the new answer immediately. The cursor can reload older rows even after paging.
+                List<Entry> updated = new ArrayList<>();
+                updated.add(answer);
+                if (!olderPage) {
+                    for (Entry row : rows) if (row.id < answer.id && updated.size() < 20) updated.add(row);
+                }
+                if (olderPage || next != null || rows.size() >= 20) next = updated.get(updated.size() - 1).id;
+                olderPage = false;
+                rows = updated;
+                draft = "";
+                request = null;
+            };
+        });
+    }
+
+    void clearConfirmed() {
+        submit(State.CLEARING, null, repo -> {
+            repo.clear();
+            return () -> {
+                rows = Collections.emptyList();
+                next = null;
+                olderPage = false;
+                request = null;
+            };
+        });
+    }
+
+    private interface Task { Runnable perform(AssistantRepository repo) throws IOException; }
+
+    private void submit(State action, Runnable tryAgain, Task task) {
+        if (!signedIn() || busy()) return;
+        int ticket = ++generation;
+        AssistantRepository active = repository;
+        retry = null;
+        state.setValue(action);
+        worker.execute(() -> {
+            if (ticket != generation) return;
+            try {
+                Runnable apply = task.perform(active);
+                main.execute(() -> {
+                    if (ticket != generation) return;
+                    apply.run();
+                    state.setValue(State.READY);
+                });
+            } catch (AssistantRepository.Failure failure) {
+                fail(ticket, status(failure.code), tryAgain);
+            } catch (SocketTimeoutException timeout) {
+                fail(ticket, State.TIMEOUT, tryAgain);
+            } catch (IOException offline) {
+                fail(ticket, State.OFFLINE, tryAgain);
+            } catch (RuntimeException failure) {
+                fail(ticket, State.ERROR, tryAgain);
+            }
+        });
+    }
+
+    private static State status(int code) {
+        switch (code) {
+            case 400: case 413: return State.INVALID;
+            case 401: return State.EXPIRED;
+            case 409: return State.BUSY;
+            case 429: return State.LIMIT;
+            case 504: return State.TIMEOUT;
+            default: return State.ERROR;
+        }
+    }
+
+    private void fail(int ticket, State result, Runnable tryAgain) {
+        main.execute(() -> {
+            if (ticket != generation) return;
+            if (result == State.EXPIRED) discard();
+            else if (result != State.INVALID) retry = tryAgain;
+            state.setValue(result);
+        });
+    }
+
+    private void discard() {
+        generation++;
+        if (repository != null) repository.close();
+        repository = null;
+        source = null;
+        rows = Collections.emptyList();
+        draft = "";
+        mode = "explain";
+        next = null;
+        olderPage = false;
+        request = null;
+        retry = null;
+    }
+
+    @Override protected void onCleared() { discard(); }
+}

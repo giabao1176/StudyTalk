@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/study_space_large"
+        android:paddingVertical="@dimen/study_space_small">
+
+        <TextView
+            android:id="@+id/lookup_help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/groups_lookup_help"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/lookup_box"
+            style="@style/GroupsField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/study_space_medium"
+            android:hint="@string/groups_lookup_hint"
+            app:endIconMode="clear_text">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/lookup_phone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:saveEnabled="false"
+                android:inputType="phone"
+                android:imeOptions="actionSearch|flagNoPersonalizedLearning" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:id="@+id/candidate_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/study_space_medium"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone"
+            android:background="@drawable/groups_notice"
+            android:padding="@dimen/study_space_medium"
+            android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/lookup_account"
+            style="@style/GroupsSecondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/study_space_small"
+            android:minHeight="48dp"
+            app:icon="@drawable/ic_study_search"
+            android:text="@string/groups_lookup_button" />
+
+        <TextView
+            android:id="@+id/lookup_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/study_space_small"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

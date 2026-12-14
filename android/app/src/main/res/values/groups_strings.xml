@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Study groups</string>
+    <string name="groups_yours">Your groups</string>
+    <string name="groups_details">Group details</string>
+    <string name="groups_ai_summary">Explain, summarize and quiz yourself</string>
+    <string name="groups_create">Create group</string>
+    <string name="groups_cancel">Cancel</string>
+    <string name="groups_empty">No groups yet. Create one or ask a classmate to add you.</string>
+    <string name="groups_name_hint">Group name</string>
+    <string name="groups_error_name">Enter a name of 1–100 characters.</string>
+    <string name="groups_back">Back to groups</string>
+    <string name="groups_rename">Rename group</string>
+    <string name="groups_save">Save</string>
+    <string name="groups_members">Members</string>
+    <string name="groups_search">Search by name</string>
+    <string name="groups_remove">Remove</string>
+    <string name="groups_remove_named">Remove %1$s</string>
+    <string name="groups_remove_title">Remove member?</string>
+    <string name="groups_remove_confirm">Remove %1$s from this group?</string>
+    <string name="groups_missing">This group is no longer available.</string>
+    <string name="groups_no_matches">No matching members.</string>
+    <string name="groups_loading">Loading…</string>
+    <string name="groups_refresh">Refresh</string>
+    <string name="groups_login">Sign in on the Account tab to see your groups.</string>
+    <string name="groups_offline">Connection lost. Saved data may be out of date. Groups will sync automatically on reconnect.</string>
+    <string name="groups_forbidden">You do not have permission for this action. Refresh the group.</string>
+    <string name="groups_error">Could not update groups. Please try again.</string>
+    <string name="groups_conflict">The group changed. Refresh and try again.</string>
+    <string name="groups_creation_note">You will be the administrator. Open group details to add members by phone.</string>
+    <string name="groups_add_member">Add member</string>
+    <string name="groups_lookup_hint">Phone number</string>
+    <string name="groups_lookup_help">Enter the full phone number used to register with StudyTalk.</string>
+    <string name="groups_lookup_invalid">Enter 10 digits starting with 0.</string>
+    <string name="groups_lookup_button">Find account</string>
+    <string name="groups_lookup_empty">No eligible account found. This person may already be a member.</string>
+    <string name="groups_lookup_limited">Too many searches. Try again in a minute.</string>
+    <string name="groups_lookup_add">Add</string>
+    <string name="groups_lookup_again">Search again</string>
+    <string name="groups_lookup_confirm">Check the account name before adding this person to your group.</string>
+    <string name="groups_admin_name">%1$s · Admin</string>
+    <string name="groups_no_cache">Member list not saved on this device yet.</string>
+    <plurals name="groups_member_count">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+</resources>
