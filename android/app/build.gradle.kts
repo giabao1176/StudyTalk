@@ -31,5 +31,6 @@ dependencies {
     implementation("androidx.fragment:fragment:1.5.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.6.2")
     implementation("androidx.lifecycle:lifecycle-livedata:2.6.2")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
     testImplementation(libs.junit)
 }

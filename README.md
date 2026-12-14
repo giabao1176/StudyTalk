@@ -1,6 +1,6 @@
 # StudyTalk - khung ứng dụng chat học tập
 
-Đây là **dự án khởi đầu mới**, gồm ứng dụng Android Java, bốn khu vực để chia việc và ví dụ nhỏ về kiến trúc UI → ViewModel → Repository. Các màn hình chỉ là nội dung mẫu: đăng nhập, danh bạ, chat, nhóm, AI, máy chủ và lưu dữ liệu chưa được triển khai.
+Đây là dự án Android Java theo kiến trúc UI → ViewModel → Repository. Tài khoản có ứng dụng và server thử nghiệm với SQLite; danh bạ và hội thoại dùng dữ liệu mẫu trong bộ nhớ. Chat, nhóm và AI chưa tích hợp chức năng thật vào phiên bản này. Xem [hướng dẫn account](docs/account-hai.md) để chạy server cục bộ và biết giới hạn trước khi dùng.
 
 ## Mở bằng Android Studio
 
@@ -32,16 +32,18 @@ StudyTalk/
       ui/groups/                   D: nhóm và trợ lý AI
       data/                        Repository và dữ liệu mẫu
     app/src/main/res/              XML, văn bản và giao diện
-  backend/                         Chỗ dành cho back end riêng, chưa có code
+  backend/account/                 Server tài khoản thử nghiệm với SQLite
   docs/                            Quy ước giao diện và hợp đồng API dự kiến
 ```
 
 Trong `data/`, `ScreenRepository` là hợp đồng và `SampleScreenRepository` trả nội dung cố định. `ScreenViewModel` giữ trạng thái để `PlaceholderFragment` quan sát. Đây là ví dụ giảng dạy nhỏ; từng bạn phát triển Repository, ViewModel và layout riêng cho tính năng của mình sau khi nhóm chốt thiết kế.
 
-Chuyển tab hiện dùng `FragmentManager` để giữ khung gọn; chưa cài Jetpack Navigation, Room, Retrofit, WebSocket hay WorkManager. Nhóm sẽ thêm và kiểm tra các thành phần cần thiết khi phát triển thật.
+Chuyển tab hiện dùng `FragmentManager`; account sử dụng Retrofit. Chưa cài Jetpack Navigation, Room, WebSocket hay WorkManager. Nhóm sẽ thống nhất và kiểm tra các thành phần còn lại khi tích hợp.
 
 ## Làm việc nhóm
 
-Đọc `AGENTS.md`, `docs/ui-guidelines.md` và `docs/api-contract.md` trước khi code. Chốt package, giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Tạo các nhánh riêng cho account, contacts, chat và groups-ai; mỗi người làm giao diện, logic, test và phần API đã phân công. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
+Đọc `AGENTS.md`, `docs/phan-cong.md`, `docs/commit-pr.md`, `docs/giao-dien/` và `docs/api-contract.md` trước khi code. Mỗi bạn làm trên nhánh cá nhân và mở PR vào `main`; chốt giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
+
+Tiêu đề commit và PR: `[dd/mm/yyyy] - Author - Action - Description`. Ví dụ `[08/12/2026] - GiaHuy - Docs - Update team assignments`. Xem [quy ước commit và PR](docs/commit-pr.md) để cấu hình đúng tên/email Git, kiểm tra file và push lên nhánh cá nhân.
 
 **Khai báo dùng AI:** khung Android, các file hướng dẫn và quy tắc trong phiên bản khởi đầu được tạo với sự hỗ trợ của Codex. Nhóm cần xem lại, hiểu, tự kiểm tra, điều chỉnh và cập nhật việc sử dụng AI khi phát triển/nộp bài theo quy định môn học.

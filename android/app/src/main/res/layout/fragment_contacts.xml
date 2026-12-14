@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="@dimen/study_space_medium"
+    android:background="@color/study_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/contacts_title" android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/study_space_small" android:textColor="@color/study_secondary"
+        android:text="@string/contacts_demo_notice" />
+    <EditText android:id="@+id/phone_input" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:hint="@string/contacts_phone_hint" android:inputType="phone"
+        android:autofillHints="phone" android:maxLength="10" />
+    <Button android:id="@+id/button_search" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/contacts_search" />
+    <TextView android:id="@+id/search_status" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite" />
+    <TextView android:id="@+id/search_result" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+    <Button android:id="@+id/button_add" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:enabled="false" android:text="@string/contacts_add" />
+    <Button android:id="@+id/button_conversations" android:layout_width="match_parent"
+        android:layout_height="wrap_content" style="@style/Widget.Material3.Button.OutlinedButton"
+        android:text="@string/conversations_title" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="@string/contacts_list_title"
+        android:textAppearance="?attr/textAppearanceTitleMedium" />
+    <TextView android:id="@+id/empty_contacts" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/contacts_empty" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/contact_list"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:clipToPadding="false" />
+</LinearLayout>
