@@ -95,6 +95,7 @@ Giao diện chung lấy cảm hứng Auralis: đọc `docs/giao-dien/quy-uoc.md`
 ## 11. Các quyết định nhóm phải chốt và cập nhật
 
 - Tại lần kiểm tra ngày 13/12/2026, `main` có theme Auralis nhưng chưa tích hợp chức năng account, contacts, nhóm hay chat thật. Nhánh `thanh-hai` có API account thử nghiệm Node và SQLite; `thanh-nam` có nhóm dùng dữ liệu mẫu; `gia-huy` có danh bạ/hội thoại mẫu. Nhánh `docs/tech-stack` nêu định hướng Express 5, SQLite, Retrofit, Room và WebSocket; các nội dung này chưa đồng nghĩa đã triển khai hoặc toàn nhóm đã chốt. Kiểm tra lại `main` và PR hiện hành trước khi dựa vào mốc này.
+- Ngày 14/12/2026, PR account đã merge vào `main` dưới dạng server thử nghiệm Node/SQLite. Xem `docs/account-hai.md`; chưa có server contacts, hội thoại hoặc chat được tích hợp. Trạng thái tính năng khác phải kiểm tra theo PR và nhánh hiện hành.
 - Khi tích hợp: Account cung cấp định danh và phiên; Contacts cung cấp người dùng và điểm mở hội thoại; Groups và Contacts cần phối hợp với Chat của Nhân về `conversationId`. Hiện chưa chốt hợp đồng, trạng thái phiên, bảo mật và cách mở Chat; thảo luận và ghi API trước khi thay dữ liệu mẫu bằng dữ liệu thật.
 - [ ] Ngôn ngữ back end, framework, database server, cách chạy và lưu tệp.
 - [ ] Tên package, cấu trúc thư mục, phiên bản SDK/JDK/Gradle và thư viện đã kiểm tra tương thích.
