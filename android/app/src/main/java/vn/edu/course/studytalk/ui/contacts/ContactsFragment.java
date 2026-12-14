@@ -18,6 +18,7 @@ import vn.edu.course.studytalk.data.conversations.Conversation;
 
 public final class ContactsFragment extends Fragment {
     private FragmentContactsBinding binding;
+    private AlertDialog conversationDialog;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -41,6 +42,14 @@ public final class ContactsFragment extends Fragment {
         binding.buttonAdd.setOnClickListener(v -> model.add());
         binding.buttonConversations.setOnClickListener(v ->
                 new ConversationListDialogFragment().show(getChildFragmentManager(), "conversations"));
+        int initialVersion = model.getResetVersion().getValue();
+        model.getResetVersion().observe(getViewLifecycleOwner(), version -> {
+            if (version != initialVersion) binding.phoneInput.getText().clear();
+            if (conversationDialog != null) {
+                conversationDialog.dismiss();
+                conversationDialog = null;
+            }
+        });
         model.getState().observe(getViewLifecycleOwner(), current -> {
             binding.searchStatus.setText(current.messageRes);
             binding.buttonAdd.setEnabled(current.found != null && !current.alreadyAdded);
@@ -52,13 +61,16 @@ public final class ContactsFragment extends Fragment {
     }
 
     private void showConversation(Conversation conversation) {
-        new AlertDialog.Builder(requireContext())
+        conversationDialog = new AlertDialog.Builder(requireContext())
                 .setTitle(getString(R.string.conversation_with, conversation.contactName))
                 .setMessage(R.string.conversation_demo_notice)
-                .setPositiveButton(android.R.string.ok, null).show();
+                .setPositiveButton(android.R.string.ok, null).create();
+        conversationDialog.show();
     }
 
     @Override public void onDestroyView() {
+        if (conversationDialog != null) conversationDialog.dismiss();
+        conversationDialog = null;
         binding.contactList.setAdapter(null);
         binding = null;
         super.onDestroyView();

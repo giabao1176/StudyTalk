@@ -15,6 +15,7 @@ import vn.edu.course.studytalk.databinding.ActivityMainBinding;
 import vn.edu.course.studytalk.ui.account.AccountFragment;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.ui.contacts.ContactsFragment;
+import vn.edu.course.studytalk.ui.contacts.ContactsViewModel;
 import vn.edu.course.studytalk.ui.groups.GroupsFragment;
 
 public class MainActivity extends AppCompatActivity {
@@ -31,8 +32,12 @@ public class MainActivity extends AppCompatActivity {
         ViewModelProvider models = new ViewModelProvider(this);
         account = models.get(AccountViewModel.class);
         realtime = models.get(GroupRealtimeViewModel.class);
+        ContactsViewModel contacts = models.get(ContactsViewModel.class);
         realtime.onRejected(account::recheckSession);
-        account.session().observe(this, session -> realtime.setActive(session.allowsData()));
+        account.session().observe(this, session -> {
+            contacts.onSessionChanged(session);
+            realtime.setActive(session.allowsData());
+        });
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);

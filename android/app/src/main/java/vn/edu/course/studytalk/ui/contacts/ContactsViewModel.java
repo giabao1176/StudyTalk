@@ -11,18 +11,34 @@ import vn.edu.course.studytalk.data.contacts.SampleContactRepository;
 import vn.edu.course.studytalk.data.conversations.Conversation;
 import vn.edu.course.studytalk.data.conversations.ConversationRepository;
 import vn.edu.course.studytalk.data.conversations.SampleConversationRepository;
+import vn.edu.course.studytalk.ui.account.AccountViewModel.Session;
 
 /** ViewModel giữ danh bạ thử nghiệm khi chuyển tab hoặc xoay. */
 public final class ContactsViewModel extends ViewModel {
-    private final ContactRepository repository;
-    private final ConversationRepository conversations = new SampleConversationRepository();
+    private ContactRepository repository;
+    private ConversationRepository conversations = new SampleConversationRepository();
     private final MutableLiveData<State> state = new MutableLiveData<>();
+    private final MutableLiveData<Integer> resetVersion = new MutableLiveData<>(0);
+    private Session previousSession;
     public ContactsViewModel() { this(new SampleContactRepository()); }
     ContactsViewModel(ContactRepository repository) {
         this.repository = repository;
         state.setValue(new State(null, false, R.string.contacts_search_hint, repository.getContacts()));
     }
     public LiveData<State> getState() { return state; }
+    public LiveData<Integer> getResetVersion() { return resetVersion; }
+    public void onSessionChanged(Session session) {
+        if (session == null || session == previousSession) return;
+        boolean enteringAccount = previousSession != null && !previousSession.allowsData()
+                && session.allowsData();
+        if (session == Session.SIGNED_OUT || session == Session.REJECTED || enteringAccount) {
+            repository = new SampleContactRepository();
+            conversations = new SampleConversationRepository();
+            clearSearch();
+            resetVersion.setValue(resetVersion.getValue() + 1);
+        }
+        previousSession = session;
+    }
     public Conversation openDirectConversation(Contact contact) {
         return conversations.getOrCreateDirect(contact);
     }
