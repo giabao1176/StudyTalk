@@ -7,6 +7,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import vn.edu.course.studytalk.ui.account.AccountViewModel;
+import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.databinding.ActivityMainBinding;
 import vn.edu.course.studytalk.ui.account.AccountFragment;
@@ -16,6 +19,8 @@ import vn.edu.course.studytalk.ui.groups.GroupsFragment;
 
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
+    private AccountViewModel account;
+    private GroupRealtimeViewModel realtime;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,6 +28,11 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        ViewModelProvider models = new ViewModelProvider(this);
+        account = models.get(AccountViewModel.class);
+        realtime = models.get(GroupRealtimeViewModel.class);
+        realtime.onRejected(account::recheckSession);
+        account.session().observe(this, session -> realtime.setActive(session.allowsData()));
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -49,5 +59,15 @@ public class MainActivity extends AppCompatActivity {
                         .replace(R.id.fragment_container, new AccountFragment()).commit();
             }
         }
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        realtime.setActive(account.session().getValue().allowsData());
+    }
+
+    @Override protected void onStop() {
+        if (!isChangingConfigurations()) realtime.setActive(false);
+        super.onStop();
     }
 }

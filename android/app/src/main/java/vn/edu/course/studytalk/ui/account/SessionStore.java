@@ -14,6 +14,7 @@ import javax.crypto.spec.GCMParameterSpec;
 
 public final class SessionStore {
     private static final String ALIAS = "studytalk.account.v1";
+    private static final String REJECTED = "rejected";
     private final SharedPreferences prefs;
 
     public SessionStore(Context context) {
@@ -37,11 +38,24 @@ public final class SessionStore {
         cipher.init(Cipher.ENCRYPT_MODE, key());
         byte[] data = cipher.doFinal(token.getBytes(StandardCharsets.UTF_8));
         if (!prefs.edit().putString("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
-                .putString("data", Base64.encodeToString(data, Base64.NO_WRAP)).commit())
+                .putString("data", Base64.encodeToString(data, Base64.NO_WRAP))
+                .remove(REJECTED).commit())
             throw new java.io.IOException();
     }
 
     public String read() throws Exception {
+        return rejected() ? null : readForAccount();
+    }
+
+    // One encrypted login per store. apply() updates all readers in-process immediately.
+    boolean rejected() { return prefs.getBoolean(REJECTED, false); }
+
+    void setRejected(boolean rejected) {
+        prefs.edit().putBoolean(REJECTED, rejected).apply();
+    }
+
+    // Only Account can revalidate or log out a quarantined token.
+    String readForAccount() throws Exception {
         String data = prefs.getString("data", null);
         if (data == null) return null;
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");

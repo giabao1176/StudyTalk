@@ -32,7 +32,7 @@ final class AccountRepository {
     Response<Result> request(String action, Map<String,String> fields) throws Exception {
         if (action.equals("register")) return api.register(fields).execute();
         if (action.equals("login")) return api.login(fields).execute();
-        String token = store.read();
+        String token = store.readForAccount();
         if (token == null) return null;
         String auth = "Bearer " + token;
         if (action.equals("logout")) return api.logout(auth).execute();
