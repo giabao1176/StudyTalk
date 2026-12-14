@@ -2,6 +2,7 @@ package vn.edu.course.studytalk.ui.account;
 
 import android.app.Application;
 import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,6 +15,7 @@ public final class AccountViewModel extends AndroidViewModel {
     private final AccountRepository repo;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     final MutableLiveData<Integer> message = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> sessionAvailable = new MutableLiveData<>();
     AccountRepository.User user;
     boolean registering, busy, retry;
 
@@ -23,9 +25,18 @@ public final class AccountViewModel extends AndroidViewModel {
         run("restore", "", "", "");
     }
 
+    // Let Account revalidate the current session after a protected feature reports HTTP 401.
+    public void recheckSession() {
+        run("restore", "", "", "");
+    }
+
+    // Consumers must still read SessionStore on a worker and authenticate with the server.
+    public LiveData<Boolean> sessionAvailable() { return sessionAvailable; }
+
     void run(String action, String phone, String password, String name) {
         if (busy) return;
         busy = true;
+        if (action.equals("logout")) sessionAvailable.setValue(false);
         message.setValue(R.string.ac_loading);
         worker.execute(() -> {
             int result;
@@ -54,6 +65,10 @@ public final class AccountViewModel extends AndroidViewModel {
             final int notice = result;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 busy = false;
+                boolean available = user != null || retry;
+                if (!Boolean.valueOf(available).equals(sessionAvailable.getValue())) {
+                    sessionAvailable.setValue(available);
+                }
                 message.setValue(notice);
             });
         });
