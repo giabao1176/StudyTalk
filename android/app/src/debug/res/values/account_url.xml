@@ -1,0 +1,2 @@
+<resources><string name="account_url" translatable="false">http://10.0.2.2:8080/</string>    <string name="ac_unreachable">Cannot reach StudyTalk. Start the account server on your PC (port 8080), then retry.</string>
+</resources>

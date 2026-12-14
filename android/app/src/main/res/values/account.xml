@@ -1,0 +1,26 @@
+<resources>
+    <string name="ac_login">Sign in</string>
+    <string name="ac_register">Create account</string>
+    <string name="ac_profile">My profile</string>
+    <string name="ac_switch">Already registered? Sign in</string>
+    <string name="ac_phone">Phone number</string>
+    <string name="ac_name">Display name</string>
+    <string name="ac_pass">Password</string>
+    <string name="ac_logout">Sign out</string>
+    <string name="ac_save">Save changes</string>
+    <string name="ac_again">Try again</string>
+    <string name="ac_loading">Please wait…</string>
+    <string name="ac_network">Could not complete the request. Check your connection and try again.</string>
+    <string name="ac_local">Signed out on this device. The server could not confirm revocation.</string>
+    <string name="ac_bad_phone">Enter 10 digits starting with 0.</string>
+    <string name="ac_bad_pass">Use 8–128 characters for the password.</string>
+    <string name="ac_bad_name">Enter a name of 1–60 characters.</string>
+    <string name="ac_wrong">Incorrect phone number or password.</string>
+    <string name="ac_expired">Session expired. Sign in again.</string>
+    <string name="ac_duplicate">This phone number is already registered.</string>
+    <string name="ac_limit">Too many attempts. Wait a minute.</string>
+    <string name="ac_saved">Changes saved.</string>
+    <string name="ac_unreachable">Cannot reach the StudyTalk server. Check the connection.</string>
+    <string name="ac_storage">Could not access the protected session. Sign out and try again.</string>
+    <string name="ac_server">The server could not process the request. Try again later.</string>
+</resources>
