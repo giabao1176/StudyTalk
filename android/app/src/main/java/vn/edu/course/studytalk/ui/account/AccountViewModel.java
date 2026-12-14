@@ -16,6 +16,7 @@ public final class AccountViewModel extends AndroidViewModel {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     final MutableLiveData<Integer> message = new MutableLiveData<>();
     private final MutableLiveData<Boolean> sessionAvailable = new MutableLiveData<>();
+    private boolean recheckPending;
     AccountRepository.User user;
     boolean registering, busy, retry;
 
@@ -27,6 +28,12 @@ public final class AccountViewModel extends AndroidViewModel {
 
     // Let Account revalidate the current session after a protected feature reports HTTP 401.
     public void recheckSession() {
+        if (worker.isShutdown() || Boolean.FALSE.equals(sessionAvailable.getValue())) return;
+        // Several screens can report the same rejection while a profile edit is in flight.
+        if (busy) {
+            recheckPending = true;
+            return;
+        }
         run("restore", "", "", "");
     }
 
@@ -65,11 +72,14 @@ public final class AccountViewModel extends AndroidViewModel {
             final int notice = result;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 busy = false;
+                boolean recheck = recheckPending;
+                recheckPending = false;
                 boolean available = user != null || retry;
                 if (!Boolean.valueOf(available).equals(sessionAvailable.getValue())) {
                     sessionAvailable.setValue(available);
                 }
                 message.setValue(notice);
+                if (recheck && available) recheckSession();
             });
         });
     }
