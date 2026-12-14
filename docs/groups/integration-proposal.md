@@ -2,6 +2,8 @@
 
 Ngày 13/12/2026 · Phần Groups của Nguyễn Thành Nam · Bản kiểm thử cục bộ
 
+> Báo cáo lịch sử trước khi PR #3 và #2 vào main. Xem [bàn giao 8.3](handover.md) để chạy trên `thanh-nam` và kiểm tra phạm vi PR hiện tại.
+
 **Quyết định của Nam.** Dùng backend Account của Hải làm nguồn duy nhất cho danh tính, hồ sơ, JWT và phiên. Giữ bảng `account_users` cùng `account_sessions`. Đề xuất cũ chuyển Account sang bảng `users` của Nam đã được thay thế. [Hợp đồng và ví dụ chạy thử](api-3.3.md) · [Cài đặt và cấu hình](../../backend/README.md)
 
 ## Kiến trúc 4.2

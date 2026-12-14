@@ -126,12 +126,7 @@ Hai hàm `recheckSession()` và `sessionAvailable()` là phần nối do Nam th�
 
 **Cần review** — Hải kiểm tra hợp đồng phiên và migration trên bản sao. Huy kiểm tra API tra cứu, giao diện và điều hướng. Nhân xác nhận hợp đồng Chat sau khi có màn hình thật. Đây là đề nghị review, chưa gửi cho thành viên.
 
-**Trình tự chuẩn bị sau khi Account được duyệt**
-
-1. Fetch lại, kiểm tra tree, `git cherry` và các thay đổi đã squash. Tạo `feature/thanh-nam-groups-ai` từ `origin/main` bằng worktree mới. Không mở PR trực tiếp từ nhánh tích hợp.
-2. Chuyển theo phạm vi file của Nam, bắt đầu từ Groups REST, Room, WebSocket, trợ lý rồi UI và test. Đối với server, package, cấu hình Android và MainActivity, chọn từng phần còn thiếu sau đối chiếu. Không chép đè file đã được người khác cập nhật.
-3. Kiểm tra `git diff --check origin/main...HEAD`, `git diff --name-status origin/main...HEAD` và `git log origin/main..HEAD` sau commit cục bộ. Đảm bảo không đưa lại Account hoặc bí mật. Chạy lại toàn bộ lệnh bên trên trên nhánh PR. Kết quả nhánh tích hợp chưa thay thế cho lần kiểm tra đó.
-4. Khi đủ điều kiện, trình Nam xem diff và kết quả trước khi công bố PR. Hiện chưa tạo nhánh PR, chưa push hoặc merge vào main.
+**Cập nhật ngày 14/12/2026** — Account và Contacts đã vào main. Dùng [bản bàn giao 8.3](handover.md) để kiểm tra và mở PR từ `thanh-nam` theo quy ước nhóm. Ảnh và kết quả trong tài liệu này thuộc giai đoạn 7.
 
 ## Khai báo AI
 

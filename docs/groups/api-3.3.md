@@ -1,5 +1,7 @@
 # Groups API 3.3 · Hợp đồng đã chạy trong worktree tích hợp
 
+> Bảy route trong tài liệu này và [route tra cứu của 4.1](groups-4.1.md) cùng chạy trên `thanh-nam`. Xem [bàn giao 8.3](handover.md) để thiết lập hiện tại. Các mốc nhánh bên dưới ghi lại lần tích hợp đầu tiên.
+
 Các route REST tiếp tục là nguồn dữ liệu của [đồng bộ 4.2](realtime-4.2.md). Quyền nhận WebSocket được kiểm tra theo [hợp đồng sự kiện](../api-contract.md) từ 4.2. Phần còn lại mô tả checkpoint 3.3.
 
 Ngày 13/12/2026 · Nguyễn Thành Nam · `integration/thanh-nam-account-3.3`

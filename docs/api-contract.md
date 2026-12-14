@@ -2,7 +2,7 @@
 
 Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản đề xuất này dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi thử toàn bộ, chạy [một server tích hợp](../backend/README.md). Các hợp đồng bổ sung đang chờ nhóm review.
 
-## Sự kiện WebSocket v1 trong worktree tích hợp
+## Sự kiện WebSocket v1 của Groups
 
 Nguyễn Thành Nam phụ trách phần đồng bộ nhóm. Client mở `GET /api/realtime` với WebSocket Upgrade và header `Authorization: Bearer <JWT>` trên cùng host với REST. Dùng WSS khi triển khai. Đường dẫn phải khớp hoàn toàn, không có query. Thiếu hoặc sai phiên trả HTTP 401, đường dẫn khác trả 404 khi upgrade, lỗi xác thực do hệ thống trả 503. Phiên hết hạn hoặc bị thu hồi sau khi mở có mã đóng 4401. Phiên hợp lệ vẫn dùng được khi mất quyền một nhóm.
 
@@ -48,11 +48,8 @@ Gửi lại cùng requestId, tài khoản và nội dung đã lưu trả 200. T�
 
 Lỗi trả dạng `{"error":{"code":"AI_TIMEOUT"}}`. 400 cho dữ liệu sai, 401 khi JWT hoặc phiên không hợp lệ, 409 khi đang bận, bị hủy hoặc xung đột, 413 khi body vượt 32 KiB, 429 khi quá 5 yêu cầu sinh câu trả lời trong 60 giây trên mỗi tài khoản (có Retry-After). 502 khi nhà cung cấp lỗi hoặc câu trả lời không hợp lệ, 503 khi tắt AI hoặc dịch vụ không khả dụng, 504 khi quá 20 giây. Giới hạn trả lời 8.000 mã Unicode. Chỉ lưu cặp hoàn chỉnh.
 
-## Phạm vi chức năng dự kiến của nhóm
+## Các hợp đồng còn thiếu
 
-- Account: đăng ký, đăng nhập, xem/sửa hồ sơ.
-- Contacts: tìm người theo số điện thoại, thêm liên hệ, danh sách và tạo hội thoại riêng.
-- Chat: lấy lịch sử, gửi tin, tải tệp và nhận sự kiện realtime.
-- Groups/AI: tạo nhóm, quản lý thành viên, gửi câu hỏi đến trợ lý AI thông qua server.
+Trên `thanh-nam`, Account, Groups và trợ lý đã dùng chung server. Contacts đang dùng [danh bạ và hội thoại mẫu](danh-ba-gia-huy.md). Chưa có API danh bạ, tạo hội thoại riêng, lịch sử Chat, gửi tin hay tải tệp. Tra cứu của Groups chỉ dành cho ADMIN tìm ứng viên bằng số chính xác trong một nhóm cụ thể.
 
 Trước khi code phần phụ thuộc nhau, bổ sung phương thức/đường dẫn, xác thực, request/response mẫu, mã lỗi, giới hạn tệp và kiểm tra quyền. Thống nhất `conversationId`, `userId`, `clientMessageId`, thời gian và trạng thái gửi. Server kiểm tra quyền truy cập cho mỗi hội thoại.

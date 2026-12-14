@@ -2,17 +2,19 @@
 
 Từ [Groups 4.2](../docs/groups/realtime-4.2.md), chạy `npm.cmd ci` để cài cả `ws`. Cùng HTTP server nhận upgrade tại `/api/realtime`. Chỉ gửi JWT trong header Authorization. Khi triển khai phải dùng HTTPS/WSS. Xem [hợp đồng sự kiện](../docs/api-contract.md) và [test WebSocket](tests/realtime.test.js).
 
-Bản thử cục bộ trên `integration/thanh-nam-account-3.3` ngày 13/12/2026. Một tiến trình Express dùng module `accountApi` của Thanh Hải tại `3e87bde`. Xem [hợp đồng Groups](../docs/groups/api-3.3.md) và [phạm vi tích hợp](../docs/groups/integration-proposal.md). Không đưa nhánh thử này vào PR chính thức khi Account chưa được review.
+Trên `thanh-nam`, Express dùng nguyên module `accountApi` của Thanh Hải đã vào `main` qua PR #3. Xem [hợp đồng Groups](../docs/groups/api-3.3.md), [tra cứu thành viên](../docs/groups/groups-4.1.md) và [bàn giao hiện tại](../docs/groups/handover.md).
 
 ## Chạy thử trên Windows
 
-Chạy PowerShell từ thư mục `backend` **trong worktree tích hợp**. Đã kiểm tra với Node.js 26.15.0, npm 11.21.3, Express 5.3.0, SQLite 3.54.1 tích hợp trong Node. Lần đầu cài thư viện bằng `npm.cmd ci`. Sau đó chạy `npm.cmd test` để chạy test gốc của Hải cùng các test của Nam. Các test tự tạo file tạm và tự đóng server.
+Chạy PowerShell từ thư mục `backend` cùng checkout với `android`. Đã kiểm tra với Node.js 26.15.0, npm 11.21.3, Express 5.3.0, SQLite 3.54.1 tích hợp trong Node. Lần đầu cài thư viện bằng `npm.cmd ci`. Sau đó chạy `npm.cmd test` để chạy test gốc của Hải cùng các test của Nam. Các test tự tạo file tạm và tự đóng server.
 
-Thử bằng một file SQLite mới, tách biệt với tài khoản đang có. Lệnh tạo khóa bên dưới dành cho lần đầu của phiên thử này.
+Thử bằng một file SQLite mới, tách biệt với tài khoản đang có. Lệnh tạo khóa bên dưới dành cho lần đầu của phiên thử này. Dùng mock để chạy cả trợ lý mà không gọi API tính phí.
 
 ```powershell
 $env:HOST = '127.0.0.1'
 $env:PORT = '8080'
+$env:NODE_ENV = 'test'
+$env:AI_PROVIDER = 'mock'
 $env:DATABASE_PATH = Join-Path $env:TEMP ("studytalk-" + [guid]::NewGuid() + ".sqlite")
 $env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
 npm.cmd start
@@ -34,13 +36,7 @@ Mở PowerShell thứ hai và chạy `Invoke-RestMethod http://127.0.0.1:8080/ap
 
 Chi tiết tại [giai đoạn 6](../docs/ai/assistant-6.md) và [hợp đồng REST](../docs/api-contract.md). Dùng cùng server, JWT và SQLite. Mặc định `AI_PROVIDER=disabled`. Người đã đăng nhập vẫn có thể xem hoặc xóa lịch sử. Không có yêu cầu ngầm tới nhà cung cấp.
 
-Để chạy thử không phí, thực hiện các lệnh tạo đường dẫn SQLite thử và JWT_SECRET ở trên, sau đó đặt hai biến này trước khi chạy server.
-
-```powershell
-$env:NODE_ENV = 'test'
-$env:AI_PROVIDER = 'mock'
-npm.cmd start
-```
+Các lệnh chạy thử ở trên bật `AI_PROVIDER=mock` trong `NODE_ENV=test`. Android hiển thị nhãn mô phỏng cho câu trả lời thử.
 
 Chỉ khi chủ dự án chấp thuận chi phí, dùng `AI_PROVIDER=openai`, chọn `OPENAI_MODEL` hỗ trợ Responses API, đặt `OPENAI_API_KEY` trên server và chạy ngoài môi trường test. Không gửi khóa xuống Android, không in biến môi trường, không chép khóa vào Git. Xem [hướng dẫn nhập khóa ẩn](../docs/ai/assistant-6.md). Môi trường test vô hiệu hóa OpenAI ngay cả khi có cấu hình thật.
 

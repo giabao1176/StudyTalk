@@ -1,6 +1,6 @@
 # Sổ ôn bảo vệ StudyTalk của Nguyễn Thành Nam
 
-**Mốc mã nguồn** — `ae35022` và bản sửa phiên `89b9fea` ngày 14/12/2026. Xem thêm [bàn giao và kịch bản chạy](handover.md). Khi trình bày, phân biệt những gì nhóm đã đưa vào main, những gì chạy ở bản tích hợp và những gì đang đề xuất.
+**Mốc mã nguồn** — `0493394` trên `thanh-nam` ngày 14/12/2026, gồm bản sửa phiên `2a7f51a` tương ứng `89b9fea`. Xem [bàn giao và kịch bản chạy](handover.md). Khi trình bày, phân biệt những gì nhóm đã đưa vào main, những gì chạy ở bản tích hợp và những gì đang đề xuất.
 
 ## 1. Bài trình bày khoảng một phút
 

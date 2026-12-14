@@ -98,7 +98,7 @@ Các cảnh báo trước checkpoint 3.4 gồm 9 tài nguyên chung chưa dùng,
 - Backend thay `routes/groups.js`, `services/groups.js` và thêm `tests/group-lookup.test.js`. Không thay schema Account, Contacts hoặc Chat.
 - Android thêm `GroupCandidate`, `AddGroupMemberDialogFragment`, `GroupChatContract`, `dialog_add_group_member.xml`. Mở rộng `GroupApi`, `GroupsRepository`, `RoomGroupsRepository`, `GroupsViewModel`, `GroupInfoFragment`, layout chi tiết và chuỗi tiếng Anh, tiếng Việt.
 - Kiểm thử thay `LiveGroupsViewModelTest`, `GroupDeviceFlow` và `android/tools/verify-groups.cjs`. Không còn thao tác PUT trực tiếp từ mã kiểm thử để thêm B.
-- Đề xuất mở PR từ nhánh sạch `feature/thanh-nam-groups-members` tạo từ main sau khi Account được review. Đối chiếu cây mã và patch nếu squash. Chuyển phần Groups của 3.3, 3.4 và 4.1 theo thứ tự phụ thuộc. Tách sửa lint và thay đổi tích hợp Account để Hải review. Không mở PR trực tiếp từ nhánh tích hợp chứa lịch sử Account chưa được duyệt.
+- Cập nhật ngày 14/12/2026. Account đã vào main. Đề xuất mở nhánh riêng ở giai đoạn 4.1 đã được thay bằng [PR từ `thanh-nam`](handover.md) theo quy ước nhóm.
 
 ## Khai báo sử dụng AI
 

@@ -1,8 +1,8 @@
-# StudyTalk - khung ứng dụng chat học tập
+# StudyTalk · Ứng dụng chat học tập
 
-Đây là dự án Android Java theo kiến trúc UI → ViewModel → Repository. Tài khoản có ứng dụng và server thử nghiệm với SQLite; danh bạ và hội thoại dùng dữ liệu mẫu trong bộ nhớ. Chat còn là màn hình mẫu. Bản đề xuất này kết nối Groups và trợ lý học tập với cùng hệ thống phiên Account. Xem [hướng dẫn account](docs/account-hai.md) để chạy server cục bộ và biết giới hạn trước khi dùng.
+StudyTalk dùng Java trên Android. Groups và trợ lý học tập dùng chung phiên [Account](docs/account-hai.md). Danh bạ và hội thoại dùng dữ liệu mẫu trong bộ nhớ. Chat còn là màn hình mẫu.
 
-## Chạy bản đề xuất Groups và AI
+## Chạy Groups và AI trên nhánh `thanh-nam`
 
 Dùng một [backend Express](backend/README.md) cho Account, Groups, đồng bộ WebSocket và trợ lý. Không chạy thêm server Account riêng trên cùng cổng. Bắt đầu với SQLite thử và MockAiProvider. Xem [bàn giao, kết quả kiểm thử và ảnh](docs/groups/handover.md) cùng [hợp đồng API](docs/api-contract.md). Trợ lý đã kiểm thử bằng phản hồi mô phỏng. Chưa gọi OpenAI thật.
 
@@ -21,7 +21,7 @@ Trên Windows, có thể biên dịch bằng PowerShell trong thư mục `androi
 
 APK debug nằm tại `android/app/build/outputs/apk/debug/app-debug.apk` sau khi biên dịch thành công.
 
-## Cấu trúc và phân công gợi ý
+## Cấu trúc dự án
 
 ```text
 StudyTalk/
@@ -42,7 +42,24 @@ StudyTalk/
 
 Trong `data/`, `ScreenRepository` là hợp đồng và `SampleScreenRepository` trả nội dung cố định. `ScreenViewModel` giữ trạng thái để `PlaceholderFragment` quan sát. Đây là ví dụ giảng dạy nhỏ; từng bạn phát triển Repository, ViewModel và layout riêng cho tính năng của mình sau khi nhóm chốt thiết kế.
 
-Chuyển tab dùng `FragmentManager`. Account và Groups dùng Retrofit. Groups đọc cache Room theo tài khoản và đồng bộ qua WebSocket. Chưa triển khai Jetpack Navigation hoặc WorkManager.
+## Công nghệ và phạm vi tích hợp
+
+Trạng thái ngày 14/12/2026 trên `thanh-nam`, dựa trên `main` tại `671477b`. Bản này cập nhật định hướng công nghệ của Thành Nam tại `b022b1e` theo mã đã chạy. Xem [phân công](docs/phan-cong.md) và [các phần cần review](docs/groups/handover.md).
+
+| Thành phần | Đã triển khai trên nhánh này |
+| --- | --- |
+| Android | Java, XML, Material 3, View Binding, FragmentManager và RecyclerView. Giữ AGP 9.0.1, Gradle 9.1.0, minSdk 26, compileSdk và targetSdk 36. |
+| Dữ liệu | ViewModel và LiveData giữ trạng thái màn hình. Repository gọi REST qua Retrofit, OkHttp và Gson. Room 2.8.4 lưu nhóm và thành viên theo tài khoản. Contacts và hội thoại mẫu chỉ nằm trong bộ nhớ. |
+| Backend | Một server Node.js, Express 5 và SQLite (`node:sqlite`) dùng chung module Account của Hải. Debug trên emulator gọi `http://10.0.2.2:8080/`. Xem [cấu hình](backend/README.md). |
+| Phiên và AI | Server xác thực JWT Bearer và phiên SQLite. Android bảo vệ token bằng AES-GCM với khóa trong Android Keystore. Trợ lý chạy qua backend, mặc định tắt. Test dùng mock. |
+| Đồng bộ nhóm | `ws` phía server và WebSocket của OkHttp báo thay đổi. Sau khi kết nối lại, Android đọc đủ các trang REST để cập nhật Room. |
+| Kiểm thử | Node.js Test Runner, JUnit và instrumentation trên Android. [Cách chạy và kết quả](docs/groups/handover.md). |
+
+### Phần còn chờ tích hợp
+
+Groups dùng `conversationId` là chuỗi UUID. Nhân, Huy và Nam cần thống nhất cách mở Chat cho `DIRECT` và `GROUP`, quyền thành viên và API tin nhắn. Bảng `messages` và `attachments` mới có schema. Dự kiến lưu tin chờ gửi trong Room (Outbox) và dùng WorkManager gửi lại với cùng `clientMessageId`. Chưa có hàng đợi hoặc chức năng gửi tin.
+
+Các chủ đề môn học liên quan gồm Socket Programming và Node.js (chương 12), MVVM và Room (buổi 4), Retrofit, WebSocket và xử lý ngoại tuyến (buổi 5), xác thực bằng token và Android Keystore (buổi 6).
 
 ## Làm việc nhóm
 
