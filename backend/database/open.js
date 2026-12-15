@@ -4,6 +4,13 @@ const { randomUUID } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { accountApi } = require('../account/server.cjs');
 
+function verifyForeignKey(db, table, column, refTable, refColumn = 'id') {
+    const keys = db.prepare(`PRAGMA foreign_key_list(${table})`).all();
+    if (!keys.some(key => key.from === column && key.table === refTable && key.to === refColumn)) {
+        throw new Error(`Incorrect foreign key ${table}.${column}`);
+    }
+}
+
 function checkTables(db) {
     db.prepare('SELECT id, phone, displayName, salt, digest FROM account_users');
     db.prepare('SELECT jti, userId, exp FROM account_sessions');
@@ -12,12 +19,23 @@ function checkTables(db) {
     db.prepare('SELECT creator_id, request_id, payload_hash, conversation_id FROM group_creations');
     db.prepare('SELECT id, conversation_id, sender_id, client_message_id, type, body, created_at FROM messages');
     db.prepare('SELECT id, message_id, storage_key, mime_type, size_bytes FROM attachments');
-    for (const [table, column] of [['memberships', 'user_id'], ['messages', 'sender_id']]) {
-        const keys = db.prepare(`PRAGMA foreign_key_list(${table})`).all();
-        if (!keys.some(key => key.from === column && key.table === 'account_users' && key.to === 'id')) {
-            throw new Error('Incorrect Account foreign key in ' + table);
-        }
-    }
+    verifyForeignKey(db, 'memberships', 'user_id', 'account_users');
+    verifyForeignKey(db, 'messages', 'sender_id', 'account_users');
+}
+
+function checkAiTable(db) {
+    db.prepare('SELECT id, user_id, request_id, mode, question, answer, source, created_at FROM ai_history');
+    verifyForeignKey(db, 'ai_history', 'user_id', 'account_users');
+}
+
+function checkContactsTables(db) {
+    db.prepare('SELECT owner_id, contact_user_id, created_at FROM contacts');
+    db.prepare('SELECT user_low_id, user_high_id, conversation_id, created_at FROM direct_conversations');
+    verifyForeignKey(db, 'contacts', 'owner_id', 'account_users');
+    verifyForeignKey(db, 'contacts', 'contact_user_id', 'account_users');
+    verifyForeignKey(db, 'direct_conversations', 'user_low_id', 'account_users');
+    verifyForeignKey(db, 'direct_conversations', 'user_high_id', 'account_users');
+    verifyForeignKey(db, 'direct_conversations', 'conversation_id', 'conversations');
 }
 
 function openDatabase(databasePath, jwtSecret) {
@@ -35,13 +53,22 @@ function openDatabase(databasePath, jwtSecret) {
         }
 
         const accountOnly = tables.length === 2;
+        const needsAi = !empty && !accountOnly && !tables.includes('ai_history');
+        const needsContacts = !empty && !accountOnly &&
+            !tables.includes('contacts') && !tables.includes('direct_conversations');
+
         if (accountOnly) {
             // VACUUM INTO includes committed WAL data, and never overwrites a previous backup.
             db.prepare('VACUUM INTO ?').run(databasePath + '.before-groups-' + randomUUID() + '.sqlite');
-        } else if (!empty && !tables.includes('ai_history')) {
+        } else if (needsAi) {
             checkTables(db);
             db.prepare('VACUUM INTO ?').run(databasePath + '.before-ai-' + randomUUID() + '.sqlite');
+        } else if (needsContacts) {
+            checkTables(db);
+            checkAiTable(db);
+            db.prepare('VACUUM INTO ?').run(databasePath + '.before-contacts-' + randomUUID() + '.sqlite');
         }
+
         db.exec('BEGIN IMMEDIATE');
         const account = accountApi(db, jwtSecret);
         if (empty || accountOnly) {
@@ -49,14 +76,14 @@ function openDatabase(databasePath, jwtSecret) {
             if (db.prepare('PRAGMA foreign_key_check').get()) throw new Error('Invalid existing references');
         }
         checkTables(db);
-        if (!tables.includes('ai_history')) {
+        if (empty || accountOnly || needsAi) {
             db.exec(readFileSync(path.join(__dirname, 'assistant.sql'), 'utf8'));
         }
-        db.prepare('SELECT id, user_id, request_id, mode, question, answer, source, created_at FROM ai_history');
-        const keys = db.prepare('PRAGMA foreign_key_list(ai_history)').all();
-        if (!keys.some(key => key.from === 'user_id' && key.table === 'account_users' && key.to === 'id')) {
-            throw new Error('Invalid AI history reference');
+        checkAiTable(db);
+        if (empty || accountOnly || needsContacts) {
+            db.exec(readFileSync(path.join(__dirname, 'contacts.sql'), 'utf8'));
         }
+        checkContactsTables(db);
         db.exec('COMMIT');
         return { db, account };
     } catch (error) {

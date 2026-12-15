@@ -186,3 +186,52 @@ test('conversation type and group name are checked on insert and update', t => {
     add.run(randomUUID(), 'GROUP', 'Java');
     assert.throws(() => db.prepare("UPDATE conversations SET name = ? WHERE type = 'GROUP'").run(blank), /CHECK constraint/);
 });
+
+test('upgrades an existing PR #5 database once while retaining AI history and groups', async t => {
+    const settings = testSettings(t);
+    const { token, groupId } = await withServer(settings, async call => {
+        const signup = await call('POST', '/account/register', 201, null, testUser(1, 'An'));
+        const group = await call('POST', '/conversations', 201, signup.token, { type: 'GROUP', name: 'Demo' });
+        return { token: signup.token, groupId: group.id };
+    });
+    const db = new DatabaseSync(settings.databasePath);
+    db.exec('DROP TABLE direct_conversations; DROP TABLE contacts;');
+    db.close();
+    for (let i = 0; i < 2; i++) {
+        await withServer(settings, async call => {
+            assert.equal((await call('GET', '/conversations/' + groupId, 200, token)).myRole, 'ADMIN');
+            assert.deepEqual(await call('GET', '/contacts', 200, token), { items: [], nextCursor: null });
+        });
+    }
+    const contactBackups = readdirSync(path.dirname(settings.databasePath))
+        .filter(name => name.includes('.before-contacts-'));
+    assert.equal(contactBackups.length, 1);
+});
+
+test('contacts and direct_conversations enforce self-exclusion, ordering and foreign keys', async t => {
+    const settings = testSettings(t);
+    const { a, b } = await withServer(settings, async call => {
+        const a = (await call('POST', '/account/register', 201, null, testUser(1, 'An'))).user.id;
+        const b = (await call('POST', '/account/register', 201, null, testUser(2, 'Binh'))).user.id;
+        return { a, b };
+    });
+    const { db } = openDatabase(settings.databasePath, settings.jwtSecret);
+    try {
+        const addContact = db.prepare('INSERT INTO contacts VALUES (?, ?, 1)');
+        assert.throws(() => addContact.run(a, a), /CHECK constraint/);
+        assert.throws(() => addContact.run(a, randomUUID()), /FOREIGN KEY constraint/);
+        addContact.run(a, b);
+        assert.throws(() => addContact.run(a, b), /UNIQUE constraint/);
+
+        const convId = randomUUID();
+        db.prepare("INSERT INTO conversations VALUES (?, 'DIRECT', NULL)").run(convId);
+        const addDirect = db.prepare('INSERT INTO direct_conversations VALUES (?, ?, ?, 1)');
+        const [low, high] = a < b ? [a, b] : [b, a];
+        assert.throws(() => addDirect.run(high, low, convId), /CHECK constraint/);
+        assert.throws(() => addDirect.run(low, low, convId), /CHECK constraint/);
+        assert.throws(() => addDirect.run(low, high, randomUUID()), /FOREIGN KEY constraint/);
+        addDirect.run(low, high, convId);
+    } finally {
+        db.close();
+    }
+});
