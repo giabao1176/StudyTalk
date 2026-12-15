@@ -57,13 +57,13 @@ Trạng thái ngày 14/12/2026 trên `thanh-nam`, dựa trên `main` tại `6714
 
 ### Phần còn chờ tích hợp
 
-Groups dùng `conversationId` là chuỗi UUID. Nhân, Huy và Nam cần thống nhất cách mở Chat cho `DIRECT` và `GROUP`, quyền thành viên và API tin nhắn. Bảng `messages` và `attachments` mới có schema. Dự kiến lưu tin chờ gửi trong Room (Outbox) và dùng WorkManager gửi lại với cùng `clientMessageId`. Chưa có hàng đợi hoặc chức năng gửi tin.
+Groups dùng `conversationId` là chuỗi UUID chữ thường. Toàn bộ hồ sơ rà soát độ lệch giữa 4 nhánh, quy chuẩn đồng nhất từ Giao diện (Theme Auralis, luồng Trang chủ) đến Android (MVVM, Room `accountId`, phiên) và Backend (SQLite, `memberships`, WebSocket một chiều, AI trong hội thoại) kèm checklist từng thành viên nằm tại **[docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md)**. Bảng `messages` và `attachments` mới có schema; dự kiến lưu tin chờ gửi trong Room (Outbox) và dùng WorkManager gửi lại với cùng `clientMessageId`.
 
 Các chủ đề môn học liên quan gồm Socket Programming và Node.js (chương 12), MVVM và Room (buổi 4), Retrofit, WebSocket và xử lý ngoại tuyến (buổi 5), xác thực bằng token và Android Keystore (buổi 6).
 
 ## Làm việc nhóm
 
-Đọc `AGENTS.md`, `docs/phan-cong.md`, `docs/commit-pr.md`, `docs/giao-dien/` và `docs/api-contract.md` trước khi code. Mỗi bạn làm trên nhánh cá nhân và mở PR vào `main`; chốt giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
+Đọc `AGENTS.md`, **[docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md)**, `docs/phan-cong.md`, `docs/commit-pr.md`, `docs/giao-dien/` và `docs/api-contract.md` trước khi code. Mỗi bạn làm trên nhánh cá nhân, luôn `git fetch origin` và `git merge origin/main` trước khi sửa mã, rồi mở PR vào `main`; chốt giao diện, back end, mô hình dữ liệu, API và quyền với cả nhóm/giảng viên. Không commit khóa, thông tin đăng nhập, cấu hình máy cá nhân, keystore hoặc thư mục build.
 
 Tiêu đề commit và PR: `[dd/mm/yyyy] - Author - Action - Description`. Ví dụ `[08/12/2026] - GiaHuy - Docs - Update team assignments`. Xem [quy ước commit và PR](docs/commit-pr.md) để cấu hình đúng tên/email Git, kiểm tra file và push lên nhánh cá nhân.
 

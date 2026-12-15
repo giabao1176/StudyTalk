@@ -1,20 +1,26 @@
-# Danh bạ thử nghiệm — Gia Huy
+# Danh bạ và Hội thoại riêng — Đặng Gia Huy
 
-## Đã thực hiện
+## Đã thực hiện (dữ liệu thật kết nối Backend + Room)
 
-- Màn hình tìm tài khoản mẫu bằng số điện thoại, thêm vào danh sách và thông báo khi nhập sai, không tìm thấy hoặc thêm trùng.
-- Dữ liệu mẫu: `0900000001`, `0900000002` và `0900000003`. Nhập một số, nhấn **Tìm kiếm**, sau đó nhấn **Thêm liên hệ**.
-- `ContactsFragment` nhận thao tác và hiển thị; `ContactsViewModel` quản lý trạng thái; `ContactRepository` là hợp đồng truy cập dữ liệu; `SampleContactRepository` hiện cung cấp dữ liệu mẫu. Danh sách hiển thị bằng RecyclerView.
-- Danh bạ hiện nằm trong bộ nhớ của ứng dụng, không phải cơ sở dữ liệu; sẽ mất khi tiến trình ứng dụng kết thúc. ViewModel giữ trạng thái khi đổi cấu hình thông thường, chẳng hạn xoay màn hình.
-- Khi phiên đăng xuất, bị từ chối hoặc một phiên mới bắt đầu, dữ liệu danh bạ/hội thoại mẫu và hộp thoại đang mở được xóa để không hiển thị cho tài khoản khác. Khi chỉ mất mạng rồi khôi phục cùng phiên, dữ liệu mẫu được giữ. Đây là xử lý riêng cho prototype, chưa thay thế cơ chế cache thật theo tài khoản.
-- Sau khi thêm liên hệ, nhấn vào liên hệ để tạo hoặc mở hội thoại cá nhân thử nghiệm. Nút **Hội thoại thử nghiệm** mở danh sách đã tạo bằng RecyclerView; chọn cùng một người nhiều lần không tạo bản trùng. Hộp thoại hiện chỉ xác nhận hội thoại mẫu, chưa phải màn hình gửi tin nhắn.
+- **Backend & SQLite**:
+  - Bổ sung bảng `contacts` và `direct_conversations` trong `backend/database/contacts.sql`, nâng cấp tự động qua `backend/database/open.js` (có sao lưu `VACUUM INTO` trước khi tạo bảng mới trên database sẵn có).
+  - Triển khai API trong `backend/routes/contacts.js` và `backend/services/contacts.js` dùng chung xác thực `Authorization: Bearer <JWT>` của Account:
+    - `POST /api/contacts/lookup` (tìm theo số `^0[0-9]{9}$`, giới hạn 10 lượt/60 giây, ẩn chính mình).
+    - `GET /api/contacts`, `POST /api/contacts`, `DELETE /api/contacts/{userId}` (quản lý danh bạ theo từng tài khoản).
+    - `GET /api/conversations/direct`, `POST /api/conversations/direct` (tạo hoặc mở lại hội thoại `DIRECT` chống trùng hai chiều A↔B, dùng chung bảng `conversations` và `memberships`).
+- **Android**:
+  - Room phân vùng theo `accountId` trong `ContactsDatabase` (`SavedContact`, `DirectConversation`, `ContactsDao`).
+  - `RoomContactsRepository` dùng Retrofit, OkHttp và `SessionStore` trên luồng nền, kiểm tra lại phiên sau từng phản hồi, khóa khi `401` và giữ cache theo tài khoản khi mất mạng.
+  - `ContactsViewModel`, `ContactsFragment`, `ContactAdapter` và `ConversationListDialogFragment` theo giao diện Auralis, hỗ trợ tiếng Anh/tiếng Việt, trạng thái đang tải/lỗi/ngoại tuyến/hết phiên và xóa cache hiển thị ngay khi đăng xuất hoặc bị thu hồi phiên.
 
-## Cần tiếp tục và phối hợp
+## Phần còn chờ tích hợp với nhóm
 
-1. Cùng nhóm thống nhất API, xác thực và định dạng số; kết nối tìm tài khoản và lưu danh bạ thực qua server/cơ sở dữ liệu đã chốt. Không sử dụng dữ liệu mẫu để chứng minh chức năng lưu thật.
-2. Thay danh sách/hộp thoại hội thoại mẫu bằng luồng hội thoại thật; thống nhất ID, tài khoản, dữ liệu và kết nối tới màn hình chat của Hiếu Nhân. Không xem ID mẫu là ID server hay khẳng định gửi/nhận tin đã hoạt động.
-3. Bổ sung trạng thái tải, lỗi mạng, kiểm thử tích hợp hai tài khoản, kiểm tra trên thiết bị và hoàn thiện giao diện theo thiết kế nhóm.
+1. **Nối vào màn Chat của Hiếu Nhân**: Hiện `ContactsFragment` và `ConversationListDialogFragment` đã lấy và lưu `conversationId` thật (`DIRECT`) dạng UUID chữ thường từ server, nhưng đang hiển thị hộp thoại xác nhận `conversationId` vì `ChatFragment` vẫn là placeholder. Khi Nhân hoàn tất màn Chat nhận `GroupChatContract.CONVERSATION_ID`, thay hộp thoại chi tiết bằng điều hướng sang `ChatFragment`.
+2. **Thống nhất hợp đồng mở rộng trong `docs/api-contract.md`**: Chờ Hải, Nam và Nhân review phần Danh bạ/`DIRECT` đã triển khai và chốt phần Chat/`messages`/`chat.*` cùng AI trong hội thoại.
+3. **Kiểm thử giao diện hai máy ảo với backend thật**: Các file `SampleContactRepository` và `SampleConversationRepository` vẫn được giữ lại tạm để đối chiếu; cần chạy kiểm thử hai tài khoản thật trên thiết bị khi ghép cùng Chat.
 
 ## Kiểm tra và ghi nhận hỗ trợ
 
-Trong `android/`, chạy `gradlew.bat testDebugUnitTest assembleDebug`. Kiểm thử repository và chuyển phiên dùng dữ liệu giả, không kiểm tra mạng hay cơ sở dữ liệu thật. Phần mã và tài liệu ban đầu được tạo với sự hỗ trợ của Codex; Gia Huy cần đọc hiểu, kiểm tra và chịu trách nhiệm với nội dung trước khi mở PR.
+- Backend: trong `backend/`, chạy `npm.cmd test` (bao gồm `tests/contacts.test.js` và `tests/database.test.js`).
+- Android: trong `android/`, chạy `gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` (gồm `RoomContactsRepositoryTest`, `ContactsViewModelTest`, `ContactsSessionTest`).
+- Đặng Gia Huy sử dụng AI hỗ trợ đối chiếu kiến trúc Account/Groups của nhóm, thiết kế schema/API Contacts & `DIRECT`, viết mã Android/Backend và bộ test đơn vị; cần đọc lại toàn bộ thay đổi và tự chạy kiểm tra trước khi review/merge.

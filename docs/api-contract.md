@@ -1,6 +1,8 @@
-# Hợp đồng API - bản phác thảo
+# Hợp đồng API - bản phác thảo & chuẩn tích hợp 4 nhánh
 
-Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản đề xuất này dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi thử toàn bộ, chạy [một server tích hợp](../backend/README.md). Các hợp đồng bổ sung đang chờ nhóm review.
+> **Đọc bắt buộc cùng [dong-nhat-4-nhanh.md](dong-nhat-4-nhanh.md):** Mọi nhánh trước khi gọi hoặc mở rộng API cần kiểm tra quy tắc đồng bộ phiên, định dạng lỗi HTTP, kiểu thời gian SQLite và cơ chế phân quyền `memberships` chung giữa `DIRECT` và `GROUP`.
+
+Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản tích hợp trên `main` dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi chạy toàn bộ, chỉ khởi động **một server tích hợp duy nhất** theo [../backend/README.md](../backend/README.md) (`npm.cmd start`, không chạy riêng `account/server.cjs`). Lưu ý module Account gốc trả `{}` khi lỗi, trong khi các router Express trả `{"error":{"code":"..."}}` — Android phải kiểm tra mã trạng thái HTTP trước khi đọc body.
 
 ## Phiên trên Android · cập nhật 8.4
 
@@ -54,8 +56,50 @@ Khi nguồn đã khớp, gửi lại cùng requestId, tài khoản và nội dun
 
 Lỗi trả dạng `{"error":{"code":"AI_TIMEOUT"}}`. 400 cho dữ liệu sai, 401 khi JWT hoặc phiên không hợp lệ, 409 khi đang bận, bị hủy hoặc xung đột, 413 khi body vượt 32 KiB, 429 khi quá 5 yêu cầu sinh câu trả lời trong 60 giây trên mỗi tài khoản (có Retry-After). 502 khi nhà cung cấp lỗi hoặc câu trả lời không hợp lệ, 503 khi tắt AI hoặc dịch vụ không khả dụng, 504 khi quá 20 giây. Giới hạn trả lời 8.000 mã Unicode. Chỉ lưu cặp hoàn chỉnh.
 
-## Các hợp đồng còn thiếu
+## Các hợp đồng Danh bạ, Hội thoại riêng và mở rộng (cập nhật của Đặng Gia Huy)
 
-Trên `thanh-nam`, Account, Groups và trợ lý đã dùng chung server. Contacts đang dùng [danh bạ và hội thoại mẫu](danh-ba-gia-huy.md). Chưa có API danh bạ, tạo hội thoại riêng, lịch sử Chat, gửi tin hay tải tệp. Tra cứu của Groups chỉ dành cho ADMIN tìm ứng viên bằng số chính xác trong một nhóm cụ thể.
+Mục dưới đây bổ sung **hợp đồng đã triển khai trên nhánh `gia-huy`** cho Danh bạ và Hội thoại riêng (`DIRECT`), đồng thời phác thảo **phần chờ Hiếu Nhân và cả nhóm chốt** cho Chat, đa phương tiện và AI dùng chung trong hội thoại.
 
-Trước khi code phần phụ thuộc nhau, bổ sung phương thức/đường dẫn, xác thực, request/response mẫu, mã lỗi, giới hạn tệp và kiểm tra quyền. Thống nhất `conversationId`, `userId`, `clientMessageId`, thời gian và trạng thái gửi. Server kiểm tra quyền truy cập cho mỗi hội thoại.
+### 1. Danh bạ và Hội thoại riêng (`DIRECT`) · phát triển trên nhánh `gia-huy` (chuẩn bị tích hợp vào `main` qua PR)
+
+Dùng chung host, `Authorization: Bearer <JWT>` từ Account (`account_users.id`) và `Content-Type: application/json` (giới hạn body 16 KiB, header `Cache-Control: no-store`). Không gửi `userId` của người gọi; server lấy định danh từ `req.auth.userId`. Số điện thoại tuân theo định dạng `^0[0-9]{9}$` của Account.
+
+| Phương thức và đường dẫn | Điều kiện và dữ liệu gửi | Kết quả |
+| --- | --- | --- |
+| `POST /api/contacts/lookup` | Body `{"phone":"0000000002"}`. Không truyền số điện thoại trên URL. Giới hạn 10 lượt hợp lệ mỗi 60 giây trên mỗi tài khoản (vượt trả `429` `LOOKUP_LIMIT` kèm `Retry-After`). | `200` trả `{"candidate":{"userId","displayName","phone","isContact"}}` hoặc `{"candidate":null}` nếu không tìm thấy hoặc tự tìm chính mình. |
+| `GET /api/contacts` | Phân trang `cursor` (UUID `userId`) và `limit` (1–100, mặc định 20). Chỉ trả danh bạ của người gọi, gắn `account_users` để phản ánh tên mới. | `200` trả `{"items":[{"userId","displayName","phone","createdAt"}],"nextCursor":null\|"<uuid>"}`. |
+| `POST /api/contacts` | Body `{"userId":"<uuid>"}`. Không cho tự thêm chính mình (`400`). Người đích không tồn tại trả `404`. | `201` (mới thêm) hoặc `200` (đã có) trả `{"contact":{"userId","displayName","phone","createdAt"}}`. |
+| `DELETE /api/contacts/{userId}` | Body rỗng. Chỉ xóa liên hệ khỏi danh bạ của người gọi; không xóa hội thoại `DIRECT` hay lịch sử tin nhắn đã có. | `204` (idempotent). |
+| `GET /api/conversations/direct` | Phân trang `cursor` (UUID `id`) và `limit` (1–100, mặc định 20). Chỉ trả các hội thoại `type = 'DIRECT'` mà người gọi là thành viên. | `200` trả `{"items":[{"id","type":"DIRECT","peerUserId","peerDisplayName","peerPhone","createdAt"}],"nextCursor":null\|"<uuid>"}`. |
+| `POST /api/conversations/direct` | Body `{"peerUserId":"<uuid>"}`. Không cho tự nhắn chính mình (`400`). Chống trùng hai chiều A↔B qua cặp `(user_low_id, user_high_id)` và tạo đủ hai dòng `memberships` (`role='MEMBER'`). | `201` (mới tạo) hoặc `200` (đã tồn tại) trả `{"conversation":{"id","type":"DIRECT","peerUserId","peerDisplayName","peerPhone","createdAt"}}`. |
+
+Ví dụ phản hồi mở hội thoại riêng (`conversation.id` là `conversationId` UUID chữ thường dùng chung với Chat):
+
+```json
+{
+  "conversation": {
+    "id": "9d09aa82-e04d-4a12-b66d-d0ba56a7fb09",
+    "type": "DIRECT",
+    "peerUserId": "9524bf10-3bea-4d75-b9a3-4459b935b796",
+    "peerDisplayName": "Bình",
+    "peerPhone": "0000000002",
+    "createdAt": 1797100000000
+  }
+}
+```
+
+- Lỗi trả theo mẫu `{"error":{"code":"..."}}`: `400` (`INVALID_INPUT`), `401` (`UNAUTHENTICATED`), `404` (`NOT_FOUND`), `413` (`PAYLOAD_TOO_LARGE`), `429` (`LOOKUP_LIMIT`), `503` (`AUTH_UNAVAILABLE` / `DATABASE_UNAVAILABLE`).
+- Android lưu cache danh bạ và hội thoại `DIRECT` trong Room phân vùng theo `accountId` (`ContactsDatabase`), giữ nguyên dữ liệu mẫu chưa đăng nhập tách biệt hoàn toàn. Khi nhận HTTP `401` hoặc đổi/đăng xuất phiên, khóa dữ liệu và gọi `AccountViewModel.recheckSession()`.
+
+### 2. Hợp đồng Chat, Đa phương tiện & AI dùng chung trong hội thoại · **đề xuất chờ nhóm chốt (chưa triển khai)**
+
+> Mục này chỉ là đề xuất kỹ thuật để Hải, Huy, Nhân và Nam thống nhất trước khi lập trình phần Chat và mở rộng AI; chưa có route/UI tương ứng trên server hay Android.
+
+- **Điểm nối điều hướng Chat chung (`GroupChatContract`)**: Cả Hội thoại riêng (`DIRECT`, Huy) và Chi tiết nhóm (`GROUP`, Nam) đều mở màn hình Chat bằng `Bundle` chỉ chứa khóa `"conversationId"` (UUID String chữ thường, theo `GroupChatContract.CONVERSATION_ID`). Màn hình Chat của Hiếu Nhân tự xác minh phiên, đọc chi tiết hội thoại/quyền thành viên từ server và không tin `Bundle` làm bằng chứng quyền.
+- **Tin nhắn & Tệp đính kèm (chờ Nhân & Nam chốt — 3 lưu ý kỹ thuật bắt buộc khi code):** Dùng bảng `messages` (`TEXT`, `IMAGE`, `AUDIO`, `FILE`, khóa chống trùng `(conversation_id, sender_id, client_message_id)`) và `attachments` đã tạo sẵn trong `backend/database/schema.sql`.
+  1. **Kiểm tra quyền cho cả `DIRECT` và `GROUP`:** Tuyệt đối **không gọi `groups.get()`** của `backend/services/groups.js` (vì hàm đó lọc cứng `type = 'GROUP'` và trả `404` cho mọi hội thoại `DIRECT`). Phải truy vấn trực tiếp `memberships JOIN conversations` theo `(conversation_id, user_id)`.
+  2. **Kiểu thời gian `messages.created_at`:** Trong `backend/database/schema.sql` dòng 34, cột `messages.created_at` đã khai báo kiểu `TEXT` chuẩn ISO-8601 UTC (`strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`), khác với mili-giây Unix `INTEGER` của `ai_history`/`contacts`. Backend phải ghi chuỗi ISO-8601 UTC thống nhất để giữ đúng thứ tự index `(conversation_id, created_at, id)` và quy đổi nhất quán trường `createdAt` trên JSON trả về cho Android.
+  3. **Dùng chung WebSocket một chiều `/api/realtime`:** Socket trong `backend/services/realtime.js` đóng với mã `1008` nếu client gửi dữ liệu lên. Gửi tin nhắn/tải tệp qua HTTP REST (`GET/POST /api/conversations/{id}/messages`), sau khi `COMMIT` mới gọi `publish('chat.message_created', conversationId)` để các thiết bị thành viên đọc bù qua REST. Hàng đợi ngoại tuyến trên Android dùng Room Outbox (phân vùng theo `accountId`) + `WorkManager` với cùng `clientMessageId`.
+- **Trợ lý AI dùng chung trong nhóm / hội thoại (đề xuất sau khi Chat thật hoạt động)**:
+  - Giữ nguyên `/api/ai/*` (`ai_history`) cho **trợ lý cá nhân** hiện có.
+  - Khi mở rộng cho một hội thoại `GROUP` hoặc `DIRECT`, server kiểm tra tư cách thành viên qua `memberships` tại `conversationId`, áp dụng giới hạn tần suất theo cả `user_id` và `conversation_id`, chỉ gửi câu hỏi hoặc các tin nhắn được thành viên chủ động chọn kèm thông báo quyền riêng tư rõ ràng (không tự động gửi toàn bộ lịch sử chat lên nhà cung cấp). Câu trả lời AI được lưu thành một bản ghi trong `messages` thuộc `conversationId` và phát qua luồng `chat.*` để mọi thành viên hiện tại cùng xem được.
