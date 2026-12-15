@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
         ViewModelProvider models = new ViewModelProvider(this);
         account = models.get(AccountViewModel.class);
         realtime = models.get(GroupRealtimeViewModel.class);
-        ContactsViewModel contacts = models.get(ContactsViewModel.class);
+        ContactsViewModel contacts = ContactsViewModel.from(this);
         realtime.onRejected(account::recheckSession);
         account.session().observe(this, session -> {
             contacts.onSessionChanged(session);
