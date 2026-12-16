@@ -34,5 +34,6 @@
     <string name="ai_limit">Question limit reached. Please wait a minute.</string>
     <string name="ai_error">The assistant is unavailable. Try again later.</string>
     <string name="ai_busy">A request is pending or has changed. Refresh your history.</string>
+    <string name="ai_source_changed">The AI service changed or was turned off. Refresh history to check the source before sending again.</string>
     <string name="ai_tag">%1$s  ·  %2$s</string>
 </resources>

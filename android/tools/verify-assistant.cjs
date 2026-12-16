@@ -23,6 +23,8 @@ async function verify() {
     let server;
     let db;
     let dropped = false;
+    let staleSource = false;
+    let afterMismatch;
     let late = false;
     const modes = new Set();
     const mock = new MockAiProvider();
@@ -40,15 +42,24 @@ async function verify() {
         server = await startServer({ host: '127.0.0.1', port: 8080, databasePath, aiProvider,
             jwtSecret: randomBytes(32), heartbeatMs: 2000 });
         server.prependListener('request', req => {
-            if (!dropped && req.method === 'POST' && req.url === '/api/ai/questions') {
+            if (staleSource && !afterMismatch && req.url.startsWith('/api/ai/')) {
+                afterMismatch = req.method + ' ' + req.url;
+            }
+            if (req.method !== 'POST' || req.url !== '/api/ai/questions') return;
+            if (!dropped) {
                 dropped = true;
                 req.socket.destroy();
+            } else if (modes.has('explain') && !staleSource && req.headers['x-ai-source'] === 'mock') {
+                // Exercise the real 409 path on the next task. Only the mock provider is installed.
+                staleSource = true;
+                req.headers['x-ai-source'] = 'stale-mock';
             }
         });
         const { stdout } = await promisify(execFile)(adb, ['-s', device, 'shell', 'am', 'instrument', '-w',
             '-e', 'scenario', 'assistant', '-e', 'evidence', capture ? 'yes' : 'no', runner],
         { timeout: 360000, windowsHide: true });
         if (!stdout.includes('PASS Room + UI assistant')) throw new Error(stdout.slice(-1500));
+        if (afterMismatch !== 'GET /api/ai/history') throw new Error('Expected history refresh after source change');
         db = new DatabaseSync(databasePath, { readOnly: true });
         if (!late || !dropped || modes.size !== 3 || db.prepare('SELECT count(*) n FROM ai_history').get().n !== 0 ||
                 db.prepare('SELECT count(*) n FROM account_users').get().n !== 2) {
@@ -57,7 +68,8 @@ async function verify() {
         if (capture) {
             const dest = path.resolve(__dirname, '..', 'build', 'assistant-evidence');
             fs.mkdirSync(dest, { recursive: true });
-            for (const key of ['01-draft', '02-retry', '03-answer', '04-history', '05-confirm', '06-landscape', '07-keyboard']) {
+            for (const key of ['01-draft', '02-retry', '03-answer', '04-history', '05-confirm',
+                '06-landscape', '07-keyboard', '08-source-changed']) {
                 const { stdout: image } = await promisify(execFile)(adb, ['-s', device, 'exec-out', 'run-as',
                     'vn.edu.course.studytalk', 'cat', 'files/ai-' + key + '.png'],
                 { encoding: 'buffer', maxBuffer: 12000000, windowsHide: true });
@@ -65,7 +77,7 @@ async function verify() {
                 fs.writeFileSync(path.join(dest, key + '.png'), image);
             }
         }
-        console.log('PASS Room + assistant mock UI: rotation, retry, copy, three modes, history, clear and session switch');
+        console.log('PASS Room + assistant mock UI: rotation, retry, source confirmation, copy, three modes, history, clear and session switch');
     } finally {
         if (server) await new Promise(resolve => {
             server.close(resolve);

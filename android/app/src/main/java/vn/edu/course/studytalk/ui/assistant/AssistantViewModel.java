@@ -31,7 +31,8 @@ public final class AssistantViewModel extends ViewModel {
         SIGNED_OUT(R.string.ai_sign_in), LOADING(R.string.ai_loading), READY(0),
         ASKING(R.string.ai_thinking), CLEARING(R.string.ai_clearing), INVALID(R.string.ai_invalid),
         OFFLINE(R.string.ai_offline), TIMEOUT(R.string.ai_timeout), LIMIT(R.string.ai_limit),
-        ERROR(R.string.ai_error), EXPIRED(R.string.ac_expired), BUSY(R.string.ai_busy);
+        ERROR(R.string.ai_error), EXPIRED(R.string.ac_expired), BUSY(R.string.ai_busy),
+        SOURCE_CHANGED(R.string.ai_source_changed);
 
         final int message;
         State(int message) { this.message = message; }
@@ -133,6 +134,10 @@ public final class AssistantViewModel extends ViewModel {
         submit(State.ASKING, this::send, repo -> {
             Entry answer = repo.ask(submitted);
             return () -> {
+                draft = "";
+                request = null;
+                // A retry can replay a committed answer after a refresh already loaded newer rows.
+                if (!rows.isEmpty() && rows.get(0).id >= answer.id) return;
                 // Show the new answer immediately. The cursor can reload older rows even after paging.
                 List<Entry> updated = new ArrayList<>();
                 updated.add(answer);
@@ -142,8 +147,6 @@ public final class AssistantViewModel extends ViewModel {
                 if (olderPage || next != null || rows.size() >= 20) next = updated.get(updated.size() - 1).id;
                 olderPage = false;
                 rows = updated;
-                draft = "";
-                request = null;
             };
         });
     }
@@ -177,6 +180,9 @@ public final class AssistantViewModel extends ViewModel {
                     apply.run();
                     state.setValue(State.READY);
                 });
+            } catch (AssistantRepository.SourceChanged changed) {
+                // Reconfirm the provider on screen. Retry must never send a draft to a new provider.
+                fail(ticket, State.SOURCE_CHANGED, this::refresh);
             } catch (AssistantRepository.Failure failure) {
                 fail(ticket, status(failure.code), tryAgain);
             } catch (SocketTimeoutException timeout) {
@@ -203,6 +209,7 @@ public final class AssistantViewModel extends ViewModel {
     private void fail(int ticket, State result, Runnable tryAgain) {
         main.execute(() -> {
             if (ticket != generation) return;
+            if (result == State.SOURCE_CHANGED) source = null;
             if (result == State.EXPIRED) discard();
             else if (result != State.INVALID) retry = tryAgain;
             state.setValue(result);
