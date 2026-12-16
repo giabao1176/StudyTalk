@@ -330,6 +330,72 @@ public class LiveGroupsViewModelTest {
         assertTrue(model.members().getValue().isEmpty());
     }
 
+    @Test public void navigationDuringWriteLoadsOnlyTheLatestRequestedRoster() {
+        model.refresh("group");
+        tasks.remove().run();
+        model.remove("group", "B");
+        model.refresh(null);
+        model.refresh("other");
+        tasks.remove().run();
+        assertEquals(1, fake.writes);
+        assertEquals(1, tasks.size());
+        tasks.remove().run();
+        assertEquals("other", model.members().getValue().get(0).conversationId);
+        assertTrue(tasks.isEmpty());
+    }
+
+    @Test public void navigatingWhileA401IsInFlightCannotRestoreOfflineRows() {
+        ArrayDeque<Runnable> main = new ArrayDeque<>();
+        model = new GroupsViewModel(fake, tasks::add, main::add);
+        model.groups().observeForever(ignored -> {});
+        model.members().observeForever(ignored -> {});
+        model.session(Session.VALID);
+        model.refresh("group");
+        fake.failure = new GroupsRepository.Failure(401);
+        tasks.remove().run();
+        main.remove().run(); // The group is visible while waiting for the server.
+        assertNotNull(model.find("group"));
+        model.refresh(null);
+        fake.failure = new IOException();
+        while (!tasks.isEmpty()) tasks.remove().run();
+        while (!main.isEmpty()) main.remove().run();
+        assertEquals(GroupsViewModel.Status.EXPIRED, model.state().getValue());
+        assertFalse(model.signedIn());
+        assertNull(model.find("group"));
+        assertFalse(fake.first.hasObservers());
+    }
+
+    @Test public void delayed401FromBeforeReloginCannotRejectANewSessionForTheSameAccount() {
+        ArrayDeque<Runnable> main = new ArrayDeque<>();
+        model = new GroupsViewModel(fake, tasks::add, main::add);
+        model.groups().observeForever(ignored -> {});
+        model.session(Session.VALID);
+        model.refresh("group");
+        fake.failure = new GroupsRepository.Failure(401);
+        tasks.remove().run();
+        model.session(Session.SIGNED_OUT);
+        model.session(Session.VALID);
+        fake.failure = null;
+        tasks.remove().run();
+        while (!main.isEmpty()) main.remove().run();
+        assertEquals(GroupsViewModel.Status.READY, model.state().getValue());
+        assertNotNull(model.find("group"));
+    }
+
+    @Test public void sameNameGroupsKeepDistinctIdsAndPermissions() {
+        String first = java.util.UUID.randomUUID().toString();
+        String second = java.util.UUID.randomUUID().toString();
+        fake.first.setValue(java.util.Arrays.asList(
+                new GroupConversation("A", first, "Java", "ADMIN", 2),
+                new GroupConversation("A", second, "Java", "MEMBER", 2)));
+        model.refresh(second);
+        tasks.remove().run();
+        assertEquals(first, GroupChatContract.canonicalId(model.find(first).id));
+        assertEquals(second, GroupChatContract.canonicalId(model.find(second).id));
+        assertFalse(model.canManage(second));
+        assertEquals(second, model.members().getValue().get(0).conversationId);
+    }
+
     @Test public void chatContractOnlyAcceptsCanonicalConversationIds() {
         String id = java.util.UUID.randomUUID().toString();
         assertEquals("conversationId", GroupChatContract.CONVERSATION_ID);

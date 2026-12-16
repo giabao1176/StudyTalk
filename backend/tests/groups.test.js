@@ -95,6 +95,26 @@ test('A creates, adds B, shares group and roster with B, excludes C and revokes 
     });
 });
 
+test('same-name groups isolate roles, edits and removal by conversation UUID', async t => {
+    await withServer(testSettings(t), async call => {
+        const a = await register(call, 1);
+        const b = await register(call, 2);
+        const first = await call('POST', path, 201, a.token, create('Java', [b.id]));
+        const second = await call('POST', path, 201, b.token, create('Java', [a.id]));
+        assert.notEqual(first.id, second.id);
+        const mine = path + '/' + first.id;
+        const other = path + '/' + second.id;
+        assert.equal((await call('GET', mine, 200, a.token)).myRole, 'ADMIN');
+        assert.equal((await call('GET', other, 200, a.token)).myRole, 'MEMBER');
+        await call('PATCH', other, 403, a.token, { name: 'Android' });
+        await call('PATCH', mine, 200, a.token, { name: 'Android' });
+        assert.equal((await call('GET', other, 200, b.token)).name, 'Java');
+        await call('DELETE', mine + '/members/' + b.id, 204, a.token);
+        await call('GET', mine, 404, b.token);
+        assert.equal((await call('GET', other, 200, b.token)).memberCount, 2);
+    });
+});
+
 test('all seven endpoints require a live Account JWT and logout affects only its session', async t => {
     const settings = testSettings(t);
     await withServer(settings, async call => {
