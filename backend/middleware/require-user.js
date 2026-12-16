@@ -1,3 +1,5 @@
+const express = require('express');
+
 // The Account module verifies the complete Bearer header, signature, expiry and SQLite session.
 function requireUser(authenticate) {
     if (typeof authenticate !== 'function') throw new TypeError('An Account verifier is required');
@@ -17,4 +19,13 @@ function requireUser(authenticate) {
     };
 }
 
-module.exports = { requireUser };
+function authenticatedJson(authenticate, limit) {
+    const guard = requireUser(authenticate);
+    // Reject unauthenticated traffic up front. Reading a body can yield to logout or expiry.
+    return [guard, express.json({ limit }), (req, res, next) => {
+        if (req.body === undefined) return next();
+        return guard(req, res, next);
+    }];
+}
+
+module.exports = { requireUser, authenticatedJson };

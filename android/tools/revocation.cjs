@@ -7,7 +7,6 @@ const { createRequire } = require('node:module');
 const express = createRequire(require.resolve('../../backend/server'))('express');
 const { setTimeout: wait } = require('node:timers/promises');
 const { openDatabase } = require('../../backend/database/open');
-const { requireUser } = require('../../backend/middleware/require-user');
 const { groupRouter } = require('../../backend/routes/groups');
 const { assistantRouter } = require('../../backend/routes/assistant');
 const { MockAiProvider } = require('../../backend/services/ai-provider');
@@ -60,13 +59,13 @@ module.exports = async function verifyRevocation(scenario) {
         next();
     });
     app.use(account.handler);
-    app.use('/api/conversations', requireUser(account.authenticate), groupRouter(db, publish));
+    app.use('/api/conversations', groupRouter(db, account.authenticate, publish));
     const mock = new MockAiProvider();
     const provider = { source: 'mock', answer: async input => {
         if (++asks === 2) await wait(3000);
         return mock.answer(input);
     } };
-    app.use('/api/ai', requireUser(account.authenticate), assistantRouter(db, account.authenticate, provider, 10000));
+    app.use('/api/ai', assistantRouter(db, account.authenticate, provider, 10000));
 
     try {
         server.listen(8080, '127.0.0.1');
