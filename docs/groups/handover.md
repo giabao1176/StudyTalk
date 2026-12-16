@@ -2,6 +2,8 @@
 
 Nguyễn Thành Nam · 14/12/2026 · [Tài liệu ôn bảo vệ](defense-guide.md)
 
+> **Giai đoạn 9 ngày 16/12/2026.** Xem [các lỗi đã sửa và kết quả kiểm tra trên máy Nam](phase-9.md), [lớp Java và câu hỏi bảo vệ](defense-guide.md) cùng [phần chờ Nhân và Huy](../api-contract.md#điểm-nối-groups-với-chat-và-outbox). Các mốc và số liệu 8.x bên dưới được giữ riêng để đối chiếu.
+
 **Cập nhật 8.5 ngày 14/12/2026.** [PR #5](https://github.com/giabao1176/StudyTalk/pull/5) đã vào `main` tại `64bfb7e`. Cây Git của bản merge trùng bản sửa 8.4 `6e298ef`. Nam tiếp tục trên `thanh-nam`. Xem [mục 5](#5-hướng-dẫn-chạy-lại) để chạy từ thư mục gốc StudyTalk. Mục 7 và 8 lưu lại quá trình chuẩn bị PR.
 
 **Cập nhật ngày 16/12/2026.** Codex đã hỗ trợ Nam khôi phục thử hai nhánh từ Git bundle trước khi xóa `integration/thanh-nam-account-3.3` trên máy và `docs/tech-stack` trên GitHub. Bản sao lưu giữ nguyên lịch sử hai nhánh tại `afc021a` và `b022b1e`. Để chạy ứng dụng, chỉ cần bản mã đã tích hợp trên `main` hoặc `thanh-nam`.

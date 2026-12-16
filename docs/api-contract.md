@@ -1,6 +1,8 @@
-# Hợp đồng API - bản phác thảo
+# Hợp đồng API StudyTalk
 
-Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản đề xuất này dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi thử toàn bộ, chạy [một server tích hợp](../backend/README.md). Các hợp đồng bổ sung đang chờ nhóm review.
+**Đã triển khai trong bản thử nghiệm.** [Account của Hải](account-hai.md) cung cấp đăng ký, đăng nhập, hồ sơ và đăng xuất. [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md) dùng chung phiên Account trên [một server tích hợp](../backend/README.md).
+
+**Chờ nhóm thống nhất.** [Chat và Outbox](#điểm-nối-groups-với-chat-và-outbox) mới là đề xuất phối hợp. Chưa có API gửi hoặc đọc tin nhắn.
 
 ## Phiên trên Android · cập nhật 8.4
 
@@ -54,8 +56,28 @@ Khi nguồn đã khớp, gửi lại cùng requestId, tài khoản và nội dun
 
 Lỗi trả dạng `{"error":{"code":"AI_TIMEOUT"}}`. 400 cho dữ liệu sai, 401 khi JWT hoặc phiên không hợp lệ, 409 khi đang bận, bị hủy hoặc xung đột, 413 khi body vượt 32 KiB, 429 khi quá 5 yêu cầu sinh câu trả lời trong 60 giây trên mỗi tài khoản (có Retry-After). 502 khi nhà cung cấp lỗi hoặc câu trả lời không hợp lệ, 503 khi tắt AI hoặc dịch vụ không khả dụng, 504 khi quá 20 giây. Giới hạn trả lời 8.000 mã Unicode. Chỉ lưu cặp hoàn chỉnh.
 
+## Xử lý phiên và nguồn AI ở giai đoạn 9
+
+Giai đoạn 9 giữ nguyên endpoint và cấu trúc dữ liệu. Với Groups và AI, server xác thực trước khi đọc yêu cầu và kiểm tra lại phiên sau khi nhận JSON hợp lệ. Nếu phiên hết hiệu lực trong lúc đọc, server trả 401 trước khi thực hiện nghiệp vụ. Nếu nhà cung cấp báo lỗi sau khi tài khoản đã đăng xuất, server ưu tiên 401 để ứng dụng khóa màn hình. Trong Groups, chuyển màn hình không làm mất phản hồi 401 của phiên hiện tại. Phản hồi từ phiên đã kết thúc không được khóa lần đăng nhập tiếp theo.
+
+Khi nhận 409 `AI_SOURCE_CHANGED` hoặc 503 `AI_DISABLED`, Android giữ bản nháp, bỏ nguồn đã biết và tạm khóa gửi. **Thử lại** chỉ tải lịch sử để đọc nguồn hiện tại. Sau khi thấy nguồn mới, người dùng phải tự bấm **Gửi** nếu muốn tiếp tục. Khi nguồn là `disabled`, người dùng vẫn có thể xem và xóa lịch sử. Lỗi mạng thông thường khi gửi vẫn cho phép thử lại cùng `requestId`.
+
 ## Các hợp đồng còn thiếu
 
 Trên `thanh-nam`, Account, Groups và trợ lý đã dùng chung server. Contacts đang dùng [danh bạ và hội thoại mẫu](danh-ba-gia-huy.md). Chưa có API danh bạ, tạo hội thoại riêng, lịch sử Chat, gửi tin hay tải tệp. Tra cứu của Groups chỉ dành cho ADMIN tìm ứng viên bằng số chính xác trong một nhóm cụ thể.
 
 Trước khi code phần phụ thuộc nhau, bổ sung phương thức/đường dẫn, xác thực, request/response mẫu, mã lỗi, giới hạn tệp và kiểm tra quyền. Thống nhất `conversationId`, `userId`, `clientMessageId`, thời gian và trạng thái gửi. Server kiểm tra quyền truy cập cho mỗi hội thoại.
+
+### Điểm nối Groups với Chat và Outbox
+
+Đề xuất ngày 16/12/2026, chờ nhóm thống nhất. Chưa có thay đổi nào về API tin nhắn hay bảng dữ liệu.
+
+| Phần | Mã hiện có | Việc cần thống nhất |
+| --- | --- | --- |
+| Mở nhóm | [GroupChatContract](../android/app/src/main/java/vn/edu/course/studytalk/ui/groups/GroupChatContract.java) chuyển duy nhất `conversationId` dạng chuỗi UUID chuẩn viết thường từ danh sách sang chi tiết nhóm. | Nhân cung cấp đích Chat và cách nhận đối số. Huy và Nam dùng chung điểm mở cho DIRECT và GROUP. Không tìm theo tên, truyền JWT hay dùng ID mẫu của Contacts. |
+| Quyền và dữ liệu | Server có `conversations`, `memberships`, `messages` và `attachments` trong [schema](../backend/database/schema.sql). Chưa có API gửi hoặc đọc tin. | Nhân và nhóm chốt kiểu tin, xác nhận của server, thứ tự, phân trang, thời gian và lỗi. Server lấy người gửi từ phiên và kiểm tra quyền ở từng thao tác. Chốt hành vi khi bị xóa khỏi nhóm giữa lúc gửi. |
+| Gửi lại | SQLite có ràng buộc duy nhất trên `(conversation_id, sender_id, client_message_id)`. Hiện chưa có Outbox. | Nhân xác nhận cách trả lại cùng bản ghi khi thử lại cùng nội dung, cách báo xung đột nếu đổi nội dung và cách ghép tin đến qua realtime. Nam và Nhân thống nhất bảng Room và migration trước khi viết Worker. |
+
+**Phương án để Nam và Nhân thảo luận.** Mỗi tin mới có thể dùng một `clientMessageId` ổn định qua các lần thử. Hàng đợi Room dự kiến tách theo tài khoản. WorkManager có thể chờ mạng (`NetworkType.CONNECTED`) và tăng thời gian chờ theo cấp số nhân (`BackoffPolicy.EXPONENTIAL`) khi gặp lỗi tạm thời. Nhóm cần chốt cách kiểm tra phiên trước khi gửi và trước khi áp dụng kết quả, dừng khi mất quyền, cùng cách xử lý tin chờ sau đăng xuất hoặc đăng nhập lại. `Idempotency-Key` của tạo nhóm và `requestId` của AI chỉ áp dụng cho chức năng tương ứng.
+
+Kịch bản nghiệm thu sau khi có Chat gồm hai nhóm trùng tên nhưng khác UUID, mất phản hồi sau khi server lưu tin, đổi tài khoản lúc hàng đợi chưa hết và mất quyền khi đang ngoại tuyến. Kết quả mong đợi là mở đúng nhóm, không nhân đôi tin và không gửi bằng phiên của người khác.
