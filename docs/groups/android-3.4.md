@@ -2,9 +2,9 @@
 
 > Đây là ghi nhận tại checkpoint `dcdc64f`. Từ [Groups 4.1](groups-4.1.md), giao diện đã dùng PUT sau bước tìm tài khoản thật. Kịch bản hai máy cũng đã chuyển sang thao tác qua màn hình Android.
 
-Ngày 13/12/2026 · Nguyễn Thành Nam · Nhánh cục bộ `integration/thanh-nam-account-3.3`
+Ngày 13/12/2026 · Nguyễn Thành Nam · Nhánh thử `integration/thanh-nam-account-3.3` ở giai đoạn 3.4
 
-Mở thư mục `.worktrees/groups-account/android` bằng Android Studio. Backend đi cùng bản này nằm ở `.worktrees/groups-account/backend`. Nhánh `thanh-nam` chưa chứa bản tích hợp. Phần Account của Thanh Hải vẫn cần được nhóm review.
+Để chạy bản đã tích hợp qua PR #5, mở `android/` bằng Android Studio và chạy máy chủ từ `backend/` trong cùng thư mục gốc StudyTalk trên `thanh-nam`. Xem [mục 5 của bản bàn giao](handover.md#5-hướng-dẫn-chạy-lại). Các bước và kết quả bên dưới ghi lại giai đoạn 3.4.
 
 ## Cách trình bày luồng dữ liệu
 
@@ -30,7 +30,7 @@ Xem [hợp đồng 3.3](api-3.3.md) về phân quyền và mã lỗi. Chỉ ADMI
 
 ## Tự chạy
 
-Dùng PowerShell tại worktree tích hợp. Mở hai cửa sổ. Cửa sổ thứ nhất tạo một database thử và khóa ngẫu nhiên trong môi trường của phiên hiện tại. Khi cài lần đầu, chạy `npm.cmd ci` trong backend.
+Mở hai cửa sổ PowerShell tại thư mục gốc StudyTalk. Cửa sổ thứ nhất tạo một database thử và khóa ngẫu nhiên trong môi trường của phiên hiện tại. Khi cài lần đầu, chạy `npm.cmd ci` trong backend.
 
 ```powershell
 Set-Location (Join-Path (git rev-parse --show-toplevel) 'backend')
@@ -87,13 +87,13 @@ Dùng **hai máy ảo thử riêng** có cả APK debug và APK androidTest như
 node .\tools\verify-groups.cjs emulator-5580 emulator-5582
 ```
 
-[Script](../../android/tools/verify-groups.cjs) khởi động lại đúng server của dự án trên localhost bằng file SQLite tạm. Chín bước `first`, `second`, `invite`, `member`, `remove`, `offline`, `gone`, `switch`, `expired` dùng Instrumentation để điền form và kích hoạt nút của ứng dụng. A và B đăng ký, đăng xuất, đăng nhập qua Account. Bước PUT chỉ thuộc APK kiểm thử, dùng phiên của A. Sau khi A xóa B, server tắt để kiểm tra cache khi khởi động ứng dụng lại. Lần chạy lại server giữ cùng file và khóa. Trên máy A, ứng dụng chuyển sang tài khoản mới C. Script đặt hạn dùng của đúng một phiên C trong file thử về 0 để kiểm tra 401. Khi kết thúc, script đóng server và dọn file tạm. Cache trên thiết bị thuộc về các tài khoản thử, nên dùng máy ảo không lưu snapshot.
+[Script hiện tại](../../android/tools/verify-groups.cjs) đã bổ sung [kiểm tra realtime](realtime-4.2.md#cách-tự-chạy). Ở giai đoạn 3.4, script khởi động server trên localhost bằng SQLite tạm. Chín bước `first`, `second`, `invite`, `member`, `remove`, `offline`, `gone`, `switch`, `expired` dùng Instrumentation để điền form và kích hoạt nút của ứng dụng. A và B đăng ký, đăng xuất, đăng nhập qua Account. Bước PUT chỉ thuộc APK kiểm thử, dùng phiên của A. Sau khi A xóa B, server tắt để kiểm tra cache khi khởi động ứng dụng lại. Lần chạy lại server giữ cùng file và khóa. Trên máy A, ứng dụng chuyển sang tài khoản mới C. Script đặt hạn dùng của đúng một phiên C trong file thử về 0 để kiểm tra 401. Khi kết thúc, script đóng server và dọn file tạm. Cache trên thiết bị thuộc về các tài khoản thử, nên dùng máy ảo không lưu snapshot.
 
 ## Thư viện và giới hạn
 
 Dự án chưa có Room dùng chung. Bổ sung `androidx.room:room-runtime:2.8.4` và `room-compiler:2.8.4` qua annotationProcessor cho Java. Dùng lại Retrofit và converter-gson 2.11.0 cùng OkHttp 3.14.9, Gson 2.10.1 trong cây phụ thuộc. Không đổi SDK, AGP, Gradle. Cơ sở dữ liệu Room là cache cục bộ Android. Tài khoản, phiên và dữ liệu chuẩn vẫn do một backend Express và SQLite quản lý.
 
-## Các file 3.4 trong worktree
+## Các tệp ở giai đoạn 3.4
 
 Đường dẫn Java bên dưới tính từ package `vn.edu.course.studytalk` trong từng source set của `android/app/src`.
 
