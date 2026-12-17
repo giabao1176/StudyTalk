@@ -113,6 +113,15 @@
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/open_group_chat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/study_space_small"
+                        android:text="@string/chat_open"
+                        app:iconGravity="textStart"
+                        app:icon="@drawable/ic_study_send" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/open_add_member"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

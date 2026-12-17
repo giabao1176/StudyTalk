@@ -1,6 +1,6 @@
 # StudyTalk · Ứng dụng chat học tập
 
-StudyTalk dùng Java trên Android. Groups và trợ lý học tập dùng chung phiên [Account](docs/account-hai.md). Danh bạ và hội thoại dùng dữ liệu mẫu trong bộ nhớ. Chat còn là màn hình mẫu.
+StudyTalk dùng Java trên Android. [Chat văn bản](docs/chat-hieu-nhan.md), Groups và trợ lý học tập dùng chung phiên [Account](docs/account-hai.md). Tab Trò chuyện chỉ hiển thị hội thoại trên server. Danh bạ và hộp thoại thử nghiệm của Contacts vẫn dùng dữ liệu mẫu riêng.
 
 ## Chạy Groups và AI trên nhánh `thanh-nam`
 
@@ -57,7 +57,7 @@ Trạng thái ngày 14/12/2026 trên `thanh-nam`, dựa trên `main` tại `6714
 
 ### Phần còn chờ tích hợp
 
-Groups dùng `conversationId` là chuỗi UUID. Nhân, Huy và Nam cần thống nhất cách mở Chat cho `DIRECT` và `GROUP`, quyền thành viên và API tin nhắn. Bảng `messages` và `attachments` mới có schema. Dự kiến lưu tin chờ gửi trong Room (Outbox) và dùng WorkManager gửi lại với cùng `clientMessageId`. Chưa có hàng đợi hoặc chức năng gửi tin.
+Bản Chat trên `hieu-nhan` dùng UUID của hội thoại GROUP và DIRECT đã tồn tại. Mở từ tab Trò chuyện hoặc từ chi tiết nhóm. Cần phối hợp với Huy để tạo DIRECT từ danh bạ thật. Tin lỗi cho phép gửi lại thủ công trong màn hình. Còn thiếu hàng đợi bền vững qua Room/WorkManager và tệp đính kèm. Codex hỗ trợ triển khai, viết kiểm thử và tài liệu phần Chat. Xem [cách thử và giới hạn](docs/chat-hieu-nhan.md).
 
 Các chủ đề môn học liên quan gồm Socket Programming và Node.js (chương 12), MVVM và Room (buổi 4), Retrofit, WebSocket và xử lý ngoại tuyến (buổi 5), xác thực bằng token và Android Keystore (buổi 6).
 

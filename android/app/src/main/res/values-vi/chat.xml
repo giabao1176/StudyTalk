@@ -1,0 +1,24 @@
+<resources>
+    <string name="chat_open">Mở trò chuyện</string>
+    <string name="chat_login">Đăng nhập ở mục Tài khoản để trò chuyện.</string>
+    <string name="chat_title">Cuộc trò chuyện</string>
+    <string name="chat_back">Quay lại</string>
+    <string name="chat_refresh">Làm mới</string>
+    <string name="chat_older">Xem tin cũ hơn</string>
+    <string name="chat_empty">Chưa có tin nhắn. Hãy gửi lời chào!</string>
+    <string name="chat_no_rooms">Tạo hoặc tham gia nhóm học để bắt đầu trò chuyện.</string>
+    <string name="chat_input">Nhập tin nhắn</string>
+    <string name="chat_send">Gửi tin nhắn</string>
+    <string name="chat_sending">Đang gửi…</string>
+    <string name="chat_failed">Gửi thất bại</string>
+    <string name="chat_retry">Gửi lại</string>
+    <string name="chat_sent">%1$s · Đã gửi</string>
+    <string name="chat_received">%1$s · %2$s</string>
+    <string name="chat_group">Nhóm học tập</string>
+    <string name="chat_direct">Trò chuyện riêng</string>
+    <string name="chat_invalid">Nhập từ 1 đến 4.000 ký tự.</string>
+    <string name="chat_removed">Bạn không còn quyền truy cập cuộc trò chuyện này.</string>
+    <string name="chat_error">Kiểm tra kết nối và thử lại.</string>
+    <string name="chat_conflict">Mã tin nhắn đã được dùng. Hãy làm mới cuộc trò chuyện.</string>
+    <string name="chat_offline">Đồng bộ tạm dừng. Bấm làm mới để xem tin mới.</string>
+</resources>

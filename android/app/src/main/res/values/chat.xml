@@ -1,0 +1,24 @@
+<resources>
+    <string name="chat_open">Open chat</string>
+    <string name="chat_login">Sign in on the Account tab to chat.</string>
+    <string name="chat_title">Conversations</string>
+    <string name="chat_back">Back</string>
+    <string name="chat_refresh">Refresh</string>
+    <string name="chat_older">Earlier messages</string>
+    <string name="chat_empty">No messages yet. Say hello!</string>
+    <string name="chat_no_rooms">Create or join a study group to start chatting.</string>
+    <string name="chat_input">Message</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_sending">Sending…</string>
+    <string name="chat_failed">Send failed</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_sent">%1$s · Sent</string>
+    <string name="chat_received">%1$s · %2$s</string>
+    <string name="chat_group">Study group</string>
+    <string name="chat_direct">Direct message</string>
+    <string name="chat_invalid">Enter 1–4,000 characters.</string>
+    <string name="chat_removed">This conversation is no longer available.</string>
+    <string name="chat_error">Check your connection and try again.</string>
+    <string name="chat_conflict">This message ID was already used. Refresh the conversation.</string>
+    <string name="chat_offline">Live updates paused. Refresh to check for messages.</string>
+</resources>

@@ -26,7 +26,7 @@ Server chỉ gửi thông báo dạng JSON text. Ping/pong dùng frame chuẩn. 
 
 Cả năm sự kiện chỉ có ba trường trên. UUID viết thường. Người bị xóa chỉ nhận ID nhóm đã biết để vô hiệu hóa cache. Không gửi tên, số điện thoại, nội dung chat, mã người thao tác, vai trò hoặc JWT. Mỗi kết nối được kiểm tra độc lập. Không phát khi rollback, khi lặp lại một thao tác không làm đổi dữ liệu hoặc khi phát lại cùng khóa tạo nhóm.
 
-Sự kiện có thể bị bỏ lỡ hoặc đến sau một thay đổi khác. REST quyết định dữ liệu và quyền hiện tại. Khi mở lại socket, client lấy đủ các trang danh sách rồi đồng bộ các danh sách thành viên đã lưu. Chưa có lịch sử sự kiện, ACK hoặc bảo đảm giao đúng một lần. Bỏ qua phiên bản, loại sự kiện hoặc UUID không nhận diện được. Dành tiền tố `chat.` cho đề xuất sau này của Hiếu Nhân. Chưa có sự kiện Chat.
+Sự kiện có thể bị bỏ lỡ hoặc đến sau một thay đổi khác. REST quyết định dữ liệu và quyền hiện tại. Khi mở lại socket, client lấy đủ các trang danh sách rồi đồng bộ các danh sách thành viên đã lưu. Chưa có lịch sử sự kiện, ACK hoặc bảo đảm giao đúng một lần. Bỏ qua phiên bản, loại sự kiện hoặc UUID không nhận diện được. Trên nhánh `hieu-nhan`, `chat.message` dùng cùng cấu trúc ba trường trên, chỉ gửi cho thành viên hiện tại khi ghi tin mới thành công. Client đọc bù qua REST sau khi kết nối lại.
 
 ## Trợ lý học tập · đề xuất 6 của Nguyễn Thành Nam
 
@@ -54,8 +54,18 @@ Khi nguồn đã khớp, gửi lại cùng requestId, tài khoản và nội dun
 
 Lỗi trả dạng `{"error":{"code":"AI_TIMEOUT"}}`. 400 cho dữ liệu sai, 401 khi JWT hoặc phiên không hợp lệ, 409 khi đang bận, bị hủy hoặc xung đột, 413 khi body vượt 32 KiB, 429 khi quá 5 yêu cầu sinh câu trả lời trong 60 giây trên mỗi tài khoản (có Retry-After). 502 khi nhà cung cấp lỗi hoặc câu trả lời không hợp lệ, 503 khi tắt AI hoặc dịch vụ không khả dụng, 504 khi quá 20 giây. Giới hạn trả lời 8.000 mã Unicode. Chỉ lưu cặp hoàn chỉnh.
 
+## Tin nhắn văn bản · đề xuất của Hiếu Nhân
+
+Dùng phiên Bearer của Account. [Hợp đồng Chat và ví dụ](chat-hieu-nhan.md) áp dụng cho hội thoại có sẵn, UUID chữ thường. Mỗi lần đọc hoặc ghi đều kiểm tra tư cách thành viên.
+
+| Phương thức và đường dẫn | Hành vi |
+| --- | --- |
+| GET /api/chat | Danh sách hội thoại của người gọi. Dùng `after` để xem tiếp. |
+| GET /api/conversations/:id/messages | Lịch sử mới trước, `before` là ID tin cuối trang trước. |
+| POST /api/conversations/:id/messages | Gửi `type`, `body` và `clientMessageId`. Lần đầu trả 201, gửi lại cùng nội dung trả 200. |
+
 ## Các hợp đồng còn thiếu
 
-Trên `thanh-nam`, Account, Groups và trợ lý đã dùng chung server. Contacts đang dùng [danh bạ và hội thoại mẫu](danh-ba-gia-huy.md). Chưa có API danh bạ, tạo hội thoại riêng, lịch sử Chat, gửi tin hay tải tệp. Tra cứu của Groups chỉ dành cho ADMIN tìm ứng viên bằng số chính xác trong một nhóm cụ thể.
+Trên `thanh-nam`, Account, Groups và trợ lý đã dùng chung server. Contacts đang dùng [danh bạ và hội thoại mẫu](danh-ba-gia-huy.md). Chưa có API danh bạ, tạo hội thoại riêng hay tải tệp. Tra cứu của Groups chỉ dành cho ADMIN tìm ứng viên bằng số chính xác trong một nhóm cụ thể.
 
 Trước khi code phần phụ thuộc nhau, bổ sung phương thức/đường dẫn, xác thực, request/response mẫu, mã lỗi, giới hạn tệp và kiểm tra quyền. Thống nhất `conversationId`, `userId`, `clientMessageId`, thời gian và trạng thái gửi. Server kiểm tra quyền truy cập cho mỗi hội thoại.
