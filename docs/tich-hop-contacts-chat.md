@@ -9,6 +9,8 @@
 
 Lần kiểm tra độc lập ngày 18/12: PR #7 tại `42becdb` đạt 49/49 test backend và `testDebugUnitTest lintDebug assembleDebug`; chưa chạy lại kiểm thử giao diện trên thiết bị. GitHub chưa ghi nhận review chính thức tại thời điểm kiểm tra. Khi ghép với `gia-huy` có xung đột trong `README.md`, `backend/server.js` và `docs/api-contract.md`; đặc biệt giữ cả router Contacts/DIRECT và chữ ký router Groups của PR #7.
 
+Đã ghép thử tạm `42becdb` với `gia-huy` tại `830255e` trong worktree tách biệt, kết nối cả router của Nam và Huy: backend có 58 test đạt, 2 test Chat được bỏ qua vì chưa có module Chat; Android `testDebugUnitTest lintDebug assembleDebug` thành công. Lần thử chỉ xử lý code server để kiểm tra, còn hai tài liệu xung đột cần được kết hợp đầy đủ khi merge thật. Chưa kiểm tra trên thiết bị và chưa ghép vào `main`.
+
 Các commit có thể thay đổi; trước khi tích hợp phải `git fetch origin` và kiểm tra lại. Không tự push thẳng main, không force-push hoặc ghi đè nhánh người khác.
 
 ## Điểm cần phối hợp khi ghép
