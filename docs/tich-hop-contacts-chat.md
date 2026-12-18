@@ -1,0 +1,20 @@
+# Tích hợp danh bạ và chat — ghi nhận ngày 18/12/2026
+
+## Trạng thái đã kiểm tra
+
+- `main` tại `64bfb7e`: Account, Groups và trợ lý cá nhân; chưa có Contacts/DIRECT thật hoặc Chat văn bản thật.
+- `gia-huy`: tìm, thêm, xóa liên hệ và tạo/lấy hội thoại DIRECT qua backend SQLite, Android dùng Room theo tài khoản. Mở một liên hệ hiện hiển thị thông tin hội thoại, **chưa chuyển sang màn gửi tin**.
+- `hieu-nhan` tại `f0d8eca`: Chat văn bản, lịch sử và realtime cho hội thoại đã tồn tại; chưa được ghép vào `gia-huy` hoặc `main`. Đọc `docs/chat-hieu-nhan.md` trên nhánh đó để biết hợp đồng và giới hạn.
+- `thanh-nam` tại `42becdb`: PR #7 về phiên, điều hướng nhóm và lịch sử AI. Không mặc định coi PR đã merge.
+
+Các commit có thể thay đổi; trước khi tích hợp phải `git fetch origin` và kiểm tra lại. Không tự push thẳng main, không force-push hoặc ghi đè nhánh người khác.
+
+## Điểm cần phối hợp khi ghép
+
+1. Review và tích hợp các PR theo trình tự cả nhóm thống nhất. Thử ghép `gia-huy` với `hieu-nhan` tại hai mốc trên cho thấy xung đột trong `README.md`, `backend/server.js` và `docs/api-contract.md`. Giữ nội dung cần thiết của cả hai bên; chạy lại kiểm thử sau khi giải quyết, không chọn nguyên một bên một cách máy móc.
+2. Trong `backend/server.js`, giữ cả router danh bạ, DIRECT, tin nhắn và nhóm. Chú ý thứ tự route cụ thể `/api/conversations/direct` và route tin nhắn so với router nhóm; bảo đảm tất cả đều yêu cầu phiên. Kiểm tra thực tế các đường dẫn của cả hai tính năng bằng test.
+3. Hai điểm mở DIRECT là `ContactsFragment.showConversation` và click trong `ConversationListDialogFragment`. Sau khi Chat thật có mặt, thay hộp thoại bằng mở `ChatFragment` với `GroupChatContract.arguments(conversation.id)`; có đường quay lại danh bạ và xử lý an toàn khi chuyển tab/đổi phiên. Không dùng mã `sample-*` hoặc coi UUID là bằng chứng quyền: backend vẫn phải kiểm tra `memberships`.
+4. Sự kiện đã được Nhân triển khai là `chat.message`; các chỗ ghi `chat.message_created` trong tài liệu cũ chỉ là đề xuất. Kiểm tra client/server dùng cùng tên và không phát nội dung tin qua WebSocket.
+5. Kiểm tra hai tài khoản A/B: A tìm và lưu B, mở DIRECT; B thấy đúng hội thoại, hai bên gửi và nhận tin, tải lại lịch sử; C không đọc được; xóa liên hệ không xóa lịch sử. Thử đăng xuất/đổi tài khoản, mất mạng, xoay màn hình và dùng hai thiết bị. Ghi rõ kiểm tra nào thực sự đã chạy.
+
+Chưa có bằng chứng từ lần kiểm tra này rằng màn gửi tin DIRECT đã hoạt động trên thiết bị, hay hai nhánh đã được ghép thành công. Không trình bày các phần này là hoàn tất cho đến khi có kết quả kiểm thử tích hợp.

@@ -1,5 +1,7 @@
 # Hợp đồng API - bản phác thảo & chuẩn tích hợp 4 nhánh
 
+> **Cập nhật 18/12/2026:** phần Chat dưới đây mô tả đề xuất tại thời điểm soạn, chưa phải mã trên `gia-huy` hoặc `main`. Nhánh `hieu-nhan` đã triển khai Chat văn bản với sự kiện `chat.message`; cần đối chiếu `docs/chat-hieu-nhan.md` trên nhánh đó và [kế hoạch tích hợp](tich-hop-contacts-chat.md) khi ghép. Không tự coi `chat.message_created` là sự kiện đã triển khai.
+
 > **Đọc bắt buộc cùng [dong-nhat-4-nhanh.md](dong-nhat-4-nhanh.md):** Mọi nhánh trước khi gọi hoặc mở rộng API cần kiểm tra quy tắc đồng bộ phiên, định dạng lỗi HTTP, kiểu thời gian SQLite và cơ chế phân quyền `memberships` chung giữa `DIRECT` và `GROUP`.
 
 Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản tích hợp trên `main` dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi chạy toàn bộ, chỉ khởi động **một server tích hợp duy nhất** theo [../backend/README.md](../backend/README.md) (`npm.cmd start`, không chạy riêng `account/server.cjs`). Lưu ý module Account gốc trả `{}` khi lỗi, trong khi các router Express trả `{"error":{"code":"..."}}` — Android phải kiểm tra mã trạng thái HTTP trước khi đọc body.

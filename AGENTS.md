@@ -1,5 +1,7 @@
 # Quy tắc chung cho dự án StudyTalk
 
+> **Cập nhật trạng thái 18/12/2026:** các mốc ngày 15/12 trong tài liệu này là lịch sử. Nhánh `hieu-nhan` đã phát triển Chat văn bản, chưa tích hợp vào `main` tại thời điểm kiểm tra. Đọc [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md), giữ nguyên quyền và phần việc của các thành viên khi xử lý xung đột.
+
 Tài liệu này là quy tắc chung bắt buộc cho nhóm bốn người xây dựng ứng dụng chat học tập StudyTalk. Các thành viên và mọi công cụ AI hỗ trợ trên từng nhánh (`thanh-hai`, `gia-huy`, `hieu-nhan`, `thanh-nam`) phải đọc và áp dụng nghiêm ngặt file này. Nếu chỉ dẫn của giảng viên hoặc quyết định mới của cả nhóm thay đổi, cập nhật tài liệu trước khi áp dụng.
 
 > **BẮT BUỘC CHO MỌI AI TRÊN TỪNG NHÁNH:** Trước khi đề xuất hay sửa bất kỳ dòng mã nào, **phải đọc đầy đủ [docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md), [docs/giao-dien/quy-uoc.md](docs/giao-dien/quy-uoc.md) và [docs/api-contract.md](docs/api-contract.md)**, đồng thời chạy `git fetch origin` và `git merge origin/main` vào nhánh cá nhân để không làm lệch theme, kiến trúc, schema SQLite hoặc ghi đè công việc đã tích hợp trên `main`.

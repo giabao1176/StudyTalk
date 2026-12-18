@@ -1,5 +1,7 @@
 # Danh bạ và Hội thoại riêng — Đặng Gia Huy
 
+> Cập nhật 18/12/2026: nhánh `hieu-nhan` có Chat văn bản thật tại `f0d8eca`, nhưng chưa được tích hợp vào nhánh này hoặc `main`. Tạo được hội thoại riêng chưa đồng nghĩa với gửi tin được. Xem [hướng dẫn tích hợp](tich-hop-contacts-chat.md).
+
 ## Đã thực hiện (dữ liệu thật kết nối Backend + Room)
 
 - **Backend & SQLite**:

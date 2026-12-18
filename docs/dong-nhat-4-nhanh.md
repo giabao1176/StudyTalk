@@ -1,5 +1,7 @@
 # Rà soát toàn diện & Quy chuẩn đồng nhất 4 nhánh StudyTalk
 
+> **Cập nhật 18/12/2026:** các số liệu và nhận xét về trạng thái nhánh bên dưới là ảnh chụp ngày 15/12, không phải trạng thái hiện tại. Nhánh `hieu-nhan` đã có Chat văn bản tại `f0d8eca`; nhánh `thanh-nam` có PR #7. Chat và Contacts/DIRECT vẫn cần được tích hợp, xem [tich-hop-contacts-chat.md](tich-hop-contacts-chat.md). Trong Chat của Nhân, sự kiện thực tế là `chat.message`, không phải tên minh họa `chat.message_created` bên dưới.
+
 > **Tài liệu bắt buộc đọc cho cả 4 thành viên và mọi công cụ AI hỗ trợ trên từng nhánh (`thanh-hai`, `gia-huy`, `hieu-nhan`, `thanh-nam`).**
 > Cập nhật ngày `15/12/2026` dựa trên đối chiếu trực tiếp toàn bộ mã nguồn `android/`, `backend/`, báo cáo `lintDebug` và trạng thái các nhánh trên GitHub (`origin`).
 
