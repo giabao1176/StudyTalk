@@ -7,15 +7,16 @@ const path = require('node:path');
 const { promisify } = require('node:util');
 const { startServer } = require('../../backend/server');
 
-const [device, flag] = process.argv.slice(2);
+const [device, flag, chatFlag] = process.argv.slice(2);
 const sdk = process.env.ANDROID_HOME || path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk');
 const adb = path.join(sdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
 const run = promisify(execFile);
 const runner = 'vn.edu.course.studytalk.test/vn.edu.course.studytalk.data.groups.GroupRoomTestRunner';
 
 async function verify() {
-    if (!/^emulator-\d+$/.test(device || '') || flag !== '--disposable') {
-        throw new Error('Usage: node tools/verify-contacts.cjs emulator-PORT --disposable (clears app data)');
+    if (!/^emulator-\d+$/.test(device || '') || flag !== '--disposable'
+            || (chatFlag !== undefined && chatFlag !== '--chat')) {
+        throw new Error('Usage: node tools/verify-contacts.cjs emulator-PORT --disposable [--chat] (clears app data)');
     }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studytalk-contacts-'));
     const databasePath = path.join(dir, 'fixtures.sqlite');
@@ -39,9 +40,11 @@ async function verify() {
         if (cleared.stdout.trim() !== 'Success') throw new Error('Could not clear the disposable app');
         const { stdout } = await run(adb, ['-s', device, 'shell', 'am', 'instrument', '-w',
             '-e', 'scenario', 'contacts-direct', '-e', 'phoneA', phoneA, '-e', 'phoneB', phoneB,
-            '-e', 'password', password, runner], { windowsHide: true, timeout: 300000, maxBuffer: 2000000 });
+            '-e', 'password', password, '-e', 'chat', chatFlag === '--chat' ? 'yes' : 'no', runner],
+        { windowsHide: true, timeout: 300000, maxBuffer: 2000000 });
         if (!stdout.includes('PASS Room + UI contacts-direct')) throw new Error('Device test failed:\n' + stdout);
-        console.log('PASS contacts, direct navigation, back, and account isolation');
+        console.log('PASS contacts, direct navigation, back, and account isolation'
+            + (chatFlag === '--chat' ? ', and two-way text messages' : ''));
     } finally {
         if (server?.listening) await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
         for (const suffix of ['', '-wal', '-shm', '-journal']) {

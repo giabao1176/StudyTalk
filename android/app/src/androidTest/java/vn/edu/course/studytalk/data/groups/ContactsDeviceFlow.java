@@ -30,6 +30,7 @@ final class ContactsDeviceFlow {
         String phoneA = args.getString("phoneA");
         String phoneB = args.getString("phoneB");
         String password = args.getString("password");
+        boolean checkChat = "yes".equals(args.getString("chat"));
         if (phoneA == null || phoneB == null || password == null) throw new AssertionError("Missing fixtures");
         Intent intent = new Intent(test.getTargetContext(), MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -46,6 +47,7 @@ final class ContactsDeviceFlow {
             click(R.id.contact_open);
             await("open chat", () -> currentChatId() != null);
             String firstId = currentChatId();
+            if (checkChat) send("Hello Bob");
             test.runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
             await("back to contacts", () -> visible(R.id.button_conversations));
             click(R.id.button_conversations);
@@ -65,6 +67,19 @@ final class ContactsDeviceFlow {
                     && "Alice".contentEquals(((TextView) dialog().findViewById(R.id.direct_peer)).getText()));
             clickDialogItem(R.id.direct_peer);
             await("same direct for Bob", () -> firstId.equals(currentChatId()));
+            if (checkChat) {
+                await("Bob receives Alice message", () -> hasText(root(), chatId("message_body"), "Hello Bob"));
+                send("Hello Alice");
+                click(R.id.nav_account);
+                await("Bob profile", () -> text(R.id.name_field).equals("Bob"));
+                click(R.id.secondary_action);
+                login(phoneA, password, "Alice");
+                click(R.id.nav_contacts);
+                await("Alice contact restored", () -> text(R.id.contact_name).equals("Bob")
+                        && enabled(R.id.contact_open));
+                click(R.id.contact_open);
+                await("Alice receives Bob reply", () -> hasText(root(), chatId("message_body"), "Hello Alice"));
+            }
         } finally {
             test.runOnMainSync(activity::finish);
         }
@@ -78,6 +93,36 @@ final class ContactsDeviceFlow {
         });
         click(R.id.primary_action);
         await("logged in " + name, () -> !visible(R.id.pass_field) && name.equals(text(R.id.name_field)));
+    }
+
+    private int chatId(String name) {
+        int id = activity.getResources().getIdentifier(name, "id", activity.getPackageName());
+        if (id == 0) throw new AssertionError("Chat module is missing " + name);
+        return id;
+    }
+
+    private void send(String value) {
+        int input = chatId("chat_input");
+        int refresh = chatId("chat_refresh");
+        int send = chatId("chat_send");
+        int body = chatId("message_body");
+        await("chat input", () -> visible(input) && enabled(refresh));
+        test.runOnMainSync(() -> ((TextView) root().findViewById(input)).setText(value));
+        click(send);
+        await("sent " + value, () -> hasText(root(), body, value));
+    }
+
+    private boolean hasText(View view, int id, String expected) {
+        if (view == null || !view.isShown()) return false;
+        if (view.getId() == id && view instanceof TextView
+                && expected.contentEquals(((TextView) view).getText())) return true;
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (hasText(group.getChildAt(i), id, expected)) return true;
+            }
+        }
+        return false;
     }
 
     private String currentChatId() {
