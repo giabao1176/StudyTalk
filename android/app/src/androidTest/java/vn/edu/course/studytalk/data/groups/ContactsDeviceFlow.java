@@ -11,13 +11,16 @@ import android.widget.TextView;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.ViewModelProvider;
 
 import java.util.function.BooleanSupplier;
 
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
+import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
 
 /** Opt-in test: only run against a disposable emulator and isolated fixture backend. */
 final class ContactsDeviceFlow {
@@ -31,6 +34,7 @@ final class ContactsDeviceFlow {
         String phoneB = args.getString("phoneB");
         String password = args.getString("password");
         boolean checkChat = "yes".equals(args.getString("chat"));
+        boolean checkRealtime = "yes".equals(args.getString("realtime"));
         if (phoneA == null || phoneB == null || password == null) throw new AssertionError("Missing fixtures");
         Intent intent = new Intent(test.getTargetContext(), MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -48,6 +52,17 @@ final class ContactsDeviceFlow {
             await("open chat", () -> currentChatId() != null);
             String firstId = currentChatId();
             if (checkChat) send("Hello Bob");
+            if (checkRealtime) {
+                await("realtime connected", () -> new ViewModelProvider(activity)
+                        .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
+                await("initial chat load complete", () -> enabled(chatId("chat_refresh"))
+                        && !visible(chatId("chat_progress")));
+                SystemClock.sleep(500);
+                Bundle status = new Bundle();
+                status.putString("stream", "STEP direct-ready " + firstId + "\n");
+                test.sendStatus(1, status);
+                await("live message from Bob", () -> hasText(root(), chatId("message_body"), "Live from Bob"));
+            }
             test.runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
             await("back to contacts", () -> visible(R.id.button_conversations));
             click(R.id.button_conversations);
