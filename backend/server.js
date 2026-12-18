@@ -23,8 +23,8 @@ async function startServer({ host, port, databasePath, jwtSecret = randomBytes(3
         app.use('/api', healthRouter(createHealthCheck(db)));
         const server = http.createServer(app);
         const publish = attachRealtime(server, db, account.authenticate, heartbeatMs);
-        app.use('/api/contacts', requireUser(account.authenticate), contactsRouter(db));
-        app.use('/api/conversations/direct', requireUser(account.authenticate), directRouter(db));
+        app.use('/api/contacts', requireUser(account.authenticate), contactsRouter(db, account.authenticate));
+        app.use('/api/conversations/direct', requireUser(account.authenticate), directRouter(db, account.authenticate));
         app.use('/api/conversations', requireUser(account.authenticate), groupRouter(db, publish));
         app.use('/api/ai', requireUser(account.authenticate),
             assistantRouter(db, account.authenticate, aiProvider, aiTimeoutMs));

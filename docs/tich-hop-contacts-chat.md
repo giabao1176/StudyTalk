@@ -20,3 +20,9 @@ Các commit có thể thay đổi; trước khi tích hợp phải `git fetch or
 Chưa có bằng chứng từ lần kiểm tra này rằng màn gửi tin DIRECT đã hoạt động trên thiết bị, hay hai nhánh đã được ghép thành công. Không trình bày các phần này là hoàn tất cho đến khi có kết quả kiểm thử tích hợp.
 
 Đã thử ghép tạm hai mốc trên ở bản làm việc tách biệt và kết nối các router của hai bên. Kiểm thử `backend/tests/direct-chat.integration.test.js` tạo DIRECT qua Contacts rồi kiểm tra gửi/nhận, từ chối người thứ ba, gửi lại không trùng, xóa liên hệ không xóa lịch sử và giữ tin sau khởi động lại. Test này được bỏ qua trên nhánh chỉ có Contacts; cần chạy lại sau khi ghép Chat thật. Kết quả backend không thay thế thử giao diện hai máy.
+
+### Kiểm tra thu hồi phiên khi nhận nội dung
+
+Khi ghép thử với Chat `f0d8eca`, test mới tái hiện được lỗi: phiên bị thu hồi trong lúc server nhận JSON nhưng API gửi tin vẫn trả `201` và lưu tin. Test kỳ vọng `401` và không lưu tin. Bản gốc của Nhân chưa được sửa bởi thay đổi trong PR của Huy. Các API Contacts và DIRECT của Huy đã được sửa để xác thực lại sau khi đọc JSON.
+
+Trong bản ghép thử, sửa có kiểm chứng cho Chat là truyền `account.authenticate` vào `messageRouter` và đặt `requireUser(authenticate)` **sau** `express.json(...)` trên route gửi tin (vẫn giữ kiểm tra trước khi đọc body). Sau chỉnh sửa thử này, toàn bộ 59 test backend của bản ghép đạt, bao gồm cả test thu hồi phiên. Khi tích hợp thực tế, áp dụng tương thích với `authenticatedJson` của PR #7 nếu PR đó đã được merge, rồi chạy lại toàn bộ test. Chưa áp dụng bản sửa thử vào nhánh `hieu-nhan`.

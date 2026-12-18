@@ -12,6 +12,29 @@ async function register(call, n, name) {
     return { ...user, token, otherSession: signup.token };
 }
 
+for (const route of ['/contacts', '/conversations/direct', '/contacts/lookup']) {
+    test('revocation while receiving JSON prevents access to ' + route, async t => {
+        const settings = testSettings(t);
+        await withServer(settings, async (call, base, server) => {
+            const a = await register(call, 1, 'An');
+            const b = await register(call, 2, 'Binh');
+            const db = new DatabaseSync(settings.databasePath);
+            try {
+                server.prependOnceListener('request', req => {
+                    req.once('data', () => db.prepare('DELETE FROM account_sessions WHERE userId = ?').run(a.id));
+                });
+                const body = route === '/contacts' ? { userId: b.id }
+                    : route === '/conversations/direct' ? { peerUserId: b.id } : { phone: b.phone };
+                await call('POST', route, 401, a.token, body);
+                assert.equal(db.prepare('SELECT count(*) n FROM contacts').get().n, 0);
+                assert.equal(db.prepare('SELECT count(*) n FROM direct_conversations').get().n, 0);
+            } finally {
+                db.close();
+            }
+        });
+    });
+}
+
 test('all contacts and direct routes require an active Account JWT', t =>
     withServer(testSettings(t), async call => {
         const a = await register(call, 1, 'An');

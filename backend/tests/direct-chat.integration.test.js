@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { existsSync } = require('node:fs');
+const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 const { testSettings, testUser, withServer } = require('./http');
 
@@ -40,5 +41,26 @@ test('contacts create a private DIRECT used by both participants to exchange mes
         });
         await withServer(settings, async call => {
             assert.deepEqual((await call('GET', saved.messages, 200, saved.token)).items, saved.items);
+        });
+    });
+
+test('chat rejects a message when its session is revoked while reading JSON',
+    { skip: chatPresent ? false : 'Chat module is not integrated on this branch' }, async t => {
+        const settings = testSettings(t);
+        await withServer(settings, async (call, base, server) => {
+            const a = await call('POST', '/account/register', 201, null, testUser(1, 'An'));
+            const b = await call('POST', '/account/register', 201, null, testUser(2, 'Binh'));
+            const direct = await call('POST', '/conversations/direct', 201, a.token, { peerUserId: b.user.id });
+            const db = new DatabaseSync(settings.databasePath);
+            try {
+                server.prependOnceListener('request', req => {
+                    req.once('data', () => db.prepare('DELETE FROM account_sessions WHERE userId = ?').run(a.user.id));
+                });
+                await call('POST', '/conversations/' + direct.conversation.id + '/messages', 401, a.token,
+                    { type: 'TEXT', clientMessageId: randomUUID(), body: 'Hello' });
+                assert.equal(db.prepare('SELECT count(*) n FROM messages').get().n, 0);
+            } finally {
+                db.close();
+            }
         });
     });

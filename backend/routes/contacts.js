@@ -1,5 +1,6 @@
 const express = require('express');
 const { createContactsService, ContactsError } = require('../services/contacts');
+const { requireUser } = require('../middleware/require-user');
 
 const uuidPattern = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 
@@ -24,13 +25,16 @@ function pagination(query) {
     return { cursor: cursor === undefined ? '' : uuid(cursor), limit: Number(limit) };
 }
 
-function createRouterShell() {
+function createRouterShell(authenticate) {
     const router = express.Router();
+    const recheckUser = requireUser(authenticate);
     router.use((req, res, next) => {
         res.set('Cache-Control', 'no-store');
         next();
     });
     router.use(express.json({ limit: '16kb' }));
+    // Body parsing yields to the event loop: a logout may revoke the session in between.
+    router.use((req, res, next) => req.body === undefined ? next() : recheckUser(req, res, next));
     return router;
 }
 
@@ -52,9 +56,9 @@ function attachErrorHandler(router) {
     });
 }
 
-function contactsRouter(db) {
+function contactsRouter(db, authenticate) {
     const service = createContactsService(db);
-    const router = createRouterShell();
+    const router = createRouterShell(authenticate);
 
     // Keep phone numbers out of URLs, access logs and caches.
     router.post('/lookup', (req, res) => {
@@ -87,9 +91,9 @@ function contactsRouter(db) {
     return router;
 }
 
-function directRouter(db) {
+function directRouter(db, authenticate) {
     const service = createContactsService(db);
-    const router = createRouterShell();
+    const router = createRouterShell(authenticate);
 
     router.get('/', (req, res) => {
         res.json(service.listDirect(req.auth.userId, pagination(req.query)));
