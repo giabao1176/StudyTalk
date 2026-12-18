@@ -60,8 +60,11 @@ public final class ContactsFragment extends Fragment {
         binding.buttonSearch.setOnClickListener(v -> model.search());
         binding.buttonAdd.setOnClickListener(v -> model.addCandidate());
         binding.buttonRetry.setOnClickListener(v -> model.refresh());
-        binding.buttonConversations.setOnClickListener(v ->
-                new ConversationListDialogFragment().show(getChildFragmentManager(), "conversations"));
+        binding.buttonConversations.setOnClickListener(v -> {
+            // Another participant may have created a DIRECT since the last refresh.
+            model.refresh();
+            new ConversationListDialogFragment().show(getChildFragmentManager(), "conversations");
+        });
 
         int initialVersion = model.getResetVersion().getValue();
         model.getResetVersion().observe(getViewLifecycleOwner(), version -> {

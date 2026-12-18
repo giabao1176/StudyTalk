@@ -7,6 +7,8 @@
 - `hieu-nhan` tại `f0d8eca`: Chat văn bản, lịch sử và realtime cho hội thoại đã tồn tại; chưa được ghép vào `gia-huy` hoặc `main`. Đọc `docs/chat-hieu-nhan.md` trên nhánh đó để biết hợp đồng và giới hạn.
 - `thanh-nam` tại `42becdb`: PR #7 về phiên, điều hướng nhóm và lịch sử AI. Không mặc định coi PR đã merge.
 
+Lần kiểm tra độc lập ngày 18/12: PR #7 tại `42becdb` đạt 49/49 test backend và `testDebugUnitTest lintDebug assembleDebug`; chưa chạy lại kiểm thử giao diện trên thiết bị. GitHub chưa ghi nhận review chính thức tại thời điểm kiểm tra. Khi ghép với `gia-huy` có xung đột trong `README.md`, `backend/server.js` và `docs/api-contract.md`; đặc biệt giữ cả router Contacts/DIRECT và chữ ký router Groups của PR #7.
+
 Các commit có thể thay đổi; trước khi tích hợp phải `git fetch origin` và kiểm tra lại. Không tự push thẳng main, không force-push hoặc ghi đè nhánh người khác.
 
 ## Điểm cần phối hợp khi ghép
