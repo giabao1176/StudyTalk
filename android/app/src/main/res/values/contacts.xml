@@ -29,7 +29,7 @@
     <string name="contacts_error">Could not update contacts. Please try again.</string>
     <string name="contacts_retry">Refresh</string>
     <string name="conversations_title">Direct conversations</string>
-    <string name="conversations_subtitle">1-to-1 conversations synced from the server. Tap a conversation to inspect its ID for Chat.</string>
+    <string name="conversations_subtitle">1-to-1 conversations synced from the server. Tap a conversation to open it.</string>
     <string name="conversations_empty">No direct conversations yet. Tap a saved contact to create or open one.</string>
     <string name="conversation_with">Direct chat · %1$s</string>
     <string name="conversation_direct_detail">Peer: %1$s (%2$s)\nConversation ID:\n%3$s\n\nSaved on the server and ready to open in the Chat tab once messaging is connected.</string>

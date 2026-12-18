@@ -1,7 +1,6 @@
 package vn.edu.course.studytalk.ui.contacts;
 
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,7 +8,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -23,9 +21,8 @@ import vn.edu.course.studytalk.data.contacts.DirectConversation;
 import vn.edu.course.studytalk.databinding.DialogConversationsBinding;
 import vn.edu.course.studytalk.databinding.ItemDirectConversationBinding;
 
-/** Lists real Room-cached 1-to-1 DIRECT conversations; will navigate to ChatFragment once Chat is connected. */
+/** Lists real Room-cached 1-to-1 DIRECT conversations. */
 public final class ConversationListDialogFragment extends DialogFragment {
-    private AlertDialog detailDialog;
 
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle state) {
         DialogConversationsBinding binding = DialogConversationsBinding.inflate(getLayoutInflater());
@@ -51,12 +48,6 @@ public final class ConversationListDialogFragment extends DialogFragment {
                 .create();
     }
 
-    @Override public void onDismiss(@NonNull DialogInterface dialog) {
-        if (detailDialog != null) detailDialog.dismiss();
-        detailDialog = null;
-        super.onDismiss(dialog);
-    }
-
     private final class Adapter extends ListAdapter<DirectConversation, Adapter.Holder> {
         Adapter() {
             super(new DiffUtil.ItemCallback<DirectConversation>() {
@@ -80,16 +71,12 @@ public final class ConversationListDialogFragment extends DialogFragment {
             holder.binding.directInitial.setText(ContactFilter.initialOf(conversation.peerDisplayName));
             holder.binding.directPeer.setText(conversation.peerDisplayName);
             holder.binding.directPhone.setText(conversation.peerPhone);
-            holder.binding.directId.setText(conversation.id);
             holder.itemView.setOnClickListener(view -> {
-                if (detailDialog != null) detailDialog.dismiss();
-                detailDialog = new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(getString(R.string.conversation_with, conversation.peerDisplayName))
-                        .setMessage(getString(R.string.conversation_direct_detail,
-                                conversation.peerDisplayName, conversation.peerPhone, conversation.id))
-                        .setPositiveButton(android.R.string.ok, null)
-                        .create();
-                detailDialog.show();
+                androidx.fragment.app.Fragment parent = getParentFragment();
+                if (parent instanceof ContactsFragment) {
+                    dismiss();
+                    ((ContactsFragment) parent).openChat(conversation.id);
+                }
             });
         }
 

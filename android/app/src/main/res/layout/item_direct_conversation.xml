@@ -41,14 +41,5 @@
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="@color/study_secondary" />
 
-        <TextView
-            android:id="@+id/direct_id"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="middle"
-            android:singleLine="true"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/study_secondary" />
     </LinearLayout>
 </LinearLayout>

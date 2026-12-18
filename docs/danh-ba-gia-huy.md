@@ -17,7 +17,7 @@
 
 ## Phần còn chờ tích hợp với nhóm
 
-1. **Nối vào màn Chat của Hiếu Nhân**: Hiện `ContactsFragment` và `ConversationListDialogFragment` đã lấy và lưu `conversationId` thật (`DIRECT`) dạng UUID chữ thường từ server, nhưng đang hiển thị hộp thoại xác nhận `conversationId` vì `ChatFragment` vẫn là placeholder. Khi Nhân hoàn tất màn Chat nhận `GroupChatContract.CONVERSATION_ID`, thay hộp thoại chi tiết bằng điều hướng sang `ChatFragment`.
+1. **Tích hợp màn Chat của Hiếu Nhân**: `ContactsFragment` và `ConversationListDialogFragment` đã truyền `conversationId` thật (`DIRECT`) sang `ChatFragment` qua `GroupChatContract`. Trên nhánh này Chat vẫn là placeholder; chỉ có thể gửi tin sau khi tích hợp và kiểm tra Chat thật của Nhân.
 2. **Thống nhất hợp đồng mở rộng trong `docs/api-contract.md`**: Chờ Hải, Nam và Nhân review phần Danh bạ/`DIRECT` đã triển khai và chốt phần Chat/`messages`/`chat.*` cùng AI trong hội thoại.
 3. **Kiểm thử giao diện hai máy ảo với backend thật**: Các file `SampleContactRepository` và `SampleConversationRepository` vẫn được giữ lại tạm để đối chiếu; cần chạy kiểm thử hai tài khoản thật trên thiết bị khi ghép cùng Chat.
 

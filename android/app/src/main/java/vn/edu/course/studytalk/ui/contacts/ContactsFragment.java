@@ -22,7 +22,9 @@ import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.contacts.DirectConversation;
 import vn.edu.course.studytalk.data.contacts.SavedContact;
 import vn.edu.course.studytalk.databinding.FragmentContactsBinding;
+import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.ui.contacts.ContactsViewModel.Status;
+import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 
 public final class ContactsFragment extends Fragment {
     private FragmentContactsBinding binding;
@@ -154,13 +156,16 @@ public final class ContactsFragment extends Fragment {
 
     private void showConversation(DirectConversation conversation) {
         dismissActiveDialog();
-        activeDialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(getString(R.string.conversation_with, conversation.peerDisplayName))
-                .setMessage(getString(R.string.conversation_direct_detail,
-                        conversation.peerDisplayName, conversation.peerPhone, conversation.id))
-                .setPositiveButton(android.R.string.ok, null)
-                .create();
-        activeDialog.show();
+        openChat(conversation.id);
+    }
+
+    void openChat(String conversationId) {
+        ChatFragment chat = new ChatFragment();
+        chat.setArguments(GroupChatContract.arguments(conversationId));
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, chat)
+                .addToBackStack(null)
+                .commit();
     }
 
     private void dismissActiveDialog() {

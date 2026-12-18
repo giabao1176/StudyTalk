@@ -1,6 +1,6 @@
 # StudyTalk · Ứng dụng chat học tập
 
-StudyTalk dùng Java trên Android. Groups và trợ lý học tập dùng chung phiên [Account](docs/account-hai.md). Danh bạ và hội thoại dùng dữ liệu mẫu trong bộ nhớ. Chat còn là màn hình mẫu.
+StudyTalk dùng Java trên Android. Groups, trợ lý học tập, danh bạ và hội thoại riêng dùng chung phiên [Account](docs/account-hai.md). Trên nhánh `gia-huy`, danh bạ và hội thoại riêng đã kết nối backend SQLite và Room; màn Chat vẫn là mẫu cho đến khi tích hợp phần của Nhân. Xem [trạng thái tích hợp](docs/tich-hop-contacts-chat.md).
 
 ## Chạy Groups và AI trên nhánh `thanh-nam`
 
@@ -49,7 +49,7 @@ Trạng thái ngày 14/12/2026 trên `thanh-nam`, dựa trên `main` tại `6714
 | Thành phần | Đã triển khai trên nhánh này |
 | --- | --- |
 | Android | Java, XML, Material 3, View Binding, FragmentManager và RecyclerView. Giữ AGP 9.0.1, Gradle 9.1.0, minSdk 26, compileSdk và targetSdk 36. |
-| Dữ liệu | ViewModel và LiveData giữ trạng thái màn hình. Repository gọi REST qua Retrofit, OkHttp và Gson. Room 2.8.4 lưu nhóm và thành viên theo tài khoản. Contacts và hội thoại mẫu chỉ nằm trong bộ nhớ. |
+| Dữ liệu | ViewModel và LiveData giữ trạng thái màn hình. Repository gọi REST qua Retrofit, OkHttp và Gson. Room 2.8.4 lưu nhóm, thành viên, danh bạ và hội thoại riêng theo tài khoản trên nhánh này. |
 | Backend | Một server Node.js, Express 5 và SQLite (`node:sqlite`) dùng chung module Account của Hải. Debug trên emulator gọi `http://10.0.2.2:8080/`. Xem [cấu hình](backend/README.md). |
 | Phiên và AI | Server xác thực JWT Bearer và phiên SQLite. Android bảo vệ token bằng AES-GCM với khóa trong Android Keystore. Trợ lý chạy qua backend, mặc định tắt. Test dùng mock. |
 | Đồng bộ nhóm | `ws` phía server và WebSocket của OkHttp báo thay đổi. Sau khi kết nối lại, Android đọc đủ các trang REST để cập nhật Room. |

@@ -29,7 +29,7 @@
     <string name="contacts_error">Không thể cập nhật danh bạ. Hãy thử lại.</string>
     <string name="contacts_retry">Làm mới</string>
     <string name="conversations_title">Hội thoại riêng</string>
-    <string name="conversations_subtitle">Danh sách hội thoại 1–1 đồng bộ từ máy chủ. Nhấn vào một dòng để xem mã mở Chat.</string>
+    <string name="conversations_subtitle">Danh sách hội thoại 1–1 đồng bộ từ máy chủ. Nhấn vào một dòng để mở hội thoại.</string>
     <string name="conversations_empty">Chưa có hội thoại riêng nào. Nhấn vào một liên hệ để tạo hoặc mở.</string>
     <string name="conversation_with">Chat riêng · %1$s</string>
     <string name="conversation_direct_detail">Người nhận: %1$s (%2$s)\nMã hội thoại (conversationId):\n%3$s\n\nĐã lưu trên máy chủ và sẵn sàng nối sang màn hình Trò chuyện khi phần gửi tin được tích hợp.</string>

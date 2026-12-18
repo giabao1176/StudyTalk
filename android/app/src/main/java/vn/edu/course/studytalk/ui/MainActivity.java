@@ -45,6 +45,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
+            getSupportFragmentManager().popBackStackImmediate(null,
+                    androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
             int id = item.getItemId();
             Fragment fragment;
             if (id == R.id.nav_account) fragment = new AccountFragment();
