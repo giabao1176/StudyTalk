@@ -38,12 +38,14 @@ public class ContactsViewModelTest {
         IOException ioFailure;
         int lookupCalls;
         int openCalls;
+        int refreshCalls;
 
         @Override public LiveData<List<SavedContact>> contacts(String owner) { return contacts; }
         @Override public LiveData<List<DirectConversation>> directConversations(String owner) { return directs; }
         @Override public String currentAccount() { return OWNER; }
 
         @Override public void refreshAll(String owner) throws IOException {
+            refreshCalls++;
             if (ioFailure != null) throw ioFailure;
         }
 
@@ -171,5 +173,46 @@ public class ContactsViewModelTest {
         for (Runnable r : queued) r.run();
         assertNull(asyncModel.getState().getValue().found);
         assertEquals(ContactsViewModel.Status.SIGN_IN, asyncModel.getState().getValue().status);
+    }
+
+    @Test public void refreshRequestedDuringBusyIsRetriedOnceAfterCurrentRequest() {
+        StubRepo fake = new StubRepo();
+        List<Runnable> queued = new ArrayList<>();
+        ContactsViewModel asyncModel = new ContactsViewModel(fake, queued::add, Runnable::run, () -> {});
+        asyncModel.onSessionChanged(Session.VALID);
+        asyncModel.refresh();
+        asyncModel.refresh();
+        assertEquals(1, queued.size());
+        queued.remove(0).run();
+        assertEquals(1, fake.refreshCalls);
+        assertEquals(1, queued.size());
+        queued.remove(0).run();
+        assertEquals(2, fake.refreshCalls);
+        assertTrue(queued.isEmpty());
+    }
+
+    @Test public void queuedRefreshIsDiscardedWhenSessionEnds() {
+        StubRepo fake = new StubRepo();
+        List<Runnable> queued = new ArrayList<>();
+        ContactsViewModel asyncModel = new ContactsViewModel(fake, queued::add, Runnable::run, () -> {});
+        asyncModel.onSessionChanged(Session.VALID);
+        asyncModel.refresh();
+        asyncModel.onSessionChanged(Session.SIGNED_OUT);
+        queued.remove(0).run();
+        assertEquals(0, fake.refreshCalls);
+        assertTrue(queued.isEmpty());
+        assertEquals(ContactsViewModel.Status.SIGN_IN, asyncModel.getState().getValue().status);
+    }
+
+    @Test public void reconnectDuringRefreshSchedulesAnotherSync() {
+        StubRepo fake = new StubRepo();
+        List<Runnable> queued = new ArrayList<>();
+        ContactsViewModel asyncModel = new ContactsViewModel(fake, queued::add, Runnable::run, () -> {});
+        asyncModel.onSessionChanged(Session.OFFLINE);
+        asyncModel.onSessionChanged(Session.VALID);
+        queued.remove(0).run();
+        assertEquals(1, queued.size());
+        queued.remove(0).run();
+        assertEquals(2, fake.refreshCalls);
     }
 }

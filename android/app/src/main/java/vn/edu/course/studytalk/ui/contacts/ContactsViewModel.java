@@ -76,6 +76,7 @@ public final class ContactsViewModel extends ViewModel {
     private boolean locked = true;
     private boolean reading;
     private boolean writing;
+    private boolean refreshRequested;
     private volatile int generation;
     private Status currentStatus = Status.SIGN_IN;
     private String draftPhone = "";
@@ -156,7 +157,12 @@ public final class ContactsViewModel extends ViewModel {
     }
 
     public void refresh() {
-        if (locked || writing || reading) return;
+        if (locked) return;
+        if (writing || reading) {
+            refreshRequested = true;
+            return;
+        }
+        refreshRequested = false;
         submit(false, account -> {
             repository.refreshAll(account);
             return null;
@@ -261,6 +267,7 @@ public final class ContactsViewModel extends ViewModel {
         generation++;
         reading = false;
         writing = false;
+        refreshRequested = false;
         bind(null);
         draftPhone = "";
         filterQuery = "";
@@ -337,6 +344,7 @@ public final class ContactsViewModel extends ViewModel {
             if (result == Status.READY && apply != null) apply.run();
             currentStatus = result;
             publishState();
+            if (refreshRequested && !locked) refresh();
         });
     }
 
