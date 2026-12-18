@@ -25,4 +25,5 @@
 
 - Backend: trong `backend/`, chạy `npm.cmd test` (bao gồm `tests/contacts.test.js` và `tests/database.test.js`).
 - Android: trong `android/`, chạy `gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` (gồm `RoomContactsRepositoryTest`, `ContactsViewModelTest`, `ContactsSessionTest`).
+- Kiểm thử giao diện tùy chọn: chạy `node tools/verify-contacts.cjs emulator-5580 --disposable` trong `android/` sau khi cài APK debug và APK androidTest. **Lệnh xóa dữ liệu StudyTalk trên máy ảo được chỉ định**; chỉ dùng máy ảo thử riêng. Nó khởi động backend trên cổng 8080 với SQLite tạm và tạo hai tài khoản thử, nên cổng phải còn trống. Kịch bản kiểm tra tìm/thêm liên hệ, mở DIRECT, quay lại, đổi tài khoản và hai người dùng cùng một ID hội thoại. Trên nhánh này Chat vẫn là placeholder; kịch bản không kiểm tra gửi tin. Kịch bản mới đã biên dịch, chưa chạy trên thiết bị trong lượt kiểm tra này.
 - Đặng Gia Huy sử dụng AI hỗ trợ đối chiếu kiến trúc Account/Groups của nhóm, thiết kế schema/API Contacts & `DIRECT`, viết mã Android/Backend và bộ test đơn vị; cần đọc lại toàn bộ thay đổi và tự chạy kiểm tra trước khi review/merge.

@@ -47,7 +47,10 @@ public final class GroupRoomTestRunner extends Instrumentation {
                 db.close();
             }
             result.putString("stream", "PASS Room: isolation, upsert, rollback, removal, cascade and reconnect pages");
-            if (options != null && "account-recheck".equals(options.getString("scenario"))) {
+            if (options != null && "contacts-direct".equals(options.getString("scenario"))) {
+                new ContactsDeviceFlow(this).run(options);
+                result.putString("stream", "PASS Room + UI contacts-direct");
+            } else if (options != null && "account-recheck".equals(options.getString("scenario"))) {
                 AccountRecheckTest.run(this);
                 result.putString("stream", "PASS Account recheck: busy, coalescing, expiry and logout");
             } else if (options != null && options.containsKey("scenario")) {
