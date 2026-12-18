@@ -30,3 +30,7 @@ Chưa có bằng chứng từ lần kiểm tra này rằng màn gửi tin DIRECT
 Khi ghép thử với Chat `f0d8eca`, test mới tái hiện được lỗi: phiên bị thu hồi trong lúc server nhận JSON nhưng API gửi tin vẫn trả `201` và lưu tin. Test kỳ vọng `401` và không lưu tin. Bản gốc của Nhân chưa được sửa bởi thay đổi trong PR của Huy. Các API Contacts và DIRECT của Huy đã được sửa để xác thực lại sau khi đọc JSON.
 
 Trong bản ghép thử, sửa có kiểm chứng cho Chat là truyền `account.authenticate` vào `messageRouter` và đặt `requireUser(authenticate)` **sau** `express.json(...)` trên route gửi tin (vẫn giữ kiểm tra trước khi đọc body). Sau chỉnh sửa thử này, toàn bộ 59 test backend của bản ghép đạt, bao gồm cả test thu hồi phiên. Khi tích hợp thực tế, áp dụng tương thích với `authenticatedJson` của PR #7 nếu PR đó đã được merge, rồi chạy lại toàn bộ test. Chưa áp dụng bản sửa thử vào nhánh `hieu-nhan`.
+
+### Cập nhật danh sách khi nhận tin mới
+
+Rà mã `hieu-nhan` tại `f0d8eca`: `ChatFragment` chỉ gọi `model.load(false)` cho sự kiện `chat.message` khi ID sự kiện bằng `model.id`. Khi đang xem danh sách (ID hiện tại là `null`), điều kiện này bỏ qua tin mới, nên một DIRECT mới có thể không xuất hiện cho đến khi người dùng tự làm mới hoặc socket kết nối lại. Khi tích hợp, cân nhắc tải lại danh sách nếu `model.id == null`, đồng thời vẫn tải phòng đang mở nếu ID khớp. Cần kiểm thử hai tài khoản và kiểm soát tải lặp; nhận định này dựa trên đọc mã, chưa kiểm thử trên thiết bị.

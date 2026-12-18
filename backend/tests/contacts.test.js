@@ -154,6 +154,31 @@ test('direct conversations are deduplicated across peers, scoped and excluded fr
     }
 });
 
+test('simultaneous opens from both peers create exactly one direct conversation', async t => {
+    const settings = testSettings(t);
+    await withServer(settings, async (call, base) => {
+        const a = await register(call, 1, 'An');
+        const b = await register(call, 2, 'Binh');
+        const payloads = [
+            { token: a.token, body: { peerUserId: b.id } },
+            { token: b.token, body: { peerUserId: a.id } }
+        ];
+        // The first creator returns 201 and the other returns 200, regardless of arrival order.
+        const responses = await Promise.all(payloads.map(({ token, body }) => fetch(base + '/conversations/direct', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        })));
+        assert.deepEqual(responses.map(response => response.status).sort(), [200, 201]);
+        const results = await Promise.all(responses.map(response => response.json()));
+        assert.equal(results[0].conversation.id, results[1].conversation.id);
+        assert.equal(results[0].conversation.peerUserId, b.id);
+        assert.equal(results[1].conversation.peerUserId, a.id);
+        assert.equal((await call('GET', '/conversations/direct', 200, a.token)).items.length, 1);
+        assert.equal((await call('GET', '/conversations/direct', 200, b.token)).items.length, 1);
+    });
+});
+
 test('lookup rate limit, invalid inputs and non-existent targets are rejected cleanly', t =>
     withServer(testSettings(t), async call => {
         const a = await register(call, 1, 'An');
