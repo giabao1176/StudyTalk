@@ -29,6 +29,55 @@ final class ContactsDeviceFlow {
 
     ContactsDeviceFlow(Instrumentation test) { this.test = test; }
 
+    void runLive(Bundle args) {
+        boolean alice = "contacts-live-a".equals(args.getString("scenario"));
+        String phoneA = args.getString("phoneA");
+        String phoneB = args.getString("phoneB");
+        String password = args.getString("password");
+        String expected = args.getString("conversationId");
+        if (phoneA == null || phoneB == null || password == null || (!alice && expected == null)) {
+            throw new AssertionError("Missing fixtures");
+        }
+        Intent intent = new Intent(test.getTargetContext(), MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        activity = (MainActivity) test.startActivitySync(intent);
+        try {
+            login(alice ? phoneA : phoneB, password, alice ? "Alice" : "Bob");
+            click(R.id.nav_contacts);
+            await("contacts ready", () -> enabled(R.id.button_conversations));
+            if (alice) {
+                test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.phone_input)).setText(phoneB));
+                click(R.id.button_search);
+                await("Bob found", () -> text(R.id.search_result).contains("Bob") && enabled(R.id.button_add));
+                click(R.id.button_add);
+                await("Bob saved", () -> text(R.id.contact_name).equals("Bob") && enabled(R.id.contact_open));
+                click(R.id.contact_open);
+                await("Alice room", () -> currentChatId() != null);
+            } else {
+                click(R.id.button_conversations);
+                await("Bob direct", () -> dialog() != null && dialog().findViewById(R.id.direct_peer) != null
+                        && "Alice".contentEquals(((TextView) dialog().findViewById(R.id.direct_peer)).getText()));
+                clickDialogItem(R.id.direct_peer);
+                await("Bob room", () -> expected.equals(currentChatId()));
+            }
+            await("socket connected", () -> new ViewModelProvider(activity)
+                    .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
+            await("chat loaded", () -> enabled(chatId("chat_refresh")) && !visible(chatId("chat_progress")));
+            if (alice) {
+                Bundle status = new Bundle();
+                status.putString("stream", "STEP direct-ready " + currentChatId() + "\n");
+                test.sendStatus(1, status);
+                await("Bob live message", () -> hasText(root(), chatId("message_body"), "Hello from Bob"));
+                send("Hello from Alice");
+            } else {
+                send("Hello from Bob");
+                await("Alice live reply", () -> hasText(root(), chatId("message_body"), "Hello from Alice"));
+            }
+        } finally {
+            test.runOnMainSync(activity::finish);
+        }
+    }
+
     void run(Bundle args) {
         String phoneA = args.getString("phoneA");
         String phoneB = args.getString("phoneB");
@@ -125,6 +174,14 @@ final class ContactsDeviceFlow {
         test.runOnMainSync(() -> ((TextView) root().findViewById(input)).setText(value));
         click(send);
         await("sent " + value, () -> hasText(root(), body, value));
+        int meta = chatId("message_meta");
+        int sendingId = activity.getResources().getIdentifier("chat_sending", "string", activity.getPackageName());
+        int failedId = activity.getResources().getIdentifier("chat_failed", "string", activity.getPackageName());
+        if (sendingId == 0 || failedId == 0) throw new AssertionError("Chat status strings are missing");
+        String sending = activity.getString(sendingId);
+        String failed = activity.getString(failedId);
+        await("server accepted " + value, () -> hasText(root(), body, value)
+                && !hasText(root(), meta, sending) && !hasText(root(), meta, failed));
     }
 
     private boolean hasText(View view, int id, String expected) {

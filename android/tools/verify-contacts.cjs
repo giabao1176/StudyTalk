@@ -7,7 +7,7 @@ const path = require('node:path');
 const { promisify } = require('node:util');
 const { startServer } = require('../../backend/server');
 
-const [device, flag, chatFlag] = process.argv.slice(2);
+const [device, flag, chatFlag, peerDevice] = process.argv.slice(2);
 const sdk = process.env.ANDROID_HOME || path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk');
 const adb = path.join(sdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
 const run = promisify(execFile);
@@ -41,8 +41,10 @@ function instrument(args, onReady) {
 
 async function verify() {
     if (!/^emulator-\d+$/.test(device || '') || flag !== '--disposable'
-            || (chatFlag !== undefined && !['--chat', '--realtime'].includes(chatFlag))) {
-        throw new Error('Usage: node tools/verify-contacts.cjs emulator-PORT --disposable [--chat|--realtime] (clears app data)');
+            || (chatFlag !== undefined && !['--chat', '--realtime', '--two-devices'].includes(chatFlag))
+            || (chatFlag === '--two-devices' && (!/^emulator-\d+$/.test(peerDevice || '') || peerDevice === device))
+            || (chatFlag !== '--two-devices' && peerDevice !== undefined)) {
+        throw new Error('Usage: node tools/verify-contacts.cjs emulator-PORT --disposable [--chat|--realtime|--two-devices emulator-PORT] (clears app data)');
     }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studytalk-contacts-'));
     const databasePath = path.join(dir, 'fixtures.sqlite');
@@ -63,14 +65,22 @@ async function verify() {
             const account = await result.json();
             if (displayName === 'Bob') bobToken = account.token;
         }
-        const cleared = await run(adb, ['-s', device, 'shell', 'pm', 'clear', 'vn.edu.course.studytalk'],
-            { windowsHide: true });
-        if (cleared.stdout.trim() !== 'Success') throw new Error('Could not clear the disposable app');
-        const args = ['-s', device, 'shell', 'am', 'instrument', '-w',
-            '-e', 'scenario', 'contacts-direct', '-e', 'phoneA', phoneA, '-e', 'phoneB', phoneB,
+        for (const target of chatFlag === '--two-devices' ? [device, peerDevice] : [device]) {
+            const cleared = await run(adb, ['-s', target, 'shell', 'pm', 'clear', 'vn.edu.course.studytalk'],
+                { windowsHide: true });
+            if (cleared.stdout.trim() !== 'Success') throw new Error('Could not clear the disposable app on ' + target);
+        }
+        const argsFor = (target, scenario, id) => ['-s', target, 'shell', 'am', 'instrument', '-w',
+            '-e', 'scenario', scenario, '-e', 'phoneA', phoneA, '-e', 'phoneB', phoneB,
             '-e', 'password', password, '-e', 'chat', chatFlag ? 'yes' : 'no',
-            '-e', 'realtime', chatFlag === '--realtime' ? 'yes' : 'no', runner];
-        const onReady = chatFlag !== '--realtime' ? null : async id => {
+            '-e', 'realtime', chatFlag === '--realtime' ? 'yes' : 'no',
+            ...(id ? ['-e', 'conversationId', id] : []), runner];
+        const onReady = chatFlag === '--two-devices' ? async id => {
+            console.log('PASS Alice opened the direct chat; starting Bob on the second device');
+            const peer = await instrument(argsFor(peerDevice, 'contacts-live-b', id));
+            if (!peer.includes('PASS Room + UI contacts-live-b')) throw new Error('Peer device failed:\n' + peer);
+            console.log('PASS Bob received the reply on the second device');
+        } : chatFlag !== '--realtime' ? null : async id => {
             const response = await fetch('http://127.0.0.1:8080/api/conversations/' + id + '/messages', {
                 method: 'POST', headers: { Authorization: 'Bearer ' + bobToken, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ type: 'TEXT', clientMessageId: randomUUID(), body: 'Live from Bob' })
@@ -78,11 +88,16 @@ async function verify() {
             if (response.status !== 201) throw new Error('Realtime fixture message failed: HTTP ' + response.status);
             await response.body.cancel();
         };
-        const stdout = await instrument(args, onReady);
-        if (!stdout.includes('PASS Room + UI contacts-direct')) throw new Error('Device test failed:\n' + stdout);
-        console.log('PASS contacts, direct navigation, back, and account isolation'
-            + (chatFlag ? ', and two-way text messages' : '')
-            + (chatFlag === '--realtime' ? ', and live receipt from a second account' : ''));
+        const scenario = chatFlag === '--two-devices' ? 'contacts-live-a' : 'contacts-direct';
+        const stdout = await instrument(argsFor(device, scenario), onReady);
+        if (!stdout.includes('PASS Room + UI ' + scenario)) throw new Error('Device test failed:\n' + stdout);
+        if (chatFlag === '--two-devices') {
+            console.log('PASS contacts, direct navigation, and live messages on two Android devices');
+        } else {
+            console.log('PASS contacts, direct navigation, back, and account isolation'
+                + (chatFlag ? ', and two-way text messages' : '')
+                + (chatFlag === '--realtime' ? ', and live receipt from a second account' : ''));
+        }
     } finally {
         if (server?.listening) await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
         for (const suffix of ['', '-wal', '-shm', '-journal']) {
