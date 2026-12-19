@@ -1,4 +1,5 @@
 const express = require('express');
+const { authenticatedJson } = require('../middleware/require-user');
 const { TASKS } = require('../services/ai-provider');
 
 const PAGE_SIZE = 20;
@@ -30,7 +31,7 @@ function assistantRouter(db, authenticate, provider, timeoutMs) {
         res.set('Cache-Control', 'no-store');
         next();
     });
-    router.use(express.json({ limit: '32kb' }));
+    router.use(authenticatedJson(authenticate, '32kb'));
 
     router.get('/history', (req, res) => {
         const { before } = req.query;
@@ -102,6 +103,8 @@ function assistantRouter(db, authenticate, provider, timeoutMs) {
                 answer = await Promise.race([provider.answer({ mode, question, signal }), cancelled]);
             } catch {
                 if (res.destroyed) return;
+                // A revoked client must lock the screen even if the provider also failed.
+                if (authenticate(req.get('Authorization'))?.userId !== owner) return fail(res, 401, 'UNAUTHENTICATED');
                 if (timedOut) return fail(res, 504, 'AI_TIMEOUT');
                 if (signal.aborted) return fail(res, 409, 'AI_CANCELLED');
                 return fail(res, 502, 'AI_UNAVAILABLE');

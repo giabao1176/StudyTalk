@@ -71,6 +71,29 @@ public class AssistantViewModelTest {
         assertFalse(model.canRetry());
     }
 
+    @Test public void replayAfterRefreshCannotHideANewerAnswerFromAnotherDevice() {
+        fake.error = new IOException();
+        model.edit("My notes", "summarize");
+        model.send();
+        tasks.remove().run();
+        String key = fake.last.requestId;
+        AssistantRepository.Entry newer = new AssistantRepository.Entry();
+        newer.id = 2;
+        AssistantRepository.Entry original = new AssistantRepository.Entry();
+        original.id = 1;
+        fake.history = java.util.Arrays.asList(newer, original);
+        fake.error = null;
+        model.refresh();
+        tasks.remove().run();
+        model.send();
+        tasks.remove().run();
+        assertEquals(key, fake.last.requestId);
+        assertEquals(2, model.rows().size());
+        assertEquals(2, model.rows().get(0).id);
+        assertEquals(1, model.rows().get(1).id);
+        assertFalse(model.hasOlder());
+    }
+
     @Test public void oldSessionAndClearedScreenCannotPublish() {
         model.edit("A private draft", "explain");
         model.send();
@@ -136,6 +159,41 @@ public class AssistantViewModelTest {
         assertFalse(model.canRetry());
     }
 
+    @Test public void disabledProviderStillAllowsHistoryButNeverSendsTheDraft() {
+        fake.source = "disabled";
+        model.refresh();
+        tasks.remove().run();
+        model.edit("Notes", "quiz");
+        model.send();
+        assertTrue(tasks.isEmpty());
+        assertTrue(model.signedIn());
+        assertEquals(State.READY, model.state().getValue());
+        assertNull(fake.last);
+    }
+
+    @Test public void retryOnProviderChangeOnlyRefreshesUntilExplicitSend() {
+        fake.error = new AssistantRepository.SourceChanged(409);
+        model.edit("Notes", "quiz");
+        model.send();
+        tasks.remove().run();
+        assertEquals(State.SOURCE_CHANGED, model.state().getValue());
+        assertNull(model.source());
+        assertEquals("Notes", model.draft());
+        model.send();
+        assertTrue(tasks.isEmpty());
+        fake.error = null;
+        fake.last = null;
+        fake.source = "openai";
+        model.retry();
+        tasks.remove().run();
+        assertEquals("openai", model.source());
+        assertNull(fake.last);
+        assertEquals("Notes", model.draft());
+        model.send();
+        tasks.remove().run();
+        assertEquals("Notes", fake.last.question);
+    }
+
     @Test public void timeoutLimitAndExpiredSession() {
         model.edit("Question", "explain");
         fake.error = new AssistantRepository.Failure(504);
@@ -157,13 +215,15 @@ public class AssistantViewModelTest {
     private static class Fake implements AssistantRepository {
         IOException error;
         Question last;
+        java.util.List<Entry> history = Collections.emptyList();
         boolean closed;
         boolean deleted;
+        String source = "mock";
 
         @Override public Page history(Long before) {
             Page page = new Page();
-            page.items = Collections.emptyList();
-            page.source = "mock";
+            page.items = history;
+            page.source = source;
             return page;
         }
         @Override public Entry ask(Question question) throws IOException {

@@ -1,8 +1,12 @@
-# Bàn giao Groups và trợ lý học tập · Giai đoạn 8.4
+# Bàn giao Groups và trợ lý học tập sau PR #5
 
 Nguyễn Thành Nam · 14/12/2026 · [Tài liệu ôn bảo vệ](defense-guide.md)
 
-**Nhánh bàn giao** là `thanh-nam` cho [PR #5 vào main](https://github.com/giabao1176/StudyTalk/pull/5). Bản sửa 8.4 nối tiếp `38a6451` trên nền `671477b`. Cần người khác trong nhóm review bản sửa trước khi merge.
+> **Giai đoạn 9 ngày 16/12/2026.** Xem [các lỗi đã sửa và kết quả kiểm tra trên máy Nam](phase-9.md), [lớp Java và câu hỏi bảo vệ](defense-guide.md) cùng [phần chờ Nhân và Huy](../api-contract.md#điểm-nối-groups-với-chat-và-outbox). Các mốc và số liệu 8.x bên dưới được giữ riêng để đối chiếu.
+
+**Cập nhật 8.5 ngày 14/12/2026.** [PR #5](https://github.com/giabao1176/StudyTalk/pull/5) đã vào `main` tại `64bfb7e`. Cây Git của bản merge trùng bản sửa 8.4 `6e298ef`. Nam tiếp tục trên `thanh-nam`. Xem [mục 5](#5-hướng-dẫn-chạy-lại) để chạy từ thư mục gốc StudyTalk. Mục 7 và 8 lưu lại quá trình chuẩn bị PR.
+
+**Cập nhật ngày 16/12/2026.** Codex đã hỗ trợ Nam khôi phục thử hai nhánh từ Git bundle trước khi xóa `integration/thanh-nam-account-3.3` trên máy và `docs/tech-stack` trên GitHub. Bản sao lưu giữ nguyên lịch sử hai nhánh tại `afc021a` và `b022b1e`. Để chạy ứng dụng, chỉ cần bản mã đã tích hợp trên `main` hoặc `thanh-nam`.
 
 ## Sửa lỗi sau review ngày 14/12/2026
 
@@ -50,7 +54,7 @@ Chưa thử máy vật lý, API OpenAI tính phí, chat thật hoặc hàng đ�
 & $adb -s $a shell am instrument -w -e scenario account-recheck vn.edu.course.studytalk.test/vn.edu.course.studytalk.data.groups.GroupRoomTestRunner
 ```
 
-## 1. Mốc Git và tình trạng nhóm
+## 1. Mốc Git trước khi PR #5 được merge
 
 | Mốc | Trạng thái ngày 14/12/2026 |
 | --- | --- |
@@ -59,7 +63,7 @@ Chưa thử máy vật lý, API OpenAI tính phí, chat thật hoặc hàng đ�
 | `origin/gia-huy` | `aaf2255`. SampleContactRepository và SampleConversationRepository dùng dữ liệu trong bộ nhớ. |
 | `origin/hieu-nhan` | `8eb12d8`. ChatFragment vẫn kế thừa PlaceholderFragment. |
 | `thanh-nam` | Tích hợp tại `0493394`, mở PR tại `38a6451`. Bản 8.4 giữ lịch sử đã công bố. |
-| `integration/thanh-nam-account-3.3` | Sau `ae35022` có bản sửa phiên `89b9fea` và tài liệu `afc021a`. Giữ để đối chiếu. |
+| `integration/thanh-nam-account-3.3` | Sau `ae35022` có bản sửa phiên `89b9fea` và tài liệu `afc021a`. Các thay đổi tương ứng đã vào `main` qua `2a7f51a` và `5c46761`. |
 
 Đã xác minh bundle và SHA-256 của bộ 8.2. Áp dụng thử cả tám bản vá lên `893dde7` bằng Git index biệt lập cho kết quả trùng mã Android và backend ở `afc021a`. Cây 8.3 giữ thêm Contacts và khai báo RecyclerView của Huy. Sửa lint của Account đã có trên main. Các file thử nghiệm `migrate-v2.js`, `seed-demo.js` và giao diện nhóm cũ chỉ còn trong lịch sử. Không dùng SQLite demo 3.2 cho server này.
 
@@ -149,7 +153,7 @@ Trước khi mở và khi tải dữ liệu, kiểm tra lại phiên và quyền
 
 ### Backend test và Android
 
-Mở PowerShell trong checkout cần thử. Dùng cùng worktree, Node.js đã kiểm tra 26.15.0, npm 11.21.3, JDK và Android SDK đang dùng của dự án. Chạy `npm.cmd ci` trong backend trên bản checkout mới để cài từ lockfile. Lệnh ci thay thư mục node_modules cục bộ. Bản đang bàn giao đã có dependencies.
+Mở PowerShell tại thư mục gốc StudyTalk, nơi có cả `android/` và `backend/`. Mở `android/` bằng Android Studio. Đã kiểm tra với Node.js 26.15.0, npm 11.21.3, JDK và Android SDK đang dùng của dự án. Với bản tải mới, chạy `npm.cmd ci` trong `backend/` để cài từ lockfile. Lệnh này thay thư mục node_modules cục bộ.
 
 ```powershell
 Set-Location (Join-Path (git rev-parse --show-toplevel) 'backend')
@@ -225,7 +229,7 @@ Các ảnh dưới đây là ảnh máy ảo **từ checkpoint 7**, không phả
 
 [Xem đủ 22 ảnh và cách chụp lại](ui-review-7.md#ảnh-trên-máy-ảo). Những mốc cũ hơn có [ảnh tra cứu 4.1](groups-4.1.md), [ảnh realtime 4.2](realtime-4.2.md) và [ảnh trợ lý 6](../ai/assistant-6.md).
 
-## 7. Kiểm tra trước khi cập nhật PR #5
+## 7. Lịch sử chuẩn bị PR #5
 
 - Dùng `origin/main` hiện hành làm nền. Các thay đổi lint của `41ccb41` đã có trong `f6dc757`. Không đưa lại bản vá 01 hoặc commit Account của Hải.
 - Kiểm tra phần thêm vào `AccountViewModel.java` với Hải. Hai điểm nối và bản sửa khi đang bận thuộc phần Nam đề xuất. Giữ nguyên mã backend Account, Contacts, Chat và cấu hình dùng chung ngoài phần tích hợp đã mô tả.
@@ -241,7 +245,7 @@ git diff --stat origin/main...HEAD
 git diff --exit-code origin/main...HEAD -- backend/account android/app/src/main/java/vn/edu/course/studytalk/ui/contacts android/app/src/main/java/vn/edu/course/studytalk/ui/chat
 ```
 
-## 8. Bản nháp Pull Request bằng tiếng Việt
+## 8. Bản nháp lưu lại của PR #5
 
 **Tiêu đề nếu mở ngày 14/12/2026** — `[14/12/2026] - ThanhNam - Add - Integrate study groups, realtime updates and study assistant`
 
