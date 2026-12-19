@@ -61,6 +61,7 @@ public final class ContactsFragment extends Fragment {
         binding.buttonAdd.setOnClickListener(v -> model.addCandidate());
         binding.buttonRetry.setOnClickListener(v -> model.refresh());
         binding.buttonConversations.setOnClickListener(v -> {
+            if (getChildFragmentManager().findFragmentByTag("conversations") != null) return;
             // Another participant may have created a DIRECT since the last refresh.
             model.refresh();
             new ConversationListDialogFragment().show(getChildFragmentManager(), "conversations");
@@ -127,7 +128,9 @@ public final class ContactsFragment extends Fragment {
         boolean busy = current != null && current.busy;
         if (all.isEmpty()) {
             binding.emptyContacts.setText(R.string.contacts_empty);
-            binding.emptyContacts.setVisibility(busy ? View.GONE : View.VISIBLE);
+            boolean confirmedEmpty = current != null && current.signedIn
+                    && !busy && current.status == Status.READY;
+            binding.emptyContacts.setVisibility(confirmedEmpty ? View.VISIBLE : View.GONE);
         } else if (filtered.isEmpty()) {
             binding.emptyContacts.setText(R.string.contacts_no_matches);
             binding.emptyContacts.setVisibility(View.VISIBLE);

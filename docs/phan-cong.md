@@ -13,6 +13,7 @@
 
 - Hải phụ trách phần tài khoản của màn hình và API, đồng thời phối hợp chuẩn hóa phiên đăng nhập và kiểm thử đa ngôn ngữ.
 - Huy đảm nhiệm màn hình danh bạ và hội thoại, đồng thời hỗ trợ tích hợp điều hướng và kiểm thử các màn hình.
+- Khung mở ứng dụng và Trang chủ (danh sách Trò chuyện): Huy phối hợp cả nhóm; Hải giữ phần đăng nhập/đăng ký và logic phiên. Huy hỗ trợ ảnh trang trí màn đăng nhập trong thay đổi giao diện chung; khi Hải sửa màn tài khoản cần giữ hoặc phối hợp thay đổi ảnh, không ghi đè logic phiên.
 - Nhân làm luồng tin nhắn và giao diện chat. Nam cùng Nhân chia realtime và gửi lại khi mất mạng; Hải và Huy cùng hỗ trợ phần ảnh, âm thanh, tệp sau khi hoàn tất phần chính. Phân chia file và PR cụ thể trước khi bắt đầu để tránh ghi đè.
 - Nam làm màn hình nhóm và AI; AI triển khai sau khi chat cốt lõi hoạt động. Cả nhóm cùng thống nhất thiết kế, API, back end, dữ liệu, kiểm thử tích hợp, báo cáo và demo.
 - Bốn người cùng review, ghi tiến độ và tự commit đúng phần mình thực hiện. Đánh giá lại khối lượng theo tiến độ thực tế.

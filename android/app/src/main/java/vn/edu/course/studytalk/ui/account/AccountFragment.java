@@ -29,6 +29,7 @@ public final class AccountFragment extends Fragment {
         });
         vm.message.observe(getViewLifecycleOwner(), msg -> {
             boolean profile = vm.user != null;
+            b.accountHero.setVisibility(profile || vm.retry ? View.GONE : View.VISIBLE);
             int title = profile ? R.string.ac_profile :
                     vm.registering ? R.string.ac_register : R.string.ac_login;
             b.heading.setText(title);

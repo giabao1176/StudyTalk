@@ -38,14 +38,26 @@ public final class ConversationListDialogFragment extends DialogFragment {
 
         model.getConversations().observe(this, conversations -> {
             adapter.submitList(conversations);
-            binding.conversationsEmpty.setVisibility(conversations.isEmpty() ? View.VISIBLE : View.GONE);
+            renderEmpty(binding, model);
         });
+        model.getState().observe(this, current -> renderEmpty(binding, model));
 
         return new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.conversations_title)
                 .setView(binding.getRoot())
                 .setPositiveButton(android.R.string.ok, null)
                 .create();
+    }
+
+    private void renderEmpty(DialogConversationsBinding binding, ContactsViewModel model) {
+        java.util.List<DirectConversation> rows = model.getConversations().getValue();
+        ContactsViewModel.State state = model.getState().getValue();
+        boolean empty = rows == null || rows.isEmpty();
+        binding.conversationsEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (!empty) return;
+        int message = state != null && state.status != ContactsViewModel.Status.READY
+                && state.status.messageRes != 0 ? state.status.messageRes : R.string.conversations_empty;
+        binding.conversationsEmpty.setText(message);
     }
 
     private final class Adapter extends ListAdapter<DirectConversation, Adapter.Holder> {

@@ -437,6 +437,8 @@ final class GroupDeviceFlow {
             set(R.id.name_field, name);
         });
         click(R.id.primary_action);
+        await("conversation home after registration", () -> visible(R.id.chat_list));
+        click(R.id.nav_account);
         await("registration succeeded", () -> !visible(R.id.pass_field) && text(R.id.name_field, name));
         click(R.id.secondary_action);
         await("logged out", () -> visible(R.id.pass_field) && !visible(R.id.name_field));
@@ -445,6 +447,8 @@ final class GroupDeviceFlow {
             set(R.id.pass_field, password);
         });
         click(R.id.primary_action);
+        await("conversation home after login", () -> visible(R.id.chat_list));
+        click(R.id.nav_account);
         await("login succeeded", () -> !visible(R.id.pass_field) && text(R.id.name_field, name));
     }
 

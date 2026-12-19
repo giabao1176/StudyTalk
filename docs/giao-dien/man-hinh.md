@@ -2,6 +2,8 @@
 
 Đọc kèm [quy-uoc.md](quy-uoc.md) và [../dong-nhat-4-nhanh.md](../dong-nhat-4-nhanh.md) trước khi thiết kế hoặc chỉnh sửa layout XML.
 
+Trang chủ hiện dùng danh sách Trò chuyện thay cho một tab Home riêng. Sau khi đăng nhập hoặc khôi phục phiên thành công, ứng dụng mở danh sách này; lúc xoay màn hình giữ điều hướng hiện tại. Ảnh bàn học ở màn đăng nhập/đăng ký được tạo bằng AI cho StudyTalk, là ảnh trang trí, không thay thế chức năng tài khoản của Hải.
+
 | Phụ trách (Nhánh) | Màn hình & Thành phần | Chuẩn bàn giao đồng nhất theo Auralis |
 | --- | --- | --- |
 | Khung chung (`gia-huy` phối hợp cả nhóm) | `MainActivity`, `Theme.StudyTalk`, `BottomNavigationView`, luồng mở Trang chủ | Ánh xạ đủ token màu Auralis vào `Theme.StudyTalk` (xóa ám tím Material 3), thống nhất Light Mode toàn app, thay 4 icon vector `24dp` đồng bộ; chưa đăng nhập hướng về màn Đăng nhập, đã đăng nhập mở màn Hội thoại/Trang chủ. |
