@@ -1,5 +1,140 @@
 package vn.edu.course.studytalk.ui.chat;
-import vn.edu.course.studytalk.ui.common.PlaceholderFragment;
-public final class ChatFragment extends PlaceholderFragment {
-    @Override protected String screenKey() { return "chat"; }
+
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import java.util.List;
+
+import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.groups.GroupRealtime;
+import vn.edu.course.studytalk.databinding.FragmentChatBinding;
+import vn.edu.course.studytalk.ui.account.AccountViewModel;
+import vn.edu.course.studytalk.ui.groups.GroupChatContract;
+import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
+
+public final class ChatFragment extends Fragment {
+    private FragmentChatBinding binding;
+    private ChatViewModel model;
+    private ChatAdapter adapter;
+    private OnBackPressedCallback back;
+    private boolean disconnected;
+
+    public ChatFragment() { super(R.layout.fragment_chat); }
+
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        binding = FragmentChatBinding.bind(view);
+        model = new ViewModelProvider(this).get(ChatViewModel.class);
+        ViewModelProvider host = new ViewModelProvider(requireActivity());
+        AccountViewModel account = host.get(AccountViewModel.class);
+        GroupRealtimeViewModel realtime = host.get(GroupRealtimeViewModel.class);
+        String argument = getArguments() == null ? null : getArguments().getString(GroupChatContract.CONVERSATION_ID);
+        adapter = new ChatAdapter(model);
+        binding.chatList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.chatList.setAdapter(adapter);
+        back = new OnBackPressedCallback(false) {
+            @Override public void handleOnBackPressed() {
+                if (argument != null) getParentFragmentManager().popBackStack();
+                else model.open(null);
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), back);
+        binding.chatBack.setOnClickListener(v -> back.handleOnBackPressed());
+        binding.chatRefresh.setOnClickListener(v -> model.load(false));
+        binding.chatOlder.setOnClickListener(v -> model.load(true));
+        binding.chatInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable text) {
+                model.draft = text.toString();
+                updateSend();
+            }
+        });
+        binding.chatSend.setOnClickListener(v -> model.send(null));
+        ViewCompat.setOnApplyWindowInsetsListener(view, (root, insets) -> {
+            root.post(() -> adjustKeyboard(root));
+            return insets;
+        });
+
+        account.session().observe(getViewLifecycleOwner(), s -> model.session(s.allowsData(), argument));
+        model.state.observe(getViewLifecycleOwner(), state -> {
+            back.setEnabled(argument != null || model.id != null);
+            render();
+            if (state.rejected) account.recheckSession();
+        });
+        realtime.chat().observe(getViewLifecycleOwner(), id -> {
+            if (ChatViewModel.shouldRefreshForMessage(model.id, id)) model.load(false);
+        });
+        realtime.removed().observe(getViewLifecycleOwner(), model::removed);
+        realtime.state().observe(getViewLifecycleOwner(), status -> {
+            disconnected = status == GroupRealtime.State.DISCONNECTED;
+            if (status == GroupRealtime.State.SYNCED) model.load(false);
+            render();
+        });
+    }
+
+    private void adjustKeyboard(View root) {
+        if (binding == null || !root.isAttachedToWindow()) return;
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(root);
+        if (insets == null) return;
+        int keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+        int[] location = new int[2];
+        root.getLocationInWindow(location);
+        int overlap = location[1] + root.getHeight() + keyboard - root.getRootView().getHeight();
+        root.setPadding(root.getPaddingLeft(), 0, root.getPaddingRight(), Math.max(0, overlap));
+    }
+
+    private void updateSend() {
+        binding.chatSend.setEnabled(model.user != null && !model.loading &&
+                model.timeline.sending == null && !model.draft.isEmpty());
+    }
+
+    private void render() {
+        boolean inRoom = model.id != null;
+        binding.chatBack.setVisibility(back.isEnabled() ? View.VISIBLE : View.GONE);
+        binding.chatTitle.setText(model.title != null ? model.title :
+                getString(inRoom ? R.string.nav_chat : R.string.chat_title));
+        binding.chatRefresh.setEnabled(model.active && !model.loading && model.notice != R.string.chat_removed);
+        binding.chatProgress.setVisibility(model.loading ? View.VISIBLE : View.GONE);
+        binding.chatOlder.setVisibility(model.before == null ? View.GONE : View.VISIBLE);
+        binding.chatOlder.setEnabled(!model.loading && model.timeline.sending == null);
+        binding.chatComposer.setVisibility(model.user == null ? View.GONE : View.VISIBLE);
+        if (!model.draft.contentEquals(binding.chatInput.getText())) {
+            binding.chatInput.setText(model.draft);
+            binding.chatInput.setSelection(model.draft.length());
+        }
+        updateSend();
+        List<ChatAdapter.Row> rows = adapter.rows(requireContext());
+        int notice = model.notice;
+        if (notice == 0 && disconnected && model.active) notice = R.string.chat_offline;
+        if (notice == 0 && !model.loading && rows.isEmpty()) {
+            notice = inRoom ? R.string.chat_empty : R.string.chat_no_rooms;
+        }
+        binding.chatNotice.setVisibility(notice == 0 ? View.GONE : View.VISIBLE);
+        if (notice != 0) binding.chatNotice.setText(notice);
+        boolean bottom = !binding.chatList.canScrollVertically(1);
+        boolean appended = adapter.getItemCount() == 0 || (!rows.isEmpty() &&
+                !rows.get(rows.size() - 1).key.equals(adapter.getCurrentList().get(adapter.getItemCount() - 1).key));
+        if (rows.isEmpty()) adapter.submitList(null);
+        else adapter.submitList(rows, () -> {
+            if (binding != null && inRoom && appended && (bottom || model.timeline.sending != null)) binding.chatList.scrollToPosition(rows.size() - 1);
+        });
+    }
+
+    @Override public void onDestroyView() {
+        binding.chatList.setAdapter(null);
+        adapter = null;
+        binding = null;
+        super.onDestroyView();
+    }
 }

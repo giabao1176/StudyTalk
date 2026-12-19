@@ -132,3 +132,24 @@ test('heartbeat evicts a silent device and closes an expired SQLite session', as
         await refused(base, a.token);
     });
 });
+
+test('only current members receive one content-free chat notification per committed message', async t => {
+    await withServer(testSettings(t), async (call, base) => {
+        const a = await register(call, 1);
+        const b = await register(call, 2);
+        const c = await register(call, 3);
+        const { id } = await call('POST', '/conversations', 201, a.token, { ...group, memberIds: [b.user.id] });
+        const peer = await connect(base, b.token);
+        const outsider = await connect(base, c.token);
+        const url = '/conversations/' + id + '/messages';
+        const data = { type: 'TEXT', clientMessageId: randomUUID(), body: 'Private' };
+        await call('POST', url, 201, a.token, data);
+        await call('POST', url, 200, a.token, data);
+        await call('POST', url, 409, a.token, { ...data, body: 'changed' });
+        assert.deepEqual(await peer.drain(), [{ version: 1, type: 'chat.message', conversationId: id }]);
+        await call('DELETE', '/conversations/' + id + '/members/' + b.user.id, 204, a.token);
+        await call('POST', url, 201, a.token, { ...data, clientMessageId: randomUUID() });
+        assert.deepEqual(await peer.drain(), [event('invalidated', id)]);
+        assert.deepEqual(await outsider.drain(), []);
+    });
+});

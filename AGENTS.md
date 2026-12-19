@@ -4,6 +4,8 @@
 
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 
+> **Tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
+
 > **Cập nhật trạng thái 18/12/2026:** các mốc ngày 15/12 trong tài liệu này là lịch sử. Nhánh `hieu-nhan` đã phát triển Chat văn bản, chưa tích hợp vào `main` tại thời điểm kiểm tra. Đọc [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md), giữ nguyên quyền và phần việc của các thành viên khi xử lý xung đột.
 
 Tài liệu này là quy tắc chung bắt buộc cho nhóm bốn người xây dựng ứng dụng chat học tập StudyTalk. Các thành viên và mọi công cụ AI hỗ trợ trên từng nhánh (`thanh-hai`, `gia-huy`, `hieu-nhan`, `thanh-nam`) phải đọc và áp dụng nghiêm ngặt file này. Nếu chỉ dẫn của giảng viên hoặc quyết định mới của cả nhóm thay đổi, cập nhật tài liệu trước khi áp dụng.

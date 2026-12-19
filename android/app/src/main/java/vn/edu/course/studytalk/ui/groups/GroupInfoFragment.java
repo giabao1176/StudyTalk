@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.List;
 
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.data.groups.GroupConversation;
 import vn.edu.course.studytalk.data.groups.GroupMembership;
 import vn.edu.course.studytalk.databinding.FragmentGroupInfoBinding;
@@ -53,6 +54,12 @@ public final class GroupInfoFragment extends Fragment {
                         getParentFragmentManager().popBackStack();
                     }
                 });
+        binding.openGroupChat.setOnClickListener(button -> {
+            ChatFragment chat = new ChatFragment();
+            chat.setArguments(GroupChatContract.arguments(groupId));
+            getParentFragmentManager().beginTransaction().replace(R.id.groups_content, chat)
+                    .addToBackStack(null).commit();
+        });
         binding.renameGroup.setOnClickListener(button -> GroupNameDialogFragment.newInstance(groupId)
                 .showNow(getChildFragmentManager(), "rename_group"));
         binding.openAddMember.setOnClickListener(button -> {

@@ -13,6 +13,11 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
     private final MutableLiveData<GroupRealtime.State> state = new MutableLiveData<>();
     private final GroupRealtime connection;
     private Runnable rejected;
+    private final MutableLiveData<String> chat = new MutableLiveData<>();
+    private final MutableLiveData<String> removed = new MutableLiveData<>();
+
+    public LiveData<String> chat() { return chat; }
+    public LiveData<String> removed() { return removed; }
 
     public GroupRealtimeViewModel(Application app) {
         super(app);
@@ -20,6 +25,11 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
             // A rejection is an event, not a value to replay after rotation or a new login.
             if (update == GroupRealtime.State.REJECTED) rejected.run();
             else state.setValue(update);
+        });
+        connection.onChat((id, revoked) -> {
+            MutableLiveData<String> event = revoked ? removed : chat;
+            event.setValue(id);
+            event.setValue(null);
         });
     }
 

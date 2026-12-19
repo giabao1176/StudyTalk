@@ -6,6 +6,7 @@ const { openDatabase } = require('./database/open');
 const { createHealthCheck } = require('./services/health');
 const { healthRouter } = require('./routes/health');
 const { randomBytes } = require('node:crypto');
+const { messageRouter } = require('./routes/messages');
 const { contactsRouter, directRouter } = require('./routes/contacts');
 const { requireUser } = require('./middleware/require-user');
 const { groupRouter } = require('./routes/groups');
@@ -25,6 +26,8 @@ async function startServer({ host, port, databasePath, jwtSecret = randomBytes(3
         const publish = attachRealtime(server, db, account.authenticate, heartbeatMs);
         app.use('/api/contacts', requireUser(account.authenticate), contactsRouter(db, account.authenticate));
         app.use('/api/conversations/direct', requireUser(account.authenticate), directRouter(db, account.authenticate));
+        app.use(['/api/chat', '/api/conversations'], requireUser(account.authenticate));
+        app.use('/api', messageRouter(db, publish, account.authenticate));
         app.use('/api/conversations', groupRouter(db, account.authenticate, publish));
         app.use('/api/ai', assistantRouter(db, account.authenticate, aiProvider, aiTimeoutMs));
         app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND' } }));

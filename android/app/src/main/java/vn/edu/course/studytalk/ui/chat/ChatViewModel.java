@@ -1,0 +1,196 @@
+package vn.edu.course.studytalk.ui.chat;
+
+import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.MutableLiveData;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.chat.ChatRepository;
+import vn.edu.course.studytalk.data.chat.ChatRepository.Draft;
+import vn.edu.course.studytalk.data.chat.ChatRepository.Failure;
+import vn.edu.course.studytalk.data.chat.ChatRepository.Message;
+import vn.edu.course.studytalk.data.chat.ChatRepository.Page;
+import vn.edu.course.studytalk.data.chat.ChatRepository.Room;
+
+public final class ChatViewModel extends AndroidViewModel {
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private ChatRepository repo;
+    private String newest;
+    private boolean refreshAgain;
+    private boolean firstPage;
+
+    final MutableLiveData<ChatViewModel> state = new MutableLiveData<>();
+    List<Room> rooms = Collections.emptyList();
+    Timeline timeline = new Timeline();
+    String id, title, user, before;
+    String draft = "";
+    boolean active, loading, rejected;
+    int notice;
+
+    public ChatViewModel(Application app) { super(app); }
+
+    static boolean shouldRefreshForMessage(String currentRoom, String eventRoom) {
+        return eventRoom != null && (currentRoom == null || currentRoom.equals(eventRoom));
+    }
+
+    void session(boolean allowed, String argument) {
+        if (active == allowed && state.getValue() != null) return;
+        active = allowed;
+        open(allowed ? argument : null);
+    }
+
+    void open(String conversation) {
+        if (repo != null) repo.close();
+        repo = active ? new ChatRepository(getApplication()) : null;
+        id = conversation;
+        user = title = before = newest = null;
+        draft = "";
+        rooms = Collections.emptyList();
+        timeline = new Timeline();
+        firstPage = true;
+        loading = refreshAgain = rejected = false;
+        notice = active ? 0 : R.string.chat_login;
+        if (active) load(false);
+        else update();
+    }
+
+    void removed(String room) {
+        if (room == null || !active) return;
+        if (id == null) load(false);
+        else if (id.equals(room)) block(false);
+    }
+
+    private void block(boolean unauthorized) {
+        repo.close();
+        repo = null;
+        user = title = before = newest = null;
+        draft = "";
+        rooms = Collections.emptyList();
+        timeline = new Timeline();
+        loading = refreshAgain = false;
+        rejected = unauthorized;
+        notice = unauthorized ? R.string.chat_login : R.string.chat_removed;
+        update();
+    }
+
+    private void update() { state.setValue(this); }
+
+    private interface Request<T> { T run(ChatRepository source) throws IOException; }
+
+    private <T> void request(Request<T> task, Consumer<T> result, boolean sending) {
+        ChatRepository source = repo;
+        worker.execute(() -> {
+            try {
+                T value = task.run(source);
+                main.post(() -> {
+                    if (repo != source) return;
+                    result.accept(value);
+                    finish(sending);
+                });
+            } catch (IOException | RuntimeException error) {
+                int code = error instanceof Failure ? ((Failure) error).status : 0;
+                main.post(() -> {
+                    if (repo != source) return;
+                    if (code == 401 || code == 403 || code == 404) {
+                        block(code == 401);
+                        return;
+                    }
+                    if (sending) timeline.fail();
+                    notice = code == 409 ? R.string.chat_conflict : R.string.chat_error;
+                    finish(sending);
+                });
+            }
+        });
+    }
+
+    private void finish(boolean sending) {
+        if (!sending) loading = false;
+        update();
+        if (refreshAgain && !loading && timeline.sending == null) load(false);
+    }
+
+    void load(boolean older) {
+        if (repo == null || (older && before == null)) return;
+        if (loading || timeline.sending != null) {
+            if (!older) refreshAgain = true;
+            return;
+        }
+        loading = true;
+        refreshAgain = false;
+        notice = 0;
+        update();
+        if (id == null) {
+            request(ChatRepository::rooms, result -> rooms = result, false);
+            return;
+        }
+        String room = id;
+        String cursor = older ? before : null;
+        // An empty first page has no anchor. A later sync must still reach that empty boundary.
+        String stop = older || firstPage ? null : newest == null ? "" : newest;
+        request(source -> catchUp(key -> source.history(room, key), cursor, stop), page -> {
+            user = page.userId;
+            title = page.conversation.name;
+            for (Message item : page.items) timeline.accept(item, user);
+            if (older || firstPage) before = page.nextCursor;
+            firstPage = false;
+            if (!older && !page.items.isEmpty()) newest = page.items.get(0).id;
+        }, false);
+    }
+
+    // On reconnect there may be more than one page between the latest snapshot and our last read.
+    interface History { Page read(String before) throws IOException; }
+
+    static Page catchUp(History source, String cursor, String stop) throws IOException {
+        Page page = source.read(cursor);
+        if (stop == null) return page;
+        Set<String> seen = new HashSet<>();
+        List<Message> all = new ArrayList<>();
+        while (true) {
+            all.addAll(page.items);
+            if (page.nextCursor == null || page.items.stream().anyMatch(m -> stop.equals(m.id))) break;
+            if (!seen.add(page.nextCursor)) throw new IOException();
+            page = source.read(page.nextCursor);
+        }
+        page.items = all;
+        return page;
+    }
+
+    boolean send(Draft retry) {
+        if (repo == null || user == null || loading || timeline.sending != null) return false;
+        if (retry == null) {
+            if (!Timeline.valid(draft)) {
+                notice = R.string.chat_invalid;
+                update();
+                return false;
+            }
+            timeline.sending = new Draft(draft);
+            draft = "";
+        } else if (!timeline.retry(retry)) return false;
+        String room = id, actor = user;
+        Draft pending = timeline.sending;
+        notice = 0;
+        update();
+        request(source -> source.send(room, actor, pending), message -> timeline.accept(message, actor), true);
+        return true;
+    }
+
+    @Override protected void onCleared() {
+        if (repo != null) repo.close();
+        repo = null;
+        worker.shutdownNow();
+    }
+}

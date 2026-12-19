@@ -1,6 +1,6 @@
 # Hợp đồng API - bản phác thảo & chuẩn tích hợp 4 nhánh
 
-> **Cập nhật 18/12/2026:** phần Chat dưới đây mô tả đề xuất tại thời điểm soạn, chưa phải mã trên `gia-huy` hoặc `main`. Nhánh `hieu-nhan` đã triển khai Chat văn bản với sự kiện `chat.message`; cần đối chiếu `docs/chat-hieu-nhan.md` trên nhánh đó và [kế hoạch tích hợp](tich-hop-contacts-chat.md) khi ghép. Không tự coi `chat.message_created` là sự kiện đã triển khai.
+> **Cập nhật 18/12/2026:** phần Chat dưới đây mô tả đề xuất tại thời điểm soạn, chưa phải mã trên `gia-huy` hoặc `main`. Nhánh `hieu-nhan` đã triển khai Chat văn bản với sự kiện `chat.message`; cần đối chiếu `docs/chat-hieu-nhan.md` trên nhánh đó và [kế hoạch tích hợp](tich-hop-contacts-chat.md) khi ghép. Không tự coi `chat.message` là sự kiện đã triển khai.
 
 > **Đọc bắt buộc cùng [dong-nhat-4-nhanh.md](dong-nhat-4-nhanh.md):** Mọi nhánh trước khi gọi hoặc mở rộng API cần kiểm tra quy tắc đồng bộ phiên, định dạng lỗi HTTP, kiểu thời gian SQLite và cơ chế phân quyền `memberships` chung giữa `DIRECT` và `GROUP`.
 
@@ -31,7 +31,7 @@ Server chỉ gửi thông báo dạng JSON text. Ping/pong dùng frame chuẩn. 
 
 Cả năm sự kiện chỉ có ba trường trên. UUID viết thường. Người bị xóa chỉ nhận ID nhóm đã biết để vô hiệu hóa cache. Không gửi tên, số điện thoại, nội dung chat, mã người thao tác, vai trò hoặc JWT. Mỗi kết nối được kiểm tra độc lập. Không phát khi rollback, khi lặp lại một thao tác không làm đổi dữ liệu hoặc khi phát lại cùng khóa tạo nhóm.
 
-Sự kiện có thể bị bỏ lỡ hoặc đến sau một thay đổi khác. REST quyết định dữ liệu và quyền hiện tại. Khi mở lại socket, client lấy đủ các trang danh sách rồi đồng bộ các danh sách thành viên đã lưu. Chưa có lịch sử sự kiện, ACK hoặc bảo đảm giao đúng một lần. Bỏ qua phiên bản, loại sự kiện hoặc UUID không nhận diện được. Dành tiền tố `chat.` cho đề xuất sau này của Hiếu Nhân. Chưa có sự kiện Chat.
+Sự kiện có thể bị bỏ lỡ hoặc đến sau một thay đổi khác. REST quyết định dữ liệu và quyền hiện tại. Khi mở lại socket, client lấy đủ các trang danh sách rồi đồng bộ các danh sách thành viên đã lưu. Chưa có lịch sử sự kiện, ACK hoặc bảo đảm giao đúng một lần. Bỏ qua phiên bản, loại sự kiện hoặc UUID không nhận diện được. Trên nhánh `hieu-nhan`, `chat.message` dùng cùng cấu trúc ba trường trên, chỉ gửi cho thành viên hiện tại khi ghi tin mới thành công. Client đọc bù qua REST sau khi kết nối lại.
 
 ## Trợ lý học tập · đề xuất 6 của Nguyễn Thành Nam
 
@@ -59,13 +59,23 @@ Khi nguồn đã khớp, gửi lại cùng requestId, tài khoản và nội dun
 
 Lỗi trả dạng `{"error":{"code":"AI_TIMEOUT"}}`. 400 cho dữ liệu sai, 401 khi JWT hoặc phiên không hợp lệ, 409 khi đang bận, bị hủy hoặc xung đột, 413 khi body vượt 32 KiB, 429 khi quá 5 yêu cầu sinh câu trả lời trong 60 giây trên mỗi tài khoản (có Retry-After). 502 khi nhà cung cấp lỗi hoặc câu trả lời không hợp lệ, 503 khi tắt AI hoặc dịch vụ không khả dụng, 504 khi quá 20 giây. Giới hạn trả lời 8.000 mã Unicode. Chỉ lưu cặp hoàn chỉnh.
 
+
+## Tin nhắn văn bản · triển khai của Hiếu Nhân
+
+Dùng phiên Bearer của Account. [Hợp đồng Chat và ví dụ](chat-hieu-nhan.md) áp dụng cho hội thoại có sẵn, UUID chữ thường. Mỗi lần đọc hoặc ghi đều kiểm tra tư cách thành viên.
+
+| Phương thức và đường dẫn | Hành vi |
+| --- | --- |
+| GET /api/chat | Danh sách hội thoại của người gọi. Dùng `after` để xem tiếp. |
+| GET /api/conversations/:id/messages | Lịch sử mới trước, `before` là ID tin cuối trang trước. |
+| POST /api/conversations/:id/messages | Gửi `type`, `body` và `clientMessageId`. Lần đầu trả 201, gửi lại cùng nội dung trả 200. |
+
+
 ## Xử lý phiên và nguồn AI ở giai đoạn 9
 
 Giai đoạn 9 giữ nguyên endpoint và cấu trúc dữ liệu. Với Groups và AI, server xác thực trước khi đọc yêu cầu và kiểm tra lại phiên sau khi nhận JSON hợp lệ. Nếu phiên hết hiệu lực trong lúc đọc, server trả 401 trước khi thực hiện nghiệp vụ. Nếu nhà cung cấp báo lỗi sau khi tài khoản đã đăng xuất, server ưu tiên 401 để ứng dụng khóa màn hình. Trong Groups, chuyển màn hình không làm mất phản hồi 401 của phiên hiện tại. Phản hồi từ phiên đã kết thúc không được khóa lần đăng nhập tiếp theo.
 
 Khi nhận 409 `AI_SOURCE_CHANGED` hoặc 503 `AI_DISABLED`, Android giữ bản nháp, bỏ nguồn đã biết và tạm khóa gửi. **Thử lại** chỉ tải lịch sử để đọc nguồn hiện tại. Sau khi thấy nguồn mới, người dùng phải tự bấm **Gửi** nếu muốn tiếp tục. Khi nguồn là `disabled`, người dùng vẫn có thể xem và xóa lịch sử. Lỗi mạng thông thường khi gửi vẫn cho phép thử lại cùng `requestId`.
-
-## Các hợp đồng còn thiếu
 
 ## Các hợp đồng Danh bạ, Hội thoại riêng và mở rộng (cập nhật của Đặng Gia Huy)
 
@@ -111,16 +121,17 @@ Ví dụ phản hồi mở hội thoại riêng (`conversation.id` là `conversa
 - **Tin nhắn & Tệp đính kèm (chờ Nhân & Nam chốt — 3 lưu ý kỹ thuật bắt buộc khi code):** Dùng bảng `messages` (`TEXT`, `IMAGE`, `AUDIO`, `FILE`, khóa chống trùng `(conversation_id, sender_id, client_message_id)`) và `attachments` đã tạo sẵn trong `backend/database/schema.sql`.
   1. **Kiểm tra quyền cho cả `DIRECT` và `GROUP`:** Tuyệt đối **không gọi `groups.get()`** của `backend/services/groups.js` (vì hàm đó lọc cứng `type = 'GROUP'` và trả `404` cho mọi hội thoại `DIRECT`). Phải truy vấn trực tiếp `memberships JOIN conversations` theo `(conversation_id, user_id)`.
   2. **Kiểu thời gian `messages.created_at`:** Trong `backend/database/schema.sql` dòng 34, cột `messages.created_at` đã khai báo kiểu `TEXT` chuẩn ISO-8601 UTC (`strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`), khác với mili-giây Unix `INTEGER` của `ai_history`/`contacts`. Backend phải ghi chuỗi ISO-8601 UTC thống nhất để giữ đúng thứ tự index `(conversation_id, created_at, id)` và quy đổi nhất quán trường `createdAt` trên JSON trả về cho Android.
-  3. **Dùng chung WebSocket một chiều `/api/realtime`:** Socket trong `backend/services/realtime.js` đóng với mã `1008` nếu client gửi dữ liệu lên. Gửi tin nhắn/tải tệp qua HTTP REST (`GET/POST /api/conversations/{id}/messages`), sau khi `COMMIT` mới gọi `publish('chat.message_created', conversationId)` để các thiết bị thành viên đọc bù qua REST. Hàng đợi ngoại tuyến trên Android dùng Room Outbox (phân vùng theo `accountId`) + `WorkManager` với cùng `clientMessageId`.
+  3. **Dùng chung WebSocket một chiều `/api/realtime`:** Socket trong `backend/services/realtime.js` đóng với mã `1008` nếu client gửi dữ liệu lên. Gửi tin nhắn/tải tệp qua HTTP REST (`GET/POST /api/conversations/{id}/messages`), sau khi `COMMIT` mới gọi `publish('chat.message', conversationId)` để các thiết bị thành viên đọc bù qua REST. Hàng đợi ngoại tuyến trên Android dùng Room Outbox (phân vùng theo `accountId`) + `WorkManager` với cùng `clientMessageId`.
 - **Trợ lý AI dùng chung trong nhóm / hội thoại (đề xuất sau khi Chat thật hoạt động)**:
   - Giữ nguyên `/api/ai/*` (`ai_history`) cho **trợ lý cá nhân** hiện có.
   - Khi mở rộng cho một hội thoại `GROUP` hoặc `DIRECT`, server kiểm tra tư cách thành viên qua `memberships` tại `conversationId`, áp dụng giới hạn tần suất theo cả `user_id` và `conversation_id`, chỉ gửi câu hỏi hoặc các tin nhắn được thành viên chủ động chọn kèm thông báo quyền riêng tư rõ ràng (không tự động gửi toàn bộ lịch sử chat lên nhà cung cấp). Câu trả lời AI được lưu thành một bản ghi trong `messages` thuộc `conversationId` và phát qua luồng `chat.*` để mọi thành viên hiện tại cùng xem được.
+
 
 Trước khi code phần phụ thuộc nhau, bổ sung phương thức/đường dẫn, xác thực, request/response mẫu, mã lỗi, giới hạn tệp và kiểm tra quyền. Thống nhất `conversationId`, `userId`, `clientMessageId`, thời gian và trạng thái gửi. Server kiểm tra quyền truy cập cho mỗi hội thoại.
 
 ### Điểm nối Groups với Chat và Outbox
 
-Đề xuất ngày 16/12/2026, chờ nhóm thống nhất. Chưa có thay đổi nào về API tin nhắn hay bảng dữ liệu.
+Đề xuất ngày 16/12/2026 về Groups và Outbox; Chat văn bản hiện đã được triển khai, Outbox vẫn chờ nhóm thống nhất.
 
 | Phần | Mã hiện có | Việc cần thống nhất |
 | --- | --- | --- |

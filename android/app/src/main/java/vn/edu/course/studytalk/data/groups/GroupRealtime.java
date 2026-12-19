@@ -49,6 +49,12 @@ public final class GroupRealtime {
     private final Retry retry;
     private final Executor main;
     private final Consumer<State> observer;
+    private java.util.function.BiConsumer<String, Boolean> chatObserver;
+
+    public void onChat(java.util.function.BiConsumer<String, Boolean> observer) {
+        chatObserver = observer;
+    }
+
     private volatile long generation;
     private boolean active;
     private WebSocket socket;
@@ -193,6 +199,15 @@ public final class GroupRealtime {
                 }
                 if (event == null || event.version != 1 || event.type == null
                         || !GroupSession.validId(event.conversationId)) return;
+                boolean removed = "group.invalidated".equals(event.type);
+                if (removed || "chat.message".equals(event.type)) {
+                    main.execute(() -> {
+                        if (generation == ticket && chatObserver != null) {
+                            chatObserver.accept(event.conversationId, removed);
+                        }
+                    });
+                    if (!removed) return;
+                }
                 switch (event.type) {
                     case "group.created":
                     case "group.renamed":

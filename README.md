@@ -1,6 +1,6 @@
 # StudyTalk · Ứng dụng chat học tập
 
-StudyTalk dùng Java trên Android. Groups, trợ lý học tập, danh bạ và hội thoại riêng dùng chung phiên [Account](docs/account-hai.md). Trên nhánh `gia-huy`, danh bạ và hội thoại riêng đã kết nối backend SQLite và Room; màn Chat vẫn là mẫu cho đến khi tích hợp phần của Nhân. Xem [trạng thái tích hợp](docs/tich-hop-contacts-chat.md).
+StudyTalk dùng Java trên Android. Chat văn bản, Groups, trợ lý học tập, danh bạ và hội thoại riêng dùng chung phiên [Account](docs/account-hai.md). Danh bạ và hội thoại riêng dùng backend SQLite và Room; Chat gửi tin qua backend. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
 
 ## Chạy Groups và AI trên nhánh `thanh-nam`
 
@@ -60,7 +60,7 @@ Trạng thái ngày 14/12/2026 tại `64bfb7e`. Bản này cập nhật định 
 
 ### Phần còn chờ tích hợp
 
-Groups dùng `conversationId` là chuỗi UUID chữ thường. Toàn bộ hồ sơ rà soát độ lệch giữa 4 nhánh, quy chuẩn đồng nhất từ Giao diện (Theme Auralis, luồng Trang chủ) đến Android (MVVM, Room `accountId`, phiên) và Backend (SQLite, `memberships`, WebSocket một chiều, AI trong hội thoại) kèm checklist từng thành viên nằm tại **[docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md)**. Bảng `messages` và `attachments` mới có schema; dự kiến lưu tin chờ gửi trong Room (Outbox) và dùng WorkManager gửi lại với cùng `clientMessageId`.
+Chat văn bản hỗ trợ hội thoại GROUP và DIRECT; tin lỗi có thể thử gửi lại trong màn hình. Chưa có hàng đợi bền vững Room/WorkManager hoặc tệp đính kèm. Xem [giới hạn Chat](docs/chat-hieu-nhan.md) và [quy ước đồng bộ](docs/dong-nhat-4-nhanh.md).
 
 Các chủ đề môn học liên quan gồm Socket Programming và Node.js (chương 12), MVVM và Room (buổi 4), Retrofit, WebSocket và xử lý ngoại tuyến (buổi 5), xác thực bằng token và Android Keystore (buổi 6).
 
