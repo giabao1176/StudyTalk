@@ -66,7 +66,7 @@ Dùng phiên Bearer của Account. [Hợp đồng Chat và ví dụ](chat-hieu-n
 
 | Phương thức và đường dẫn | Hành vi |
 | --- | --- |
-| GET /api/chat | Danh sách hội thoại của người gọi. Dùng `after` để xem tiếp. |
+| GET /api/chat | Danh sách hội thoại của người gọi. Dùng `after` để xem tiếp theo UUID; mỗi hội thoại bổ sung `lastMessage` và `lastMessageAt` (cùng là `null` nếu chưa có tin văn bản). Android tải đủ trang trước khi sắp xếp mới nhất lên đầu; định dạng con trỏ không thay đổi. |
 | GET /api/conversations/:id/messages | Lịch sử mới trước, `before` là ID tin cuối trang trước. |
 | POST /api/conversations/:id/messages | Gửi `type`, `body` và `clientMessageId`. Lần đầu trả 201, gửi lại cùng nội dung trả 200. |
 

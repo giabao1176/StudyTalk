@@ -19,7 +19,13 @@ function messageService(db, publish) {
         (SELECT u.displayName FROM memberships peer JOIN account_users u ON u.id = peer.user_id
          WHERE peer.conversation_id = c.id AND peer.user_id <> me.user_id LIMIT 1) END AS name
         FROM memberships me JOIN conversations c ON me.conversation_id = c.id WHERE me.user_id = ?`;
-    const list = db.prepare(rooms + ' AND c.id > ? ORDER BY c.id LIMIT ?');
+    // Keep the UUID cursor stable while exposing the latest text for the client's home list.
+    const list = db.prepare(rooms.replace(' FROM memberships me JOIN conversations c', `,
+        (SELECT m.body FROM messages m WHERE m.conversation_id = c.id AND m.type = 'TEXT'
+         ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS lastMessage,
+        (SELECT m.created_at FROM messages m WHERE m.conversation_id = c.id AND m.type = 'TEXT'
+         ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS lastMessageAt
+        FROM memberships me JOIN conversations c`) + ' AND c.id > ? ORDER BY c.id LIMIT ?');
     const find = db.prepare(rooms + ' AND c.id = ?');
     const select = `SELECT m.id, m.sender_id AS senderId, u.displayName AS senderName,
         m.client_message_id AS clientMessageId, m.body, m.created_at AS createdAt, m.type
