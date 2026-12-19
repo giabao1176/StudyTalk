@@ -178,6 +178,12 @@ public final class ContactsFragment extends Fragment {
         }
     }
 
+    @Override public void onResume() {
+        super.onResume();
+        // A contact or conversation may have changed while another screen was open.
+        ContactsViewModel.from(requireActivity()).refresh();
+    }
+
     @Override public void onDestroyView() {
         dismissActiveDialog();
         binding.contactList.setAdapter(null);
