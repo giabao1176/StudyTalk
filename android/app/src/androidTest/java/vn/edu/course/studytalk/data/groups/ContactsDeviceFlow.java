@@ -156,6 +156,8 @@ final class ContactsDeviceFlow {
             ((TextView) root().findViewById(R.id.pass_field)).setText(password);
         });
         click(R.id.primary_action);
+        await("conversation home", () -> visible(R.id.chat_list));
+        click(R.id.nav_account);
         await("logged in " + name, () -> !visible(R.id.pass_field) && name.equals(text(R.id.name_field)));
     }
 
