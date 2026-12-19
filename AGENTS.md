@@ -1,6 +1,10 @@
 # Quy tắc chung cho dự án StudyTalk
 
-Tài liệu này là bản đề xuất cho nhóm bốn người xây dựng ứng dụng chat học tập mới. Nhóm cần thống nhất các mục còn để mở trước khi bắt đầu. Khi tạo repository mới, chép file này vào thư mục gốc repository với tên `AGENTS.md` và commit cùng dự án. Các thành viên và công cụ AI hỗ trợ dự án cần đọc và áp dụng các quy tắc dưới đây trong phạm vi công việc được giao. Nếu chỉ dẫn của giảng viên hoặc quyết định mới của cả nhóm khác với tài liệu này, cập nhật tài liệu trước khi áp dụng.
+> **Cập nhật trạng thái 18/12/2026:** các mốc ngày 15/12 trong tài liệu này là lịch sử. Nhánh `hieu-nhan` đã phát triển Chat văn bản, chưa tích hợp vào `main` tại thời điểm kiểm tra. Đọc [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md), giữ nguyên quyền và phần việc của các thành viên khi xử lý xung đột.
+
+Tài liệu này là quy tắc chung bắt buộc cho nhóm bốn người xây dựng ứng dụng chat học tập StudyTalk. Các thành viên và mọi công cụ AI hỗ trợ trên từng nhánh (`thanh-hai`, `gia-huy`, `hieu-nhan`, `thanh-nam`) phải đọc và áp dụng nghiêm ngặt file này. Nếu chỉ dẫn của giảng viên hoặc quyết định mới của cả nhóm thay đổi, cập nhật tài liệu trước khi áp dụng.
+
+> **BẮT BUỘC CHO MỌI AI TRÊN TỪNG NHÁNH:** Trước khi đề xuất hay sửa bất kỳ dòng mã nào, **phải đọc đầy đủ [docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md), [docs/giao-dien/quy-uoc.md](docs/giao-dien/quy-uoc.md) và [docs/api-contract.md](docs/api-contract.md)**, đồng thời chạy `git fetch origin` và `git merge origin/main` vào nhánh cá nhân để không làm lệch theme, kiến trúc, schema SQLite hoặc ghi đè công việc đã tích hợp trên `main`.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -51,7 +55,7 @@ Trong Android, nhóm tách theo tính năng như `auth`, `contacts`, `chat`, `gr
 
 ## 6. Giao diện và cách trình bày thống nhất
 
-Giao diện chung lấy cảm hứng Auralis: đọc `docs/giao-dien/quy-uoc.md` và dùng `android/app/src/main/res/values/study_design.xml`, `themes.xml`. Theme hiện sáng, dùng font hệ thống; chưa khẳng định hỗ trợ giao diện tối. Đối chiếu giao diện trên thiết bị nhỏ, cỡ chữ lớn và chia sẻ ảnh khi review. Điều chỉnh màn hình hiện có mà không ghi đè logic của thành viên khác.
+Giao diện chung lấy cảm hứng Auralis: đọc [docs/giao-dien/quy-uoc.md](docs/giao-dien/quy-uoc.md), [docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md) và dùng `android/app/src/main/res/values/study_design.xml`, `themes.xml`. Ánh xạ đầy đủ các token Material 3 từ `study_design.xml` vào `Theme.StudyTalk` để tránh ám màu tím mặc định trên thanh điều hướng và hộp thoại; thống nhất **chế độ Sáng toàn ứng dụng** (không bật Dark Mode lẻ trên từng Fragment khi `MainActivity` đang ở Light Mode). Chuẩn hóa mọi màn hình theo cùng bố cục: tiêu đề + thanh tiến trình `LinearProgressIndicator` + banner trạng thái/lỗi + thẻ `MaterialCardView` bo `24dp` viền `1dp #E7E7E4` + điều khiển bo `12dp` chạm tối thiểu `48dp` + vòng tròn Avatar chữ cái đầu `48dp` cho danh sách người/nhóm/hội thoại. Luồng mở app hướng người chưa đăng nhập về màn Đăng nhập sạch sẽ và người đã đăng nhập về màn Hội thoại/Trang chủ thay vì đứng ở form Hồ sơ. Điều chỉnh màn hình hiện có mà không ghi đè logic của thành viên khác.
 
 - Màu: một màu chính, một màu phụ, màu nền, màu chữ và màu lỗi; khai báo bằng theme/colors, không để mỗi màn hình tự chọn màu.
 - Chữ và đơn vị: cùng họ chữ, cấp tiêu đề/nội dung/chú thích; kích thước chữ dùng `sp`, khoảng cách dùng `dp`. Gợi ý khoảng đệm màn hình 16dp, khoảng cách nội dung 8dp hoặc 16dp; chỉ thay đổi khi giao diện cần.
@@ -92,16 +96,17 @@ Giao diện chung lấy cảm hứng Auralis: đọc `docs/giao-dien/quy-uoc.md`
 - Một người làm, người khác review; tác giả chạy kiểm tra phù hợp, cập nhật nhánh và xử lý conflict cùng người liên quan trước khi merge. Không ép push lên nhánh chung hoặc xóa lịch sử khi chưa được nhóm thống nhất.
 - Phân công theo tên và nội dung hỗ trợ lẫn nhau ở `docs/phan-cong.md`. Mỗi người chịu trách nhiệm giao diện, logic, phần back end liên quan, test và demo. Cả nhóm điều chỉnh khối lượng theo tiến độ thực tế.
 
-## 11. Các quyết định nhóm phải chốt và cập nhật
+## 11. Tình trạng tích hợp & Quy chuẩn bất biến để đồng nhất 4 nhánh
 
-- Tại lần kiểm tra ngày 13/12/2026, `main` có theme Auralis nhưng chưa tích hợp chức năng account, contacts, nhóm hay chat thật. Nhánh `thanh-hai` có API account thử nghiệm Node và SQLite; `thanh-nam` có nhóm dùng dữ liệu mẫu; `gia-huy` có danh bạ/hội thoại mẫu. Nhánh `docs/tech-stack` nêu định hướng Express 5, SQLite, Retrofit, Room và WebSocket; các nội dung này chưa đồng nghĩa đã triển khai hoặc toàn nhóm đã chốt. Kiểm tra lại `main` và PR hiện hành trước khi dựa vào mốc này.
-- Ngày 14/12/2026, PR account đã merge vào `main` dưới dạng server thử nghiệm Node/SQLite. Xem `docs/account-hai.md`; chưa có server contacts, hội thoại hoặc chat được tích hợp. Trạng thái tính năng khác phải kiểm tra theo PR và nhánh hiện hành.
-- Khi tích hợp: Account cung cấp định danh và phiên; Contacts cung cấp người dùng và điểm mở hội thoại; Groups và Contacts cần phối hợp với Chat của Nhân về `conversationId`. Hiện chưa chốt hợp đồng, trạng thái phiên, bảo mật và cách mở Chat; thảo luận và ghi API trước khi thay dữ liệu mẫu bằng dữ liệu thật.
-- [ ] Ngôn ngữ back end, framework, database server, cách chạy và lưu tệp.
-- [ ] Tên package, cấu trúc thư mục, phiên bản SDK/JDK/Gradle và thư viện đã kiểm tra tương thích.
-- [ ] Màu, font, nút, khoảng cách, chuỗi, ví dụ giao diện và cách chuyển ngôn ngữ.
-- [ ] Định dạng API, kiểu ID, quy tắc số điện thoại, xác thực, vai trò trong nhóm, quyền tệp và chat.
-- [ ] Phạm vi tìm kiếm, cách demo hai thiết bị, danh sách multimedia và các tình huống offline.
-- [ ] Deadline LMS, người review từng PR, lịch tích hợp và cách báo cáo tiến độ.
+Chi tiết rà soát từng file và checklist hành động cho từng nhánh nằm tại **[docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md)**. Mọi AI hỗ trợ nhánh cá nhân phải tuân thủ các quy chuẩn bất biến sau:
 
-Khi có quyết định mới, sửa file này hoặc tài liệu liên quan ngay trong PR và ghi ngày/lý do trong phần mô tả PR. Không để nhiều file quy định cùng một việc nhưng mâu thuẫn.
+- **Trạng thái nền `main` (cập nhật 15/12/2026):** `origin/main` đã tích hợp một backend Express + SQLite duy nhất (`backend/server.js`, `backend/database/open.js`) dùng chung module Account của Hải (`account_users`, `account_sessions`), Groups REST + Room + WebSocket (`/api/realtime`) và Trợ lý AI cá nhân (`ai_history`, mock + adapter OpenAI) của Nam. Nhánh `gia-huy` đang cập nhật Danh bạ & hội thoại `DIRECT` thật qua PR. Hai nhánh `thanh-hai` và `hieu-nhan` đang chậm so với `origin/main` nên **bắt buộc `git fetch origin && git merge origin/main` trước khi sửa mã** (tuyệt đối không ghi đè làm mất `AccountViewModel.Session`, `recheckSession()` và `SessionStore.rejected()`).
+- **Dùng chung 1 Server & Nâng cấp SQLite an toàn:** Chỉ chạy `npm.cmd start` từ `backend/` (không chạy `node backend/account/server.cjs` riêng lẻ). Mọi nâng cấp schema trong `backend/database/open.js` phải sao lưu `VACUUM INTO`, chạy trong `BEGIN IMMEDIATE`, kiểm tra khóa ngoại trỏ về `account_users(id)` và cập nhật regex dọn file backup trong `backend/tests/temp-db.js`.
+- **Phân quyền hội thoại, Thời gian & WebSocket một chiều:**
+  - `backend/services/groups.js` chỉ chấp nhận `type = 'GROUP'`. Vì vậy mọi API Chat (`messages`, `attachments`) và AI trong phòng chat **không được gọi `groups.get()`**, mà phải kiểm tra quyền trực tiếp trên bảng `memberships JOIN conversations` để chạy chung cho **cả `DIRECT` và `GROUP`**.
+  - Lưu ý cột `messages.created_at` trong `backend/database/schema.sql` đang là `TEXT` chuẩn ISO-8601 UTC (`strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`), khác với mili-giây Unix `INTEGER` của `ai_history`; cần đọc/ghi và chuẩn hóa JSON `createdAt` nhất quán.
+  - WebSocket `/api/realtime` là kênh **một chiều Server → Client** (client gửi dữ liệu lên sẽ bị đóng mã `1008`). Mọi thao tác gửi tin/tải tệp/hỏi AI đi qua HTTP REST, sau `COMMIT` mới gọi `publish('chat....', conversationId)` trên cùng kết nối `/api/realtime`.
+- **Chuẩn Android Room, Phiên & Mở Chat:** Mọi bảng Room lưu dữ liệu người dùng phải có `accountId` trong khóa chính; đọc `SessionStore.read()` trên luồng nền; gặp HTTP `401` hoặc WebSocket `4401` phải ẩn dữ liệu ngay và gọi `AccountViewModel.recheckSession()`; khi `OFFLINE` giữ cache đọc được. Mọi điểm mở phòng Chat từ Danh bạ/`DIRECT` và Nhóm/`GROUP` đều truyền `Bundle` qua `GroupChatContract.arguments(conversationId)` (UUID chữ thường). Lưu ý `testInstrumentationRunner` hiện đặt là `GroupRoomTestRunner` (kế thừa `Instrumentation`, không tự chạy `@RunWith(AndroidJUnit4.class)` thông thường).
+- **Trợ lý AI dùng chung trong hội thoại/nhóm (giai đoạn sau khi Chat thật hoạt động):** Giữ nguyên `/api/ai/*` cho trợ lý cá nhân; bản dùng chung trong hội thoại kiểm tra quyền `memberships`, giới hạn tần suất theo cả `user_id` và `conversation_id`, chỉ gửi nội dung người dùng chủ động chọn kèm thông báo riêng tư, và lưu câu trả lời thành tin nhắn trong `messages` để đồng bộ cho cả nhóm.
+
+Khi có quyết định mới, cập nhật ngay trong `AGENTS.md`, `docs/dong-nhat-4-nhanh.md` hoặc `docs/api-contract.md` trong cùng PR để không có hai tài liệu quy định trái ngược nhau.

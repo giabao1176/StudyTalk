@@ -15,6 +15,7 @@ import vn.edu.course.studytalk.databinding.ActivityMainBinding;
 import vn.edu.course.studytalk.ui.account.AccountFragment;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.ui.contacts.ContactsFragment;
+import vn.edu.course.studytalk.ui.contacts.ContactsViewModel;
 import vn.edu.course.studytalk.ui.groups.GroupsFragment;
 
 public class MainActivity extends AppCompatActivity {
@@ -31,8 +32,12 @@ public class MainActivity extends AppCompatActivity {
         ViewModelProvider models = new ViewModelProvider(this);
         account = models.get(AccountViewModel.class);
         realtime = models.get(GroupRealtimeViewModel.class);
+        ContactsViewModel contacts = ContactsViewModel.from(this);
         realtime.onRejected(account::recheckSession);
-        account.session().observe(this, session -> realtime.setActive(session.allowsData()));
+        account.session().observe(this, session -> {
+            contacts.onSessionChanged(session);
+            realtime.setActive(session.allowsData());
+        });
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -40,6 +45,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
+            getSupportFragmentManager().popBackStackImmediate(null,
+                    androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
             int id = item.getItemId();
             Fragment fragment;
             if (id == R.id.nav_account) fragment = new AccountFragment();

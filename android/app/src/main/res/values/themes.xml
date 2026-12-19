@@ -5,6 +5,15 @@
         <item name="colorSecondary">@color/study_secondary</item>
         <item name="colorSurface">@color/study_background</item>
         <item name="colorOnSurface">@color/study_text</item>
+        <item name="colorSurfaceContainer">@color/study_card</item>
+        <item name="colorSurfaceContainerLow">@color/study_card</item>
+        <item name="colorSurfaceContainerHigh">@color/study_card</item>
+        <item name="colorSurfaceVariant">@color/study_panel</item>
+        <item name="colorOnSurfaceVariant">@color/study_secondary</item>
+        <item name="colorSecondaryContainer">@color/study_panel</item>
+        <item name="colorOnSecondaryContainer">@color/study_primary</item>
+        <item name="colorOutlineVariant">@color/study_border</item>
+        <item name="colorError">@color/study_error</item>
         <item name="android:colorBackground">@color/study_background</item>
         <item name="android:statusBarColor">@color/study_background</item>
         <item name="android:windowLightStatusBar">true</item>

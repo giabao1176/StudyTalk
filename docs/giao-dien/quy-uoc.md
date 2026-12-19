@@ -1,42 +1,51 @@
-# Giao diện chung StudyTalk — cảm hứng Auralis
+# Giao diện chung StudyTalk — quy chuẩn đồng nhất cảm hứng Auralis
 
-Thiết kế tham khảo là trang web Auralis do Gia Huy cung cấp. StudyTalk là app Android chat học tập: giữ tinh thần tối giản, nền sáng ấm, chữ tối, khối bo tròn và ít bóng; bố cục, cỡ chữ và nội dung được điều chỉnh cho màn hình điện thoại. Đây là phương án theo yêu cầu Gia Huy, cần nhóm review khi tích hợp.
+Thiết kế tham khảo là phong cách tối giản ấm áp của Auralis, được chuyển đổi phù hợp cho ứng dụng di động Android StudyTalk. Đọc kèm **[../dong-nhat-4-nhanh.md](../dong-nhat-4-nhanh.md)** để xem đầy đủ các điểm lệch hiện tại giữa 4 nhánh và checklist sửa cho từng màn hình.
 
-## Tài nguyên đã có
+## 1. Bảng tài nguyên chuẩn & Quy tắc Theme toàn ứng dụng
 
-Các màu và khoảng cách nằm trong `android/app/src/main/res/values/study_design.xml`; theme và nút mặc định nằm trong `values/themes.xml`. Dùng tài nguyên chung thay vì viết lại mã màu. Theme hiện dùng chế độ sáng; chưa có thiết kế tối, không tuyên bố hỗ trợ dark mode.
+Các màu và khoảng cách nằm trong `android/app/src/main/res/values/study_design.xml`; theme gốc nằm trong `values/themes.xml`. Mọi màn hình dùng tài nguyên chung, không tự đặt mã màu riêng.
 
-| Vai trò | Tên tài nguyên | Giá trị |
-| --- | --- | --- |
-| Nền | `study_background` | `#F7F7F5` |
-| Nền nhóm nội dung | `study_panel` | `#F3F2EF` |
-| Thẻ | `study_card` | `#FCFCFB` |
-| Đường viền | `study_border` | `#E7E7E4` |
-| Nút chính / chữ chính | `study_primary` / `study_text` | `#111111` |
-| Chữ trên nút chính | `study_on_primary` | `#FFFFFF` |
-| Chữ phụ | `study_secondary` | `#616161` |
-| Lỗi | `study_error` | `#BA1A1A` |
+| Vai trò | Tên tài nguyên | Giá trị | Ánh xạ Material 3 trong `Theme.StudyTalk` |
+| --- | --- | --- | --- |
+| Nền trang | `study_background` | `#F7F7F5` | `android:colorBackground`, `colorSurface` |
+| Nền nhóm / vùng phụ | `study_panel` | `#F3F2EF` | `colorSurfaceVariant`, `colorSecondaryContainer` |
+| Thẻ nổi (Card) | `study_card` | `#FCFCFB` | `colorSurfaceContainerLow`, `colorSurfaceContainerHigh` |
+| Đường viền mảnh | `study_border` | `#E7E7E4` | `colorOutlineVariant` |
+| Nút chính / chữ chính | `study_primary` / `study_text` | `#111111` | `colorPrimary`, `colorOnSurface`, `colorOnSecondaryContainer` |
+| Chữ trên nút chính | `study_on_primary` | `#FFFFFF` | `colorOnPrimary` |
+| Chữ phụ / chú thích | `study_secondary` | `#616161` | `colorSecondary`, `colorOnSurfaceVariant` |
+| Lỗi / cảnh báo | `study_error` | `#BA1A1A` | `colorError` |
 
-Khoảng cách thường dùng là 8, 16 và 24dp qua `study_space_small`, `study_space_medium`, `study_space_large`; bo góc thẻ 24dp, điều khiển 12dp. Đây là kích thước cho mobile, không sao chép cỡ 84px và khoảng trắng lớn của website. Phông hiện tại là `sans` hệ thống; Auralis tham khảo dùng Geist/Inter nhưng dự án chưa thêm font đó. Các hiệu ứng màu của mẫu chỉ là gợi ý trang trí, không cần thiết cho thao tác chính.
+- **Xóa màu tím mặc định của Material 3:** Ánh xạ đầy đủ các thuộc tính container/outline vào `Theme.StudyTalk` (`values/themes.xml`) để `BottomNavigationView`, `MaterialAlertDialogBuilder` và cả 4 tab đồng bộ tông giấy ấm – đen trắng của Auralis.
+- **Quy tắc Sáng / Tối đồng nhất:** Ứng dụng chuẩn hóa **chế độ Sáng (Light Mode)** đồng bộ trên toàn bộ `MainActivity`, Toolbar, `BottomNavigationView` và cả 4 tab. Tuyệt đối không bật `values-night` cục bộ cho riêng một Fragment khiến khung ngoài sáng trắng còn ruột bên trong tối đen; nếu nhóm quyết định hỗ trợ Dark Mode về sau thì phải mở đồng bộ ở cấp `Theme.StudyTalk` cho toàn ứng dụng.
+- **Kích thước & chữ:** Khoảng cách chuẩn `8dp` (`study_space_small`), `16dp` (`study_space_medium`), `24dp` (`study_space_large`); bo góc thẻ `24dp` (`study_corner_card`), ô nhập và nút bấm `12dp` (`study_corner_control`). Dùng font `sans` / `sans-serif-medium` hệ thống, đơn vị chữ `sp`, vùng chạm tối thiểu `48dp × 48dp`.
 
-## Quy tắc khi làm màn hình
+## 2. Cấu trúc giải phẫu màn hình thống nhất (4 tab cùng một ngôn ngữ)
 
-- Mỗi màn hình có tiêu đề rõ ràng, nội dung chính dễ đọc, khoảng đệm khoảng 16dp; dùng `sp` cho chữ. Dùng Material text appearance; ưu tiên trọng lượng chữ hơn là phóng tiêu đề quá lớn.
-- Nút chính nền tối, chữ sáng, bo 12dp, vùng chạm ít nhất 48dp. Nút phụ dùng kiểu viền Material; ô nhập cần nhãn, nội dung gợi ý và lỗi rõ ràng. Không đặt nút không có tác dụng.
-- Thẻ sáng đặt trên nền ấm, đường viền mảnh; danh sách có trạng thái rỗng và phân cách rõ. Hiển thị tiến trình, lỗi và thử lại khi có thao tác mạng.
-- Chat: tin gửi nền tối chữ sáng, tin nhận nền thẻ chữ tối; căn hai phía, có thời gian/trạng thái dễ đọc. Hai kiểu phải được Nhân và cả nhóm kiểm tra trước khi chốt chi tiết.
-- Văn bản giao diện có tài nguyên tiếng Anh và tiếng Việt tương ứng; không viết cứng. Nút biểu tượng có mô tả accessibility. Kiểm tra màn nhỏ, xoay ngang, tăng cỡ chữ và độ tương phản.
+1. **Thanh tiêu đề màn hình:** Tiêu đề rõ ràng (`HeadlineSmall` / `sans-serif-medium`, `#111111`) bên trái + nút icon hành động phụ/làm mới (`48dp × 48dp`, có `contentDescription` và `tooltipText`) bên phải.
+2. **Tiến trình & Thông báo trạng thái:** Thanh `LinearProgressIndicator` mảnh ngay dưới tiêu đề khi đang xử lý mạng; hộp thông báo trạng thái/lỗi nền `#F3F2EF` viền `1dp #E7E7E4` bo `12dp` (`accessibilityLiveRegion="polite"`), chữ lỗi màu `@color/study_error`.
+3. **Thẻ nội dung (Card) & Ô nhập:** Đặt các cụm nhập liệu/hồ sơ/thông tin trong `MaterialCardView` nền `#FCFCFB`, viền `1dp #E7E7E4`, `cardElevation="0dp"`, bo `24dp`. Ô nhập dùng `TextInputLayout` OutlinedBox bo `12dp` có nhãn gợi ý rõ ràng; nút chính nền `#111111` chữ `#FFFFFF` bo `12dp`, nút phụ dùng viền OutlinedButton bo `12dp`. Không đặt nút không có tác dụng.
+4. **Danh sách & Vòng tròn Avatar chữ cái đầu:** Mọi danh sách người dùng, liên hệ, thành viên nhóm, hội thoại dùng `RecyclerView` + `ListAdapter` kèm **vòng tròn Avatar `48dp`** nền `#F3F2EF` hiển thị chữ cái đầu viết hoa của tên, dòng tiêu đề rõ và trạng thái rỗng (`empty state`) dễ hiểu.
+5. **Bong bóng Chat (`ChatFragment`):**
+   - Tin gửi (bên phải): nền `#111111`, chữ `#FFFFFF`, kèm thời gian và trạng thái (`Đang gửi…`, `Đã gửi`, `Lỗi · Thử lại`).
+   - Tin nhận & Trợ lý AI trong phòng chat (bên trái): nền thẻ `#FCFCFB`, viền `1dp #E7E7E4`, chữ `#111111`, hiện tên người gửi (trong nhóm) hoặc nhãn `Trợ lý AI`.
+6. **Luồng mở ứng dụng & Điều hướng (Trang chủ thực tế):**
+   - Dùng bộ icon vector `24dp` nét đồng bộ cho `res/menu/main_navigation.xml` thay cho các icon `@android:drawable/ic_menu_*` cũ.
+   - Khi **chưa đăng nhập (`SIGNED_OUT` / `REJECTED`)**: giữ người dùng ở màn Đăng nhập/Đăng ký sạch sẽ, ẩn hoặc khóa chuyển sang các tab dữ liệu riêng tư.
+   - Khi **đã đăng nhập (`VALID` / `OFFLINE`)**: hướng màn hình mặc định ("Trang chủ" của app chat) về **Danh sách Hội thoại / Trò chuyện** thay vì đứng ở form sửa Hồ sơ cá nhân; đặt Tài khoản/Hồ sơ làm nơi xem hồ sơ (có thẻ thông tin + Avatar chữ cái đầu) và đăng xuất.
+7. **Đa ngôn ngữ, Bàn phím & Khả năng truy cập:** Mọi văn bản khai báo song song trong `values/` (Anh) và `values-vi/` (Việt); cuộn mượt với `NestedScrollView` / xử lý đệm bàn phím IME khi xoay ngang và trên màn hình nhỏ (`Small Phone`).
 
-## Áp dụng cho từng phần
+## 3. Nhiệm vụ đồng bộ giao diện theo từng nhánh
 
-| Thành viên | Việc khi áp dụng |
+| Thành viên (Nhánh) | Việc cần áp dụng để đồng nhất giao diện toàn app |
 | --- | --- |
-| Hải | Áp dụng theme, nút và ô nhập chung cho đăng nhập, đăng ký, hồ sơ; giữ logic xác thực hiện có. |
-| Huy | Áp dụng cho danh bạ, tìm người và danh sách hội thoại; duy trì trạng thái rỗng/lỗi. |
-| Nhân | Dùng theme chung cho danh sách tin và màn chat; thiết kế hai kiểu bong bóng theo quy tắc trên. |
-| Nam | Áp dụng cho danh sách, tạo/sửa nhóm và trợ lý AI; giữ các trạng thái và thao tác đã có. |
+| Hải (`thanh-hai`) | Sau khi `merge origin/main`: bọc form Đăng nhập/Đăng ký/Hồ sơ trong `MaterialCardView` bo `24dp`, input bo `12dp`, nút `48dp`, thêm `LinearProgressIndicator` và vòng tròn Avatar chữ cái đầu ở màn Hồ sơ; giữ nguyên logic `Session` / `recheckSession()`. |
+| Huy (`gia-huy`) | Bổ sung vòng tròn Avatar chữ cái đầu `48dp` + ô lọc nhanh cho Danh bạ & Hội thoại `DIRECT`; phối hợp đồng bộ `Theme.StudyTalk`, icon vector `BottomNavigationView` và luồng mở Trang chủ Hội thoại khi đã đăng nhập. |
+| Nhân (`hieu-nhan`) | Sau khi `merge origin/main`: xây dựng `ChatFragment` theo đúng bảng màu Auralis, 2 kiểu bong bóng gửi/nhận, thanh tiêu đề phòng chat có Avatar, ô soạn tin + đính kèm tệp và trạng thái đang tải/rỗng/lỗi gửi lại. |
+| Nam (`thanh-nam`) | Thêm nút mở Chat nhóm từ `GroupInfoFragment` (`GroupChatContract`); đồng bộ style dùng chung và cấu hình `values-night` với `Theme.StudyTalk` để không lệch chế độ Sáng/Tối với `MainActivity`. |
 
-Đưa thay đổi dùng chung vào `main` qua PR và review. Sau khi PR được merge, mỗi bạn lưu hoặc commit công việc đang làm, rồi mở Terminal tại thư mục gốc repository và chạy:
+## 4. Đồng bộ Git trước và sau khi sửa giao diện
 
 ```bash
 git switch ten-nhanh-cua-ban
@@ -44,4 +53,4 @@ git fetch origin
 git merge origin/main
 ```
 
-Thay `ten-nhanh-cua-ban` bằng `thanh-hai`, `gia-huy`, `hieu-nhan` hoặc `thanh-nam`. Nếu có conflict, đọc các phần Git đánh dấu và phối hợp với người liên quan; sau khi giải quyết, chạy `git add` trên các file đã sửa rồi `git commit` để hoàn tất merge. Mở lại dự án Android, kiểm tra màn hình của mình và chạy test/build trước khi `git push origin ten-nhanh-cua-ban`. Không force-push hoặc tự ghi đè thay đổi của bạn khác. Nếu chưa merge PR vào `main` thì các lệnh trên chưa đưa bộ giao diện mới về.
+Thay `ten-nhanh-cua-ban` bằng `thanh-hai`, `gia-huy`, `hieu-nhan` hoặc `thanh-nam`. Sau khi chỉnh giao diện, kiểm tra cả tiếng Việt/tiếng Anh, màn nhỏ, xoay ngang, chạy `gradlew.bat testDebugUnitTest lintDebug assembleDebug` và đính kèm ảnh chụp màn hình vào PR để thành viên khác review trước khi merge vào `main`.

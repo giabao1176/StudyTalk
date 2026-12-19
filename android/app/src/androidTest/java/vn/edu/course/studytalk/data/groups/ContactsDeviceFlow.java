@@ -1,0 +1,249 @@
+package vn.edu.course.studytalk.data.groups;
+
+import android.app.Dialog;
+import android.app.Instrumentation;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.ViewModelProvider;
+
+import java.util.function.BooleanSupplier;
+
+import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.groups.GroupRealtime;
+import vn.edu.course.studytalk.ui.MainActivity;
+import vn.edu.course.studytalk.ui.chat.ChatFragment;
+import vn.edu.course.studytalk.ui.groups.GroupChatContract;
+import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
+
+/** Opt-in test: only run against a disposable emulator and isolated fixture backend. */
+final class ContactsDeviceFlow {
+    private final Instrumentation test;
+    private MainActivity activity;
+
+    ContactsDeviceFlow(Instrumentation test) { this.test = test; }
+
+    void runLive(Bundle args) {
+        boolean alice = "contacts-live-a".equals(args.getString("scenario"));
+        String phoneA = args.getString("phoneA");
+        String phoneB = args.getString("phoneB");
+        String password = args.getString("password");
+        String expected = args.getString("conversationId");
+        if (phoneA == null || phoneB == null || password == null || (!alice && expected == null)) {
+            throw new AssertionError("Missing fixtures");
+        }
+        Intent intent = new Intent(test.getTargetContext(), MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        activity = (MainActivity) test.startActivitySync(intent);
+        try {
+            login(alice ? phoneA : phoneB, password, alice ? "Alice" : "Bob");
+            click(R.id.nav_contacts);
+            await("contacts ready", () -> enabled(R.id.button_conversations));
+            if (alice) {
+                test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.phone_input)).setText(phoneB));
+                click(R.id.button_search);
+                await("Bob found", () -> text(R.id.search_result).contains("Bob") && enabled(R.id.button_add));
+                click(R.id.button_add);
+                await("Bob saved", () -> text(R.id.contact_name).equals("Bob") && enabled(R.id.contact_open));
+                click(R.id.contact_open);
+                await("Alice room", () -> currentChatId() != null);
+            } else {
+                click(R.id.button_conversations);
+                await("Bob direct", () -> dialog() != null && dialog().findViewById(R.id.direct_peer) != null
+                        && "Alice".contentEquals(((TextView) dialog().findViewById(R.id.direct_peer)).getText()));
+                clickDialogItem(R.id.direct_peer);
+                await("Bob room", () -> expected.equals(currentChatId()));
+            }
+            await("socket connected", () -> new ViewModelProvider(activity)
+                    .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
+            await("chat loaded", () -> enabled(chatId("chat_refresh")) && !visible(chatId("chat_progress")));
+            if (alice) {
+                Bundle status = new Bundle();
+                status.putString("stream", "STEP direct-ready " + currentChatId() + "\n");
+                test.sendStatus(1, status);
+                await("Bob live message", () -> hasText(root(), chatId("message_body"), "Hello from Bob"));
+                send("Hello from Alice");
+            } else {
+                send("Hello from Bob");
+                await("Alice live reply", () -> hasText(root(), chatId("message_body"), "Hello from Alice"));
+            }
+        } finally {
+            test.runOnMainSync(activity::finish);
+        }
+    }
+
+    void run(Bundle args) {
+        String phoneA = args.getString("phoneA");
+        String phoneB = args.getString("phoneB");
+        String password = args.getString("password");
+        boolean checkChat = "yes".equals(args.getString("chat"));
+        boolean checkRealtime = "yes".equals(args.getString("realtime"));
+        if (phoneA == null || phoneB == null || password == null) throw new AssertionError("Missing fixtures");
+        Intent intent = new Intent(test.getTargetContext(), MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        activity = (MainActivity) test.startActivitySync(intent);
+        try {
+            login(phoneA, password, "Alice");
+            click(R.id.nav_contacts);
+            await("contact search ready", () -> enabled(R.id.button_search));
+            test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.phone_input)).setText(phoneB));
+            click(R.id.button_search);
+            await("account found", () -> text(R.id.search_result).contains("Bob") && enabled(R.id.button_add));
+            click(R.id.button_add);
+            await("contact saved", () -> text(R.id.contact_name).equals("Bob") && enabled(R.id.contact_open));
+            click(R.id.contact_open);
+            await("open chat", () -> currentChatId() != null);
+            String firstId = currentChatId();
+            if (checkChat) send("Hello Bob");
+            if (checkRealtime) {
+                await("realtime connected", () -> new ViewModelProvider(activity)
+                        .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
+                await("initial chat load complete", () -> enabled(chatId("chat_refresh"))
+                        && !visible(chatId("chat_progress")));
+                SystemClock.sleep(500);
+                Bundle status = new Bundle();
+                status.putString("stream", "STEP direct-ready " + firstId + "\n");
+                test.sendStatus(1, status);
+                await("live message from Bob", () -> hasText(root(), chatId("message_body"), "Live from Bob"));
+            }
+            test.runOnMainSync(() -> activity.getOnBackPressedDispatcher().onBackPressed());
+            await("back to contacts", () -> visible(R.id.button_conversations));
+            click(R.id.button_conversations);
+            await("direct list", () -> dialog() != null && dialog().findViewById(R.id.direct_peer) != null);
+            clickDialogItem(R.id.direct_peer);
+            await("open cached direct", () -> firstId.equals(currentChatId()));
+
+            click(R.id.nav_account);
+            await("Alice profile", () -> text(R.id.name_field).equals("Alice"));
+            click(R.id.secondary_action);
+            login(phoneB, password, "Bob");
+            click(R.id.nav_contacts);
+            await("Bob contacts isolated", () -> visible(R.id.empty_contacts) && !visible(R.id.contact_name)
+                    && enabled(R.id.button_conversations));
+            click(R.id.button_conversations);
+            await("Bob direct", () -> dialog() != null && dialog().findViewById(R.id.direct_peer) != null
+                    && "Alice".contentEquals(((TextView) dialog().findViewById(R.id.direct_peer)).getText()));
+            clickDialogItem(R.id.direct_peer);
+            await("same direct for Bob", () -> firstId.equals(currentChatId()));
+            if (checkChat) {
+                await("Bob receives Alice message", () -> hasText(root(), chatId("message_body"), "Hello Bob"));
+                send("Hello Alice");
+                click(R.id.nav_account);
+                await("Bob profile", () -> text(R.id.name_field).equals("Bob"));
+                click(R.id.secondary_action);
+                login(phoneA, password, "Alice");
+                click(R.id.nav_contacts);
+                await("Alice contact restored", () -> text(R.id.contact_name).equals("Bob")
+                        && enabled(R.id.contact_open));
+                click(R.id.contact_open);
+                await("Alice receives Bob reply", () -> hasText(root(), chatId("message_body"), "Hello Alice"));
+            }
+        } finally {
+            test.runOnMainSync(activity::finish);
+        }
+    }
+
+    private void login(String phone, String password, String name) {
+        await("login form", () -> visible(R.id.pass_field) && enabled(R.id.primary_action));
+        test.runOnMainSync(() -> {
+            ((TextView) root().findViewById(R.id.phone_field)).setText(phone);
+            ((TextView) root().findViewById(R.id.pass_field)).setText(password);
+        });
+        click(R.id.primary_action);
+        await("logged in " + name, () -> !visible(R.id.pass_field) && name.equals(text(R.id.name_field)));
+    }
+
+    private int chatId(String name) {
+        int id = activity.getResources().getIdentifier(name, "id", activity.getPackageName());
+        if (id == 0) throw new AssertionError("Chat module is missing " + name);
+        return id;
+    }
+
+    private void send(String value) {
+        int input = chatId("chat_input");
+        int refresh = chatId("chat_refresh");
+        int send = chatId("chat_send");
+        int body = chatId("message_body");
+        await("chat input", () -> visible(input) && enabled(refresh));
+        test.runOnMainSync(() -> ((TextView) root().findViewById(input)).setText(value));
+        click(send);
+        await("sent " + value, () -> hasText(root(), body, value));
+        int meta = chatId("message_meta");
+        int sendingId = activity.getResources().getIdentifier("chat_sending", "string", activity.getPackageName());
+        int failedId = activity.getResources().getIdentifier("chat_failed", "string", activity.getPackageName());
+        if (sendingId == 0 || failedId == 0) throw new AssertionError("Chat status strings are missing");
+        String sending = activity.getString(sendingId);
+        String failed = activity.getString(failedId);
+        await("server accepted " + value, () -> hasText(root(), body, value)
+                && !hasText(root(), meta, sending) && !hasText(root(), meta, failed));
+    }
+
+    private boolean hasText(View view, int id, String expected) {
+        if (view == null || !view.isShown()) return false;
+        if (view.getId() == id && view instanceof TextView
+                && expected.contentEquals(((TextView) view).getText())) return true;
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (hasText(group.getChildAt(i), id, expected)) return true;
+            }
+        }
+        return false;
+    }
+
+    private String currentChatId() {
+        Fragment fragment = activity.getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (!(fragment instanceof ChatFragment) || fragment.getArguments() == null) return null;
+        return fragment.getArguments().getString(GroupChatContract.CONVERSATION_ID);
+    }
+
+    private Dialog dialog() { return findDialog(activity.getSupportFragmentManager()); }
+    private Dialog findDialog(FragmentManager manager) {
+        for (Fragment child : manager.getFragments()) {
+            if (child instanceof DialogFragment) return ((DialogFragment) child).getDialog();
+            Dialog nested = findDialog(child.getChildFragmentManager());
+            if (nested != null) return nested;
+        }
+        return null;
+    }
+
+    private View root() { return activity.getWindow().getDecorView(); }
+    private boolean visible(int id) { View v = root().findViewById(id); return v != null && v.isShown(); }
+    private boolean enabled(int id) { View v = root().findViewById(id); return v != null && v.isShown() && v.isEnabled(); }
+    private String text(int id) { View v = root().findViewById(id); return v instanceof TextView && v.isShown()
+            ? ((TextView) v).getText().toString() : ""; }
+
+    private void click(int id) {
+        await("enabled " + id, () -> enabled(id));
+        test.runOnMainSync(() -> {
+            View view = root().findViewById(id);
+            while (!view.isClickable() && view.getParent() instanceof View) view = (View) view.getParent();
+            if (!view.performClick()) throw new AssertionError("Cannot click " + id);
+        });
+    }
+
+    private void clickDialogItem(int id) {
+        test.runOnMainSync(() -> {
+            View view = dialog().findViewById(id);
+            while (!view.isClickable() && view.getParent() instanceof View) view = (View) view.getParent();
+            if (!view.performClick()) throw new AssertionError("Cannot click dialog item " + id);
+        });
+    }
+
+    private void await(String name, BooleanSupplier condition) {
+        long until = SystemClock.elapsedRealtime() + 45000;
+        boolean[] result = {false};
+        do {
+            test.runOnMainSync(() -> result[0] = condition.getAsBoolean());
+            if (result[0]) return;
+            SystemClock.sleep(100);
+        } while (SystemClock.elapsedRealtime() < until);
+        throw new AssertionError("Timed out at " + name);
+    }
+}

@@ -5,50 +5,87 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
-import java.util.List;
-import vn.edu.course.studytalk.R;
-import vn.edu.course.studytalk.data.conversations.Conversation;
-import vn.edu.course.studytalk.databinding.DialogConversationsBinding;
-import vn.edu.course.studytalk.databinding.ItemContactBinding;
 
-/** Danh sách hội thoại mẫu; chuyển sang Chat thật sau khi nhóm thống nhất điều hướng. */
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.contacts.DirectConversation;
+import vn.edu.course.studytalk.databinding.DialogConversationsBinding;
+import vn.edu.course.studytalk.databinding.ItemDirectConversationBinding;
+
+/** Lists real Room-cached 1-to-1 DIRECT conversations. */
 public final class ConversationListDialogFragment extends DialogFragment {
+
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle state) {
         DialogConversationsBinding binding = DialogConversationsBinding.inflate(getLayoutInflater());
-        ContactsViewModel model = new ViewModelProvider(requireActivity()).get(ContactsViewModel.class);
-        List<Conversation> conversations = model.getConversations();
-        binding.conversationsEmpty.setVisibility(conversations.isEmpty() ? View.VISIBLE : View.GONE);
+        ContactsViewModel model = ContactsViewModel.from(requireActivity());
+        int initialVersion = model.getResetVersion().getValue();
+        model.getResetVersion().observe(this, version -> {
+            if (version != initialVersion) dismissAllowingStateLoss();
+        });
+
+        Adapter adapter = new Adapter();
         binding.conversationList.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.conversationList.setAdapter(new Adapter(conversations));
-        return new AlertDialog.Builder(requireContext()).setTitle(R.string.conversations_title)
-                .setView(binding.getRoot()).setPositiveButton(android.R.string.ok, null).create();
+        binding.conversationList.setAdapter(adapter);
+
+        model.getConversations().observe(this, conversations -> {
+            adapter.submitList(conversations);
+            binding.conversationsEmpty.setVisibility(conversations.isEmpty() ? View.VISIBLE : View.GONE);
+        });
+
+        return new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.conversations_title)
+                .setView(binding.getRoot())
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
     }
 
-    private final class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
-        private final List<Conversation> conversations;
-        Adapter(List<Conversation> conversations) { this.conversations = conversations; }
+    private final class Adapter extends ListAdapter<DirectConversation, Adapter.Holder> {
+        Adapter() {
+            super(new DiffUtil.ItemCallback<DirectConversation>() {
+                @Override public boolean areItemsTheSame(@NonNull DirectConversation a, @NonNull DirectConversation b) {
+                    return a.accountId.equals(b.accountId) && a.id.equals(b.id);
+                }
+
+                @Override public boolean areContentsTheSame(@NonNull DirectConversation a, @NonNull DirectConversation b) {
+                    return a.peerDisplayName.equals(b.peerDisplayName) && a.peerPhone.equals(b.peerPhone);
+                }
+            });
+        }
+
         @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(ItemContactBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+            return new Holder(ItemDirectConversationBinding.inflate(
+                    LayoutInflater.from(parent.getContext()), parent, false));
         }
+
         @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
-            Conversation conversation = conversations.get(position);
-            holder.binding.getRoot().setText(getString(R.string.conversation_with, conversation.contactName));
-            holder.itemView.setOnClickListener(view -> new AlertDialog.Builder(requireContext())
-                    .setTitle(getString(R.string.conversation_with, conversation.contactName))
-                    .setMessage(R.string.conversation_demo_notice)
-                    .setPositiveButton(android.R.string.ok, null).show());
+            DirectConversation conversation = getItem(position);
+            holder.binding.directInitial.setText(ContactFilter.initialOf(conversation.peerDisplayName));
+            holder.binding.directPeer.setText(conversation.peerDisplayName);
+            holder.binding.directPhone.setText(conversation.peerPhone);
+            holder.itemView.setOnClickListener(view -> {
+                androidx.fragment.app.Fragment parent = getParentFragment();
+                if (parent instanceof ContactsFragment) {
+                    dismiss();
+                    ((ContactsFragment) parent).openChat(conversation.id);
+                }
+            });
         }
-        @Override public int getItemCount() { return conversations.size(); }
+
         final class Holder extends RecyclerView.ViewHolder {
-            final ItemContactBinding binding;
-            Holder(ItemContactBinding binding) { super(binding.getRoot()); this.binding = binding; }
+            final ItemDirectConversationBinding binding;
+            Holder(ItemDirectConversationBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
+            }
         }
     }
 }
