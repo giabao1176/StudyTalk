@@ -2,7 +2,9 @@
 
 > Cập nhật 20/12/2026: Chat văn bản đã vào `main` qua PR #10. Danh bạ mở DIRECT thật và tự làm mới khi quay lại màn hình. Kiểm thử một máy ảo và client HTTP đạt; hai thiết bị Android đồng thời, Room Outbox bền vững và đa phương tiện vẫn chưa hoàn thành. Xem [dữ liệu demo](du-lieu-demo.md).
 
-> Cập nhật 18/12/2026: nhánh `hieu-nhan` có Chat văn bản thật tại `f0d8eca`, nhưng chưa được tích hợp vào nhánh này hoặc `main`. Tạo được hội thoại riêng chưa đồng nghĩa với gửi tin được. Xem [hướng dẫn tích hợp](tich-hop-contacts-chat.md).
+> Tiếp tục ngày 20/12/2026: giao diện danh bạ và danh sách hội thoại phân biệt trạng thái đang tải, mất mạng hoặc lỗi với danh sách trống; hạn chế mở trùng hộp thoại. Thử khởi động hai emulator API 30 chỉ đọc, nhưng máy thứ hai không lên online khi RAM trống còn dưới 1 GB, nên chưa thể xác nhận kiểm thử hai Android đồng thời.
+
+> Ghi nhận lịch sử ngày 18/12/2026: nhánh `hieu-nhan` khi đó chưa tích hợp Chat vào `main`. Xem trạng thái mới hơn phía trên và [hướng dẫn tích hợp](tich-hop-contacts-chat.md).
 
 ## Đã thực hiện (dữ liệu thật kết nối Backend + Room)
 
