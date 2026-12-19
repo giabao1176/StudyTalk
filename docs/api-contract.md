@@ -60,7 +60,7 @@ Khi nguồn đã khớp, gửi lại cùng requestId, tài khoản và nội dun
 Lỗi trả dạng `{"error":{"code":"AI_TIMEOUT"}}`. 400 cho dữ liệu sai, 401 khi JWT hoặc phiên không hợp lệ, 409 khi đang bận, bị hủy hoặc xung đột, 413 khi body vượt 32 KiB, 429 khi quá 5 yêu cầu sinh câu trả lời trong 60 giây trên mỗi tài khoản (có Retry-After). 502 khi nhà cung cấp lỗi hoặc câu trả lời không hợp lệ, 503 khi tắt AI hoặc dịch vụ không khả dụng, 504 khi quá 20 giây. Giới hạn trả lời 8.000 mã Unicode. Chỉ lưu cặp hoàn chỉnh.
 
 
-## Tin nhắn văn bản · đề xuất của Hiếu Nhân
+## Tin nhắn văn bản · triển khai của Hiếu Nhân
 
 Dùng phiên Bearer của Account. [Hợp đồng Chat và ví dụ](chat-hieu-nhan.md) áp dụng cho hội thoại có sẵn, UUID chữ thường. Mỗi lần đọc hoặc ghi đều kiểm tra tư cách thành viên.
 
@@ -131,7 +131,7 @@ Trước khi code phần phụ thuộc nhau, bổ sung phương thức/đường
 
 ### Điểm nối Groups với Chat và Outbox
 
-Đề xuất ngày 16/12/2026, chờ nhóm thống nhất. Chưa có thay đổi nào về API tin nhắn hay bảng dữ liệu.
+Đề xuất ngày 16/12/2026 về Groups và Outbox; Chat văn bản hiện đã được triển khai, Outbox vẫn chờ nhóm thống nhất.
 
 | Phần | Mã hiện có | Việc cần thống nhất |
 | --- | --- | --- |

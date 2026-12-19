@@ -1,5 +1,7 @@
 # Tích hợp danh bạ và chat — ghi nhận ngày 18/12/2026
 
+> **Cập nhật 20/12/2026:** Nhánh `hieu-nhan` đã ghép `origin/main`, giữ API Contacts/DIRECT, Chat và Groups. Kết quả trên nhánh tích hợp: 66/66 test backend đạt, Android `testDebugUnitTest lintDebug assembleDebug` và `assembleDebugAndroidTest` đạt. Các mốc bên dưới là lịch sử; chỉ coi Chat đã có trên `main` sau khi PR được merge. Chat chưa có Room Outbox bền vững hoặc tệp đính kèm.
+
 ## Trạng thái đã kiểm tra
 
 - `main` tại `64bfb7e`: Account, Groups và trợ lý cá nhân; chưa có Contacts/DIRECT thật hoặc Chat văn bản thật.
