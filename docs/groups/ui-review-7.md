@@ -4,7 +4,7 @@ Nguyễn Thành Nam · 13/12/2026 · `integration/thanh-nam-account-3.3` · chec
 
 ## Phạm vi bàn giao
 
-Mở thư mục `android`. Cả backend và Android phải thuộc worktree này. Nhánh `thanh-nam` ở `008f101` chưa chứa các tích hợp sau đó.
+Ảnh và kết quả dưới đây thuộc giai đoạn 7. Để chạy bản hiện tại, mở `android/` và dùng `backend/` trong cùng thư mục gốc StudyTalk trên `thanh-nam` theo [hướng dẫn bàn giao](handover.md#5-hướng-dẫn-chạy-lại).
 
 | Phần của Nam | Chức năng đã có trên nhánh tích hợp |
 | --- | --- |
@@ -96,7 +96,7 @@ Bản debug trỏ tới `10.0.2.2:8080`. Khi tự demo, dùng [cách chạy mock
 - Trợ lý tiếng Việt · [Bản nháp](screenshots/7/day-01-draft.png) · [Bàn phím khi hỏi](screenshots/7/day-07-keyboard.png) · [Ngắt HTTP và thử lại](screenshots/7/day-02-retry.png) · [Phản hồi mô phỏng](screenshots/7/day-03-answer.png) · [Xác nhận xóa](screenshots/7/day-05-confirm.png)
 - Trợ lý tiếng Anh · [Lịch sử mô phỏng, chữ 150%](screenshots/7/night-04-history.png) · [Trợ lý nền tối](screenshots/7/night-01-draft.png)
 
-## Tình trạng tích hợp và bản nháp Pull Request
+## Tình trạng tích hợp và bản nháp Pull Request ngày 13/12/2026
 
 Đã fetch và đối chiếu cả lịch sử, patch và mã nguồn trên `origin/main` ở `383a419`. Cả hai worktree đều báo Already up to date khi chạy `git merge --ff-only origin/main`. `git cherry origin/main origin/thanh-hai` vẫn đánh dấu cộng cho `3e87bde`. Main chỉ có AccountFragment dạng placeholder, chưa có SessionStore, AccountViewModel hay backend/account. Chưa có cả bản merge lẫn chức năng tương đương qua squash. `origin/thanh-hai` ở `893dde7` không đổi mã Account so với `3e87bde`.
 
@@ -126,7 +126,7 @@ Hai hàm `recheckSession()` và `sessionAvailable()` là phần nối do Nam th�
 
 **Cần review** — Hải kiểm tra hợp đồng phiên và migration trên bản sao. Huy kiểm tra API tra cứu, giao diện và điều hướng. Nhân xác nhận hợp đồng Chat sau khi có màn hình thật. Đây là đề nghị review, chưa gửi cho thành viên.
 
-**Cập nhật ngày 14/12/2026** — Account và Contacts đã vào main. Dùng [bản bàn giao 8.3](handover.md) để kiểm tra và mở PR từ `thanh-nam` theo quy ước nhóm. Ảnh và kết quả trong tài liệu này thuộc giai đoạn 7.
+**Cập nhật ngày 14/12/2026** — Account, Contacts mẫu, Groups và trợ lý đã vào main. Xem [bản bàn giao](handover.md) để kiểm tra sau PR #5. Ảnh và kết quả trong tài liệu này thuộc giai đoạn 7.
 
 ## Khai báo AI
 

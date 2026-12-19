@@ -55,6 +55,28 @@ test('every AI route requires Account and missing provider keeps history accessi
         assert.equal((await call('GET', history, 200, token)).source, 'disabled');
     }));
 
+test('OpenAI adapter rejects incomplete, refused and failed replies without storing or switching source', async t => {
+    let reply;
+    const provider = new OpenAiProvider(randomUUID(), 'fixture', async () => reply);
+    await withServer(settings(t, provider), async call => {
+        const { token } = await register(call);
+        const headers = { 'X-AI-Source': 'openai' };
+        for (reply of [
+            Response.json({ status: 'incomplete', output: [] }),
+            Response.json({ status: 'completed', output: [
+                { type: 'message', role: 'assistant', content: [{ type: 'refusal' }] }
+            ] }),
+            Response.json({ error: 'private provider detail' }, { status: 429 })
+        ]) {
+            const result = await call('POST', ask, 502, token, question(), headers);
+            assert.ok(['AI_UNAVAILABLE', 'AI_INVALID_RESPONSE'].includes(result.error.code));
+        }
+        const page = await call('GET', history, 200, token);
+        assert.equal(page.source, 'openai');
+        assert.deepEqual(page.items, []);
+    });
+});
+
 test('three tasks, scoped history, replay, restart and deletion only by current owner', async t => {
     const config = settings(t);
     const { a, b } = await withServer(config, async call => {
@@ -146,6 +168,20 @@ test('timeout aborts the provider even if it ignores the signal, errors are sani
         provider.answer = () => 'x'.repeat(8001);
         await call('POST', ask, 502, token, question());
         assert.deepEqual((await call('GET', history, 200, token)).items, []);
+    });
+});
+
+test('session rejection takes precedence over provider errors after logout', async t => {
+    const started = Promise.withResolvers();
+    const delayed = Promise.withResolvers();
+    const provider = { source: 'mock', answer() { started.resolve(); return delayed.promise; } };
+    await withServer(settings(t, provider), async call => {
+        const { token } = await register(call);
+        const answer = call('POST', ask, 401, token, question());
+        await started.promise;
+        await call('POST', '/account/logout', 200, token);
+        delayed.reject(new Error('Provider offline'));
+        assert.equal((await answer).error.code, 'UNAUTHENTICATED');
     });
 });
 

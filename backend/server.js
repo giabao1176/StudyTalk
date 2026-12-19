@@ -7,7 +7,6 @@ const { createHealthCheck } = require('./services/health');
 const { healthRouter } = require('./routes/health');
 const { randomBytes } = require('node:crypto');
 const { groupRouter } = require('./routes/groups');
-const { requireUser } = require('./middleware/require-user');
 const { attachRealtime } = require('./services/realtime');
 const { assistantRouter } = require('./routes/assistant');
 
@@ -22,9 +21,8 @@ async function startServer({ host, port, databasePath, jwtSecret = randomBytes(3
         app.use('/api', healthRouter(createHealthCheck(db)));
         const server = http.createServer(app);
         const publish = attachRealtime(server, db, account.authenticate, heartbeatMs);
-        app.use('/api/conversations', requireUser(account.authenticate), groupRouter(db, publish));
-        app.use('/api/ai', requireUser(account.authenticate),
-            assistantRouter(db, account.authenticate, aiProvider, aiTimeoutMs));
+        app.use('/api/conversations', groupRouter(db, account.authenticate, publish));
+        app.use('/api/ai', assistantRouter(db, account.authenticate, aiProvider, aiTimeoutMs));
         app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND' } }));
         server.listen(port, host);
         await once(server, 'listening');

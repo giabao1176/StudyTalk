@@ -2,7 +2,7 @@
 
 Ngày 13/12/2026 · Phần Groups của Nguyễn Thành Nam · Bản kiểm thử cục bộ
 
-> Báo cáo lịch sử trước khi PR #3 và #2 vào main. Xem [bàn giao 8.3](handover.md) để chạy trên `thanh-nam` và kiểm tra phạm vi PR hiện tại.
+> Báo cáo lịch sử trước khi PR #3 và #2 vào main. Sau PR #5, chạy trên `thanh-nam` theo [mục 5 của bản bàn giao](handover.md#5-hướng-dẫn-chạy-lại).
 
 **Quyết định của Nam.** Dùng backend Account của Hải làm nguồn duy nhất cho danh tính, hồ sơ, JWT và phiên. Giữ bảng `account_users` cùng `account_sessions`. Đề xuất cũ chuyển Account sang bảng `users` của Nam đã được thay thế. [Hợp đồng và ví dụ chạy thử](api-3.3.md) · [Cài đặt và cấu hình](../../backend/README.md)
 
@@ -14,16 +14,16 @@ Trong [bản 4.2](realtime-4.2.md), HTTP server gắn thêm [WebSocket](../../ba
 
 Sau fetch ngày 13/12/2026, `origin/thanh-hai` ở `893dde7` đã nhận thiết kế từ main. So với `3e87bde`, mã Account không đổi. `origin/gia-huy` tại `aef686c` dùng `SampleContactRepository`. `origin/hieu-nhan` tại `8eb12d8` chưa có đích Chat thật. [Báo cáo 4.1](groups-4.1.md) mô tả tra cứu theo số điện thoại trong Groups, thao tác thêm từ Android và hợp đồng điều hướng dự kiến.
 
-## Phạm vi theo nhánh
+## Phạm vi theo nhánh ngày 13/12/2026
 
 | Mốc Git | Nội dung |
 | --- | --- |
 | `9970ab4` · `backup/thanh-nam-3.2-20261213` | Checkpoint cục bộ của toàn bộ 3.2 trước thay đổi. Giữ schema v1/v2, seed demo, test và đề xuất ban đầu để đối chiếu. |
 | `origin/main` · `383a419` | Sau fetch đã có theme Auralis qua PR #1. Chưa có Account. `origin/docs/tech-stack` ở `b022b1e` vẫn tách riêng. |
 | `thanh-nam` · `008f101` | Đã đồng bộ main, chỉ nhận `study_design.xml`, `themes.xml` và quy ước giao diện. Không có commit Account `3e87bde`. Android Groups dùng dữ liệu mẫu. |
-| `integration/thanh-nam-account-3.3` · gốc tích hợp `ffb7edc` | Worktree `.worktrees/groups-account` trong thư mục dự án. Ghép riêng `origin/thanh-hai` tại `3e87bde` để thử Account với Groups. Các API dưới đây chỉ có trong worktree này. |
+| `integration/thanh-nam-account-3.3` · gốc tích hợp `ffb7edc` | Bản thử ghép riêng `origin/thanh-hai` tại `3e87bde` để kiểm tra Account với Groups. Các API dưới đây ban đầu chạy trên bản thử này. |
 
-Không push hoặc mở PR từ nhánh tích hợp khi Account chưa được review. Sau khi nhóm duyệt Account trên main, đối chiếu phiên bản đã duyệt với `3e87bde`, chuyển riêng phần thay đổi của Nam rồi chạy lại toàn bộ test. Không đóng gói `.worktrees`, database, bản sao, `.env`, thư mục build hoặc node_modules vào bài nộp.
+Sau khi Account vào `main` qua PR #3, Nam đã tách các thay đổi của Groups và trợ lý để ghép qua PR #5 từ `thanh-nam`. Xem [lịch sử tích hợp](handover.md#3-lịch-sử-đóng-góp-của-nam). Không đóng gói `.worktrees`, database, bản sao, `.env`, thư mục build hoặc node_modules vào bài nộp.
 
 ## Một server và một nguồn người dùng
 

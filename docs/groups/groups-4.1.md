@@ -4,7 +4,7 @@ Ngày 13/12/2026 · Nguyễn Thành Nam · `integration/thanh-nam-account-3.3`
 
 Bản tích hợp cục bộ dùng [backend chung](../../backend/README.md), [hợp đồng Groups 3.3](api-3.3.md) và [Android 3.4](android-3.4.md). API tra cứu dưới đây là **đề xuất chờ nhóm review**.
 
-## Đối chiếu sau fetch
+## Đối chiếu các nhánh ngày 13/12/2026
 
 | Nhánh | Kết quả |
 | --- | --- |
@@ -49,7 +49,7 @@ Ví dụ phản hồi khi có đúng một người có thể thêm
 
 Các bước bên dưới mô tả checkpoint 4.1 tại `f1800ae`. Script trong bản hiện tại đã chuyển sang [kiểm tra realtime 4.2](realtime-4.2.md) với hai máy ảo thử và có thay đổi kết nối mạng của máy B.
 
-Theo [hướng dẫn Android 3.4](android-3.4.md) để mở đúng worktree và khởi động server với SQLite thử riêng. Đăng ký hai tài khoản bằng hai số thử khác nhau. A tạo nhóm, mở thông tin, nhập đúng số B và kiểm tra tên trước khi thêm. B bấm làm mới trong Groups. A có thể đổi tên và xóa B, sau đó B làm mới để kiểm tra mất quyền. Không cần gọi PUT thủ công.
+Theo [mục 5 của bản bàn giao](handover.md#5-hướng-dẫn-chạy-lại) để khởi động server với SQLite thử riêng từ `backend/`. Đăng ký hai tài khoản bằng hai số thử khác nhau. A tạo nhóm, mở thông tin, nhập đúng số B và kiểm tra tên trước khi thêm. B bấm làm mới trong Groups. A có thể đổi tên và xóa B, sau đó B làm mới để kiểm tra mất quyền. Không cần gọi PUT thủ công.
 
 Để kiểm thử tự động, dùng hai máy ảo thử riêng đã khởi động, ở trạng thái chưa đăng nhập. Nếu chạy lại với database mới, đăng xuất phiên thử cũ trên từng máy trước khi chạy, kể cả khi Account đang hiện nút Thử lại. Script tự mở server cổng 8080, cần dừng server thủ công trước khi chạy. Thay mã thiết bị theo `adb devices`.
 
@@ -98,7 +98,7 @@ Các cảnh báo trước checkpoint 3.4 gồm 9 tài nguyên chung chưa dùng,
 - Backend thay `routes/groups.js`, `services/groups.js` và thêm `tests/group-lookup.test.js`. Không thay schema Account, Contacts hoặc Chat.
 - Android thêm `GroupCandidate`, `AddGroupMemberDialogFragment`, `GroupChatContract`, `dialog_add_group_member.xml`. Mở rộng `GroupApi`, `GroupsRepository`, `RoomGroupsRepository`, `GroupsViewModel`, `GroupInfoFragment`, layout chi tiết và chuỗi tiếng Anh, tiếng Việt.
 - Kiểm thử thay `LiveGroupsViewModelTest`, `GroupDeviceFlow` và `android/tools/verify-groups.cjs`. Không còn thao tác PUT trực tiếp từ mã kiểm thử để thêm B.
-- Cập nhật ngày 14/12/2026. Account đã vào main. Đề xuất mở nhánh riêng ở giai đoạn 4.1 đã được thay bằng [PR từ `thanh-nam`](handover.md) theo quy ước nhóm.
+- Cập nhật ngày 14/12/2026. Account đã vào `main` qua PR #3. Phần tra cứu và thêm thành viên đã vào `main` qua [PR #5 từ `thanh-nam`](https://github.com/giabao1176/StudyTalk/pull/5).
 
 ## Khai báo sử dụng AI
 

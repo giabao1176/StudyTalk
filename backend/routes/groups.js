@@ -1,4 +1,5 @@
 const express = require('express');
+const { authenticatedJson } = require('../middleware/require-user');
 const { createGroupService, GroupError, MAX_MEMBERS } = require('../services/groups');
 
 const uuidPattern = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
@@ -32,14 +33,14 @@ function pagination(query, allowType = false) {
     return { cursor: cursor === undefined ? '' : uuid(cursor), limit: Number(limit) };
 }
 
-function groupRouter(db, publish) {
+function groupRouter(db, authenticate, publish) {
     const groups = createGroupService(db, publish);
     const router = express.Router();
     router.use((req, res, next) => {
         res.set('Cache-Control', 'no-store');
         next();
     });
-    router.use(express.json({ limit: '16kb' }));
+    router.use(authenticatedJson(authenticate, '16kb'));
 
     router.post('/', (req, res) => {
         fields(req.body, ['type', 'name', 'memberIds']);

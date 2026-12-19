@@ -372,6 +372,17 @@ final class GroupDeviceFlow {
                     "Trái Đất tự quay quanh trục. Phần được Mặt Trời chiếu sáng là ban ngày.";
             test.runOnMainSync(() -> set(R.id.ai_input, question));
             click(R.id.ai_send);
+            if (task == R.id.ai_summarize) {
+                await("source changed, send locked", () -> text(R.id.ai_status, string(R.string.ai_source_changed))
+                        && visible(R.id.ai_retry) && !root().findViewById(R.id.ai_send).isEnabled()
+                        && text(R.id.ai_input, question));
+                evidence("ai-08-source-changed");
+                click(R.id.ai_retry);
+                await("reconfirmed mock, draft not sent", () -> text(R.id.ai_notice, string(R.string.ai_demo))
+                        && root().findViewById(R.id.ai_send).isEnabled() && text(R.id.ai_input, question)
+                        && !visible(R.id.ai_retry) && count(root(), R.id.ai_answer) == 1);
+                click(R.id.ai_send);
+            }
             await("mode saved", () -> text(R.id.ai_question, question) && !visible(R.id.ai_progress));
         }
         click(R.id.ai_back);
