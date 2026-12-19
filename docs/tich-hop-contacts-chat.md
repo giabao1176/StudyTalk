@@ -4,7 +4,7 @@
 
 - `main` tại `64bfb7e`: Account, Groups và trợ lý cá nhân; chưa có Contacts/DIRECT thật hoặc Chat văn bản thật.
 - `gia-huy`: tìm, thêm, xóa liên hệ và tạo/lấy hội thoại DIRECT qua backend SQLite, Android dùng Room theo tài khoản. Mở liên hệ hoặc hội thoại đã truyền ID sang `ChatFragment`, nhưng màn này còn là placeholder trên nhánh này.
-- `hieu-nhan` tại `f0d8eca`: Chat văn bản, lịch sử và realtime cho hội thoại đã tồn tại; chưa được ghép vào `gia-huy` hoặc `main`. Đọc `docs/chat-hieu-nhan.md` trên nhánh đó để biết hợp đồng và giới hạn.
+- `hieu-nhan` tại `901caac` (20/12): Chat văn bản, lịch sử và realtime cho hội thoại đã tồn tại; chưa được ghép vào `gia-huy` hoặc `main`. Commit của Huy bổ sung kiểm tra phiên khi gửi tin và làm mới danh sách khi có tin mới. Đọc `docs/chat-hieu-nhan.md` trên nhánh đó để biết hợp đồng và giới hạn.
 - `thanh-nam` tại `42becdb`: PR #7 về phiên, điều hướng nhóm và lịch sử AI. Không mặc định coi PR đã merge.
 
 Lần kiểm tra độc lập ngày 18/12: PR #7 tại `42becdb` đạt 49/49 test backend và `testDebugUnitTest lintDebug assembleDebug`; chưa chạy lại kiểm thử giao diện trên thiết bị. GitHub chưa ghi nhận review chính thức tại thời điểm kiểm tra. Khi ghép với `gia-huy` có xung đột trong `README.md`, `backend/server.js` và `docs/api-contract.md`; đặc biệt giữ cả router Contacts/DIRECT và chữ ký router Groups của PR #7.
@@ -27,10 +27,10 @@ Ngày 18/12/2026 đã chạy `node tools/verify-contacts.cjs emulator-5858 --dis
 
 ### Kiểm tra thu hồi phiên khi nhận nội dung
 
-Khi ghép thử với Chat `f0d8eca`, test mới tái hiện được lỗi: phiên bị thu hồi trong lúc server nhận JSON nhưng API gửi tin vẫn trả `201` và lưu tin. Test kỳ vọng `401` và không lưu tin. Bản gốc của Nhân chưa được sửa bởi thay đổi trong PR của Huy. Các API Contacts và DIRECT của Huy đã được sửa để xác thực lại sau khi đọc JSON.
+Khi ghép thử với Chat `f0d8eca`, test mới tái hiện được lỗi: phiên bị thu hồi trong lúc server nhận JSON nhưng API gửi tin vẫn trả `201` và lưu tin. Test kỳ vọng `401` và không lưu tin. Các API Contacts và DIRECT của Huy đã được sửa để xác thực lại sau khi đọc JSON.
 
-Trong bản ghép thử, sửa có kiểm chứng cho Chat là truyền `account.authenticate` vào `messageRouter` và đặt `requireUser(authenticate)` **sau** `express.json(...)` trên route gửi tin (vẫn giữ kiểm tra trước khi đọc body). Sau chỉnh sửa thử này, toàn bộ 59 test backend của bản ghép đạt, bao gồm cả test thu hồi phiên. Khi tích hợp thực tế, áp dụng tương thích với `authenticatedJson` của PR #7 nếu PR đó đã được merge, rồi chạy lại toàn bộ test. Chưa áp dụng bản sửa thử vào nhánh `hieu-nhan`.
+Ngày 20/12, commit `901caac` đã áp dụng sửa này lên `hieu-nhan`: truyền `account.authenticate` vào `messageRouter` và đặt `requireUser(authenticate)` **sau** `express.json(...)` trên route gửi tin (vẫn giữ kiểm tra trước khi đọc body). Nhánh Chat đạt 49 test backend và Android unit test/lint/build; bản ghép thử đạt 60 test backend. Khi tích hợp chính thức cần xử lý tương thích với `authenticatedJson` của PR #7 và chạy lại toàn bộ test.
 
 ### Cập nhật danh sách khi nhận tin mới
 
-Rà mã `hieu-nhan` tại `f0d8eca`: `ChatFragment` chỉ gọi `model.load(false)` cho sự kiện `chat.message` khi ID sự kiện bằng `model.id`. Khi đang xem danh sách (ID hiện tại là `null`), điều kiện này bỏ qua tin mới, nên một DIRECT mới có thể không xuất hiện cho đến khi người dùng tự làm mới hoặc socket kết nối lại. Khi tích hợp, cân nhắc tải lại danh sách nếu `model.id == null`, đồng thời vẫn tải phòng đang mở nếu ID khớp. Cần kiểm thử hai tài khoản và kiểm soát tải lặp; nhận định này dựa trên đọc mã, chưa kiểm thử trên thiết bị.
+Ở `f0d8eca`, danh sách hội thoại bỏ qua sự kiện `chat.message` khi không có phòng nào đang mở. Commit `901caac` trên `hieu-nhan` đã sửa để tải lại danh sách trong trường hợp này, hoặc tải lại phòng hiện tại nếu ID khớp; có unit test cho việc định tuyến. Chưa kiểm thử trường hợp danh sách trên thiết bị.
