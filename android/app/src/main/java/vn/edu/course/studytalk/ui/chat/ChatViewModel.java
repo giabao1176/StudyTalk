@@ -43,6 +43,10 @@ public final class ChatViewModel extends AndroidViewModel {
 
     public ChatViewModel(Application app) { super(app); }
 
+    static boolean shouldRefreshForMessage(String currentRoom, String eventRoom) {
+        return eventRoom != null && (currentRoom == null || currentRoom.equals(eventRoom));
+    }
+
     void session(boolean allowed, String argument) {
         if (active == allowed && state.getValue() != null) return;
         active = allowed;

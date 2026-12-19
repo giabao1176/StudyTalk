@@ -13,6 +13,24 @@ async function group(call, owner, memberIds = []) {
     return result.id;
 }
 
+test('revocation during JSON upload prevents saving a chat message', async t => {
+    const settings = testSettings(t);
+    await withServer(settings, async (call, base, server) => {
+        const a = await register(call, 1);
+        const id = await group(call, a);
+        const db = new DatabaseSync(settings.databasePath);
+        try {
+            server.prependOnceListener('request', req => {
+                req.once('data', () => db.prepare('DELETE FROM account_sessions WHERE userId = ?').run(a.user.id));
+            });
+            await call('POST', path(id), 401, a.token, draft('Should not be saved'));
+            assert.equal(db.prepare('SELECT count(*) n FROM messages').get().n, 0);
+        } finally {
+            db.close();
+        }
+    });
+});
+
 test('two accounts exchange text, retries are unique, revocation also blocks replay', async t => {
     const settings = testSettings(t);
     const saved = await withServer(settings, async call => {

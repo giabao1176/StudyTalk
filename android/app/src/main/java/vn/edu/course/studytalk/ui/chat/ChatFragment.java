@@ -73,7 +73,7 @@ public final class ChatFragment extends Fragment {
             if (state.rejected) account.recheckSession();
         });
         realtime.chat().observe(getViewLifecycleOwner(), id -> {
-            if (id != null && id.equals(model.id)) model.load(false);
+            if (ChatViewModel.shouldRefreshForMessage(model.id, id)) model.load(false);
         });
         realtime.removed().observe(getViewLifecycleOwner(), model::removed);
         realtime.state().observe(getViewLifecycleOwner(), status -> {

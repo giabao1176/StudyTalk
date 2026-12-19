@@ -24,7 +24,7 @@ async function startServer({ host, port, databasePath, jwtSecret = randomBytes(3
         const server = http.createServer(app);
         const publish = attachRealtime(server, db, account.authenticate, heartbeatMs);
         app.use(['/api/chat', '/api/conversations'], requireUser(account.authenticate));
-        app.use('/api', messageRouter(db, publish));
+        app.use('/api', messageRouter(db, publish, account.authenticate));
         app.use('/api/conversations', groupRouter(db, publish));
         app.use('/api/ai', requireUser(account.authenticate),
             assistantRouter(db, account.authenticate, aiProvider, aiTimeoutMs));

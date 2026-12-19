@@ -44,6 +44,8 @@ Sau khi giao dịch thành công, WebSocket dùng chung gửi `{"version":1,"typ
 
 ## Kiểm chứng
 
+Ngày 20/12/2026, Gia Huy dùng Codex hỗ trợ sửa hai điểm: server xác thực lại sau khi đọc nội dung tin để từ chối phiên đã bị thu hồi; màn danh sách hội thoại tải lại khi nhận `chat.message`. Đã bổ sung test hồi quy cho hai tình huống. Các thay đổi cần Nhân review cùng phần Chat trước khi tích hợp.
+
 - Backend trên Node.js 24.24.0, chạy `node --test account/account.test.cjs tests/*.test.js` trong `backend`. Đạt 48/48, gồm hai tài khoản, quyền sau khi xóa thành viên, DIRECT, gửi trùng, tải trang, khởi động lại và thông báo WebSocket.
 - Android chạy `gradlew.bat testDebugUnitTest lintDebug assembleDebug` trong `android`. Đạt 73/73 unit test. Lint có 0 lỗi và 22 cảnh báo trong các tệp ngoài Chat. APK debug biên dịch thành công.
 - [Ảnh giao diện với dữ liệu mẫu](giao-dien/chat-robolectric.png) dựng bằng Robolectric 4.16.1, API 35, tiếng Việt, 360 × 740 dp. Bài kiểm tra tạm mở tab Chat, hiển thị tin mẫu và xác nhận có nút gửi lại. Không thêm Robolectric làm phụ thuộc của dự án. Ảnh không chứng minh việc truyền tin giữa thiết bị.

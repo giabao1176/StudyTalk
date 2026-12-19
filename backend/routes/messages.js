@@ -1,5 +1,6 @@
 const express = require('express');
 const { messageService, ChatError } = require('../services/messages');
+const { requireUser } = require('../middleware/require-user');
 
 function check(condition) {
     if (!condition) throw new ChatError(400, 'INVALID_INPUT');
@@ -17,7 +18,7 @@ function limit(query, key) {
     return Number(value);
 }
 
-function messageRouter(db, publish) {
+function messageRouter(db, publish, authenticate) {
     const service = messageService(db, publish);
     const router = express.Router();
     router.use((req, res, next) => {
@@ -36,7 +37,8 @@ function messageRouter(db, publish) {
         res.json(service.read(req.auth.userId, uuid(req.params.id), before, limit(req.query, 'before')));
     });
 
-    router.post(path, express.json({ limit: '32kb' }), (req, res) => {
+    // A session can be revoked while the request body is arriving.
+    router.post(path, express.json({ limit: '32kb' }), requireUser(authenticate), (req, res) => {
         check(!Object.keys(req.query).length && req.body && req.body.type === 'TEXT');
         check(Object.keys(req.body).every(k => ['clientMessageId', 'type', 'body'].includes(k)));
         const { body, clientMessageId } = req.body;
