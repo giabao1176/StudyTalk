@@ -1,5 +1,7 @@
 # Danh bạ và Hội thoại riêng — Đặng Gia Huy
 
+> Cập nhật 20/12/2026: Chat văn bản đã vào `main` qua PR #10. Danh bạ mở DIRECT thật và tự làm mới khi quay lại màn hình. Kiểm thử một máy ảo và client HTTP đạt; hai thiết bị Android đồng thời, Room Outbox bền vững và đa phương tiện vẫn chưa hoàn thành. Xem [dữ liệu demo](du-lieu-demo.md).
+
 > Cập nhật 18/12/2026: nhánh `hieu-nhan` có Chat văn bản thật tại `f0d8eca`, nhưng chưa được tích hợp vào nhánh này hoặc `main`. Tạo được hội thoại riêng chưa đồng nghĩa với gửi tin được. Xem [hướng dẫn tích hợp](tich-hop-contacts-chat.md).
 
 ## Đã thực hiện (dữ liệu thật kết nối Backend + Room)
@@ -17,7 +19,7 @@
 
 ## Phần còn chờ tích hợp với nhóm
 
-1. **Tích hợp màn Chat của Hiếu Nhân**: `ContactsFragment` và `ConversationListDialogFragment` đã truyền `conversationId` thật (`DIRECT`) sang `ChatFragment` qua `GroupChatContract`. Trên nhánh này Chat vẫn là placeholder; chỉ có thể gửi tin sau khi tích hợp và kiểm tra Chat thật của Nhân.
+1. **Hoàn thiện kiểm tra tích hợp màn Chat của Hiếu Nhân**: `ContactsFragment` và `ConversationListDialogFragment` truyền `conversationId` thật (`DIRECT`) sang `ChatFragment` qua `GroupChatContract`. Chat văn bản đã tích hợp; tiếp tục kiểm tra hai thiết bị và các trường hợp mất mạng.
 2. **Thống nhất hợp đồng mở rộng trong `docs/api-contract.md`**: Chờ Hải, Nam và Nhân review phần Danh bạ/`DIRECT` đã triển khai và chốt phần Chat/`messages`/`chat.*` cùng AI trong hội thoại.
 3. **Kiểm thử giao diện hai máy ảo với backend thật**: Các file `SampleContactRepository` và `SampleConversationRepository` vẫn được giữ lại tạm để đối chiếu; cần chạy kiểm thử hai tài khoản thật trên thiết bị khi ghép cùng Chat.
 

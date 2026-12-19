@@ -1,5 +1,7 @@
 # StudyTalk · Backend tích hợp Account, Groups và trợ lý học tập
 
+Để tạo bộ dữ liệu thử riêng cho cả nhóm, xem [hướng dẫn dữ liệu demo](../docs/du-lieu-demo.md). Công cụ tạo file mới, không tự sửa database hiện có.
+
 Từ [Groups 4.2](../docs/groups/realtime-4.2.md), chạy `npm.cmd ci` để cài cả `ws`. Cùng HTTP server nhận upgrade tại `/api/realtime`. Chỉ gửi JWT trong header Authorization. Khi triển khai phải dùng HTTPS/WSS. Xem [hợp đồng sự kiện](../docs/api-contract.md) và [test WebSocket](tests/realtime.test.js).
 
 Trên `thanh-nam`, Express dùng nguyên module `accountApi` của Thanh Hải đã vào `main` qua PR #3. Xem [hợp đồng Groups](../docs/groups/api-3.3.md), [tra cứu thành viên](../docs/groups/groups-4.1.md) và [bàn giao hiện tại](../docs/groups/handover.md).
