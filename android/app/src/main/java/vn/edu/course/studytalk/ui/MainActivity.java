@@ -82,6 +82,10 @@ public class MainActivity extends AppCompatActivity {
                  previous == AccountViewModel.Session.SIGNED_OUT || previous == AccountViewModel.Session.REJECTED);
     }
 
+    public void openContacts() {
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_contacts);
+    }
+
     @Override protected void onStart() {
         super.onStart();
         realtime.setActive(account.session().getValue().allowsData());

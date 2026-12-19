@@ -20,6 +20,7 @@ import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.databinding.FragmentChatBinding;
 import vn.edu.course.studytalk.ui.account.AccountViewModel;
+import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
 
@@ -52,6 +53,15 @@ public final class ChatFragment extends Fragment {
         binding.chatBack.setOnClickListener(v -> back.handleOnBackPressed());
         binding.chatRefresh.setOnClickListener(v -> model.load(false));
         binding.chatOlder.setOnClickListener(v -> model.load(true));
+        binding.chatNew.setOnClickListener(v -> ((MainActivity) requireActivity()).openContacts());
+        binding.chatSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable text) {
+                model.search = text.toString();
+                render();
+            }
+        });
         binding.chatInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -101,6 +111,10 @@ public final class ChatFragment extends Fragment {
 
     private void render() {
         boolean inRoom = model.id != null;
+        binding.chatHomeControls.setVisibility(inRoom ? View.GONE : View.VISIBLE);
+        binding.chatNew.setEnabled(model.active);
+        binding.chatSearch.setEnabled(model.active);
+        if (!model.search.contentEquals(binding.chatSearch.getText())) binding.chatSearch.setText(model.search);
         binding.chatBack.setVisibility(back.isEnabled() ? View.VISIBLE : View.GONE);
         binding.chatTitle.setText(model.title != null ? model.title :
                 getString(inRoom ? R.string.nav_chat : R.string.chat_title));
@@ -118,7 +132,8 @@ public final class ChatFragment extends Fragment {
         int notice = model.notice;
         if (notice == 0 && disconnected && model.active) notice = R.string.chat_offline;
         if (notice == 0 && !model.loading && rows.isEmpty()) {
-            notice = inRoom ? R.string.chat_empty : R.string.chat_no_rooms;
+            notice = inRoom ? R.string.chat_empty : model.rooms.isEmpty()
+                    ? R.string.chat_no_rooms : R.string.chat_no_matches;
         }
         binding.chatNotice.setVisibility(notice == 0 ? View.GONE : View.VISIBLE);
         if (notice != 0) binding.chatNotice.setText(notice);

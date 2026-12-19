@@ -143,6 +143,16 @@ final class ContactsDeviceFlow {
                         && enabled(R.id.contact_open));
                 click(R.id.contact_open);
                 await("Alice receives Bob reply", () -> hasText(root(), chatId("message_body"), "Hello Alice"));
+                click(R.id.nav_chat);
+                await("conversation preview", () -> hasText(root(), chatId("message_body"), "Bob")
+                        && hasText(root(), chatId("message_meta"), "Hello Alice"));
+                test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.chat_search)).setText("no-match-fixture"));
+                await("search with no results", () -> text(R.id.chat_notice).equals(
+                        activity.getString(R.string.chat_no_matches)));
+                test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.chat_search)).setText("bob"));
+                await("search finds Bob", () -> hasText(root(), chatId("message_body"), "Bob"));
+                click(R.id.chat_new);
+                await("new conversation opens contacts", () -> visible(R.id.button_search));
             }
         } finally {
             test.runOnMainSync(activity::finish);
