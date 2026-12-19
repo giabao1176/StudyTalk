@@ -22,6 +22,8 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private AccountViewModel account;
     private GroupRealtimeViewModel realtime;
+    private AccountViewModel.Session previousSession;
+    private boolean preserveNavigation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,13 +33,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         ViewModelProvider models = new ViewModelProvider(this);
         account = models.get(AccountViewModel.class);
+        preserveNavigation = savedInstanceState != null;
         realtime = models.get(GroupRealtimeViewModel.class);
         ContactsViewModel contacts = ContactsViewModel.from(this);
         realtime.onRejected(account::recheckSession);
-        account.session().observe(this, session -> {
-            contacts.onSessionChanged(session);
-            realtime.setActive(session.allowsData());
-        });
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -66,6 +65,21 @@ public class MainActivity extends AppCompatActivity {
                         .replace(R.id.fragment_container, new AccountFragment()).commit();
             }
         }
+        account.session().observe(this, session -> {
+            contacts.onSessionChanged(session);
+            realtime.setActive(session.allowsData());
+            if (!preserveNavigation && shouldOpenChat(previousSession, session)) {
+                binding.bottomNavigation.setSelectedItemId(R.id.nav_chat);
+            }
+            previousSession = session;
+            if (session != AccountViewModel.Session.CHECKING) preserveNavigation = false;
+        });
+    }
+
+    static boolean shouldOpenChat(AccountViewModel.Session previous, AccountViewModel.Session current) {
+        return current == AccountViewModel.Session.VALID &&
+                (previous == null || previous == AccountViewModel.Session.CHECKING ||
+                 previous == AccountViewModel.Session.SIGNED_OUT || previous == AccountViewModel.Session.REJECTED);
     }
 
     @Override protected void onStart() {
