@@ -6,6 +6,32 @@ const { accountApi } = require('../account/server.cjs');
 const { requireUser } = require('../middleware/require-user');
 const { testSettings, testUser, withServer } = require('./http');
 
+for (const route of ['/conversations', '/ai/questions']) {
+    test('logout while reading JSON prevents side effects on ' + route, async t => {
+        const settings = testSettings(t);
+        let calls = 0;
+        settings.aiProvider = { source: 'mock', answer: () => { calls++; return 'fixture'; } };
+        await withServer(settings, async (call, base, server) => {
+            const { token } = await call('POST', '/account/register', 201, null, testUser(1, 'An'));
+            const db = new DatabaseSync(settings.databasePath);
+            try {
+                // Simulate logout in the disposable fixture after headers, before JSON is complete.
+                server.prependOnceListener('request', req => {
+                    req.once('data', () => db.exec('DELETE FROM account_sessions'));
+                });
+                const body = route === '/conversations' ? { type: 'GROUP', name: 'Java' }
+                    : { mode: 'quiz', question: 'Room', requestId: randomUUID() };
+                await call('POST', route, 401, token, body);
+                assert.equal(calls, 0);
+                assert.equal(db.prepare('SELECT count(*) n FROM conversations').get().n, 0);
+                assert.equal(db.prepare('SELECT count(*) n FROM ai_history').get().n, 0);
+            } finally {
+                db.close();
+            }
+        });
+    });
+}
+
 // Exercise the Express adapter against the same on-disk Account sessions as the HTTP server.
 function verify(guard, token, expectedId) {
     const req = { get: () => 'Bearer ' + token };

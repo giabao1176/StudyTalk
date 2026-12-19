@@ -1,6 +1,6 @@
 # Sổ ôn bảo vệ StudyTalk của Nguyễn Thành Nam
 
-**Mốc mã nguồn** — `0493394` trên `thanh-nam` ngày 14/12/2026, gồm bản sửa phiên `2a7f51a` tương ứng `89b9fea`. Xem [bàn giao và kịch bản chạy](handover.md). Khi trình bày, phân biệt những gì nhóm đã đưa vào main, những gì chạy ở bản tích hợp và những gì đang đề xuất.
+**Mốc mã nguồn ngày 16/12/2026.** PR #5 đã vào `main` tại `64bfb7e`. Commit `0d9d0bd` trên `thanh-nam` chỉ đổi tài liệu. Xem [bản sửa và kiểm thử giai đoạn 9](phase-9.md), [bàn giao](handover.md) và [điều kiện ghép Chat](../api-contract.md#điểm-nối-groups-với-chat-và-outbox).
 
 ## 1. Bài trình bày khoảng một phút
 
@@ -23,13 +23,24 @@
 
 ## 3. Các khái niệm cần hiểu qua mã thật
 
+### Các lớp Java nên mở khi trình bày
+
+| Câu chuyện demo | Lớp và phương thức cần chỉ ra |
+| --- | --- |
+| Hai nhóm trùng tên | `GroupListAdapter` trả ID khi chọn dòng. `GroupChatContract.arguments()` đóng gói UUID. `GroupInfoFragment` đọc ID, quan sát nhóm và thành viên theo vòng đời view. Đây là màn chi tiết nhóm. |
+| Thêm thành viên | `AddGroupMemberDialogFragment` nhận số và yêu cầu xác nhận. `GroupsViewModel.lookup()` và `addCandidate()` kiểm tra quyền trên giao diện. `GroupApi` khai báo HTTP, `RoomGroupsRepository` xác minh phiên và ghi cache. |
+| Dữ liệu cục bộ | `GroupDatabase` mở Room. `GroupDao.replaceGroups()` đối chiếu danh sách theo tài khoản. `replaceDetail()` thay nhóm và thành viên trong một giao dịch. `GroupConversation` và `GroupMembership` là hai entity. |
+| Mất mạng | `GroupRealtimeViewModel` giữ kết nối theo Activity. `GroupRealtime` xử lý sự kiện và thời gian chờ. `RoomGroupsRepository.synchronize()` đọc lại REST sau reconnect. |
+| Thu hồi phiên | `SessionStore` bảo vệ token. `AccountViewModel.recheckSession()` yêu cầu xác minh lại. `GroupsViewModel.sessionEnded()` tháo nguồn dữ liệu. `AssistantViewModel` hủy yêu cầu và xóa trạng thái hiển thị. |
+| Trợ lý | `AssistantFragment` hiển thị nguồn. `AssistantViewModel` quản lý bản nháp, chế độ và lần thử. `RestAssistantRepository` gửi qua backend. `AnswerAdapter` ghi rõ nguồn từng câu trả lời. |
+
 ### MVVM, ViewModel, LiveData và Repository
 
 - **View** gồm Fragment và XML. View Binding giúp truy cập đúng loại view. Quan sát qua `getViewLifecycleOwner()` để ngừng cập nhật khi view bị hủy. Màn hình có binding dạng trường phải thả tham chiếu và tháo adapter trong `onDestroyView()`.
 - **ViewModel** giữ trạng thái như LOADING, READY, OFFLINE, bản nháp và ứng viên đang chọn. Khi xoay máy, Android có thể tạo lại view trong khi ViewModel cùng phạm vi vẫn còn. Khi tiến trình bị hệ điều hành kết thúc, dữ liệu chỉ trong ViewModel có thể mất.
 - **LiveData** báo thay đổi cho observer đang hoạt động. Groups dùng MediatorLiveData để thay nguồn Room theo tài khoản và nhóm, gỡ nguồn cũ khi chuyển phiên. Một số trạng thái AI được giữ trong ViewModel và hiển thị lại khi LiveData báo thay đổi.
 - **Repository** quyết định lúc đọc mạng, lúc ghi Room, cách xử lý lỗi. Network và truy vấn chặn chạy ngoài luồng UI. Groups tuần tự hóa REST, callback WebSocket và ghi Room. Cách này giảm nguy cơ GET cũ ghi đè kết quả mới nhưng một yêu cầu chậm có thể làm các yêu cầu sau phải đợi.
-- **Chống kết quả đến muộn** — `generation` tăng khi tác vụ bị thay thế hoặc phiên kết thúc. Tác vụ mang một số thứ tự. Nếu khác số hiện tại, ViewModel bỏ qua nó ở hàng đợi hoặc lúc trả kết quả. Repository còn đối chiếu token để phát hiện cả trường hợp đăng nhập lại cùng tài khoản. Việc hủy callback không tự hoàn tác một giao dịch mà server đã lưu.
+- **Chống kết quả đến muộn.** `generation` giúp bỏ kết quả của lần tải đã bị thay thế. Riêng với 401, `GroupsViewModel` so sánh `sessionGeneration`. Dù người dùng chuyển sang nhóm khác, 401 vẫn khóa phiên hiện tại. Đăng xuất hoặc hủy ViewModel làm mất hiệu lực callback cũ, kể cả khi đăng nhập lại cùng tài khoản. Repository còn đối chiếu token của yêu cầu với phiên hiện tại. Bỏ qua callback không tự hoàn tác giao dịch mà server đã lưu.
 
 ### REST, Retrofit, OkHttp và Gson
 
@@ -107,7 +118,11 @@ Khi tạo nhóm, `BEGIN IMMEDIATE` mở transaction ghi. Server thêm Conversati
 | Nếu bấm xóa lịch sử khi AI đang chờ ở thiết bị khác? | DELETE lọc theo tài khoản, xóa các trang và hủy yêu cầu chờ trong tiến trình. Dữ liệu từng sao chép ra clipboard không bị xóa theo. |
 | Tại sao không gọi OpenAI trực tiếp từ APK? | Khóa dự án trong APK có thể bị lấy ra. Gọi qua server cho phép kiểm tra JWT, giới hạn lượt, lọc dữ liệu và chuẩn hóa lỗi. |
 | Mock chứng minh được gì? | Kiểm chứng hợp đồng HTTP, trạng thái UI, lịch sử, phân quyền, lỗi và thử lại. Chưa chứng minh độ chính xác nội dung, chi phí hay độ trễ thật. |
-| Phần nào em làm và phần nào em dùng lại? | Em phụ trách Groups, đồng bộ, trợ lý, kiểm thử và tài liệu. Dùng lại Account của Hải, tài nguyên Auralis của Huy. Hai điểm nối phiên do em bổ sung đang chờ review. Contacts, Chat và WorkManager ngoài phần bàn giao. |
+| Vì sao kiểm tra phiên sau khi đã nhận JSON? | Khi máy chủ đợi dữ liệu, người dùng có thể đăng xuất. Kiểm tra lại trước khi ghi hoặc gọi AI ngăn yêu cầu cũ tiếp tục. Với AI còn phải xác minh phiên sau khi chờ nhà cung cấp, kể cả khi họ báo lỗi. |
+| Nếu gửi từ bản demo mà server chuyển sang OpenAI thì sao? | Server từ chối nguồn không khớp. Android giữ bản nháp và bỏ nguồn cũ. Thử lại chỉ đọc lịch sử. Người dùng cần xem nguồn mới rồi chủ động gửi. |
+| Lỗi mạng sau khi AI đã lưu đáp án có tạo bản sao không? | Khi bản ghi còn tồn tại, gửi lại cùng tài khoản, nội dung và requestId sẽ nhận lại bản cũ. Nếu đã tải lịch sử có câu trả lời mới hơn từ máy khác, ViewModel giữ nguyên trang đó. Không thể cam kết nhà cung cấp chỉ tính phí một lần khi chưa lưu được kết quả. |
+| Tại sao đã có bảng messages mà chưa viết Worker? | Ràng buộc duy nhất chỉ ngăn trùng hàng SQLite. Nhân và Nam còn cần chốt phản hồi khi thử lại, quyền, thứ tự tin, phân vùng Room và chính sách đăng xuất. Chưa có API Chat để Worker gọi. |
+| Phần nào em làm và phần nào em dùng lại? | Em phụ trách Groups, đồng bộ nhóm, trợ lý, kiểm thử và tài liệu. Dùng lại Account của Hải và tài nguyên Auralis của Huy. Điểm nối phiên đi cùng PR #5. Contacts và Chat thuộc phần khác. Em sẽ phối hợp với Nhân về gửi lại khi có hợp đồng tin nhắn. |
 
 ## 5. Kịch bản demo tự luyện
 

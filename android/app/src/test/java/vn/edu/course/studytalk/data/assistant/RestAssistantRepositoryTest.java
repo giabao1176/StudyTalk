@@ -15,6 +15,30 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import static org.junit.Assert.*;
 
 public class RestAssistantRepositoryTest {
+    @Test public void changedOrDisabledSourceRequiresFreshHistoryBeforeAnotherPost() throws Exception {
+        for (String error : new String[]{"AI_SOURCE_CHANGED", "AI_DISABLED"}) {
+            int status = error.equals("AI_DISABLED") ? 503 : 409;
+            java.util.concurrent.atomic.AtomicInteger posts = new java.util.concurrent.atomic.AtomicInteger();
+            OkHttpClient client = new OkHttpClient.Builder().addInterceptor(chain -> {
+                boolean get = chain.request().method().equals("GET");
+                if (!get) posts.incrementAndGet();
+                String json = get ? "{\"source\":\"mock\",\"items\":[]}"
+                        : "{\"error\":{\"code\":\"" + error + "\"}}";
+                return new Response.Builder().protocol(Protocol.HTTP_1_1).request(chain.request()).message("fixture")
+                        .code(get ? 200 : status).body(ResponseBody.create(MediaType.get("application/json"), json)).build();
+            }).build();
+            RestAssistantRepository.Api api = new Retrofit.Builder().baseUrl("https://localhost/").client(client)
+                    .addConverterFactory(GsonConverterFactory.create()).build().create(RestAssistantRepository.Api.class);
+            String token = UUID.randomUUID().toString();
+            RestAssistantRepository repo = new RestAssistantRepository(() -> token, api);
+            AssistantRepository.Question q = new AssistantRepository.Question("quiz", "Java", UUID.randomUUID().toString());
+            repo.history(null);
+            assertEquals(status, assertThrows(AssistantRepository.Failure.class, () -> repo.ask(q)).code);
+            assertThrows(AssistantRepository.Failure.class, () -> repo.ask(q));
+            assertEquals(1, posts.get());
+        }
+    }
+
     @Test public void paidSourceMustComeFromHistoryAndBeSentExplicitly() throws Exception {
         OkHttpClient client = new OkHttpClient.Builder().addInterceptor(chain -> {
             boolean history = chain.request().method().equals("GET");

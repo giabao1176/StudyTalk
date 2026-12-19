@@ -4,6 +4,8 @@ StudyTalk dùng Java trên Android. Groups, trợ lý học tập, danh bạ và
 
 ## Chạy Groups và AI trên nhánh `thanh-nam`
 
+PR [#5](https://github.com/giabao1176/StudyTalk/pull/5) đã vào `main` tại `64bfb7e`. Nam làm việc trên `thanh-nam` ở thư mục gốc StudyTalk. Mở `android/` bằng Android Studio và chạy máy chủ từ `backend/` trong cùng bản mã theo [hướng dẫn chạy thử](docs/groups/handover.md#5-hướng-dẫn-chạy-lại). Các nhánh tích hợp trong báo cáo giai đoạn 3–7 chỉ ghi lại lịch sử thử nghiệm.
+
 Dùng một [backend Express](backend/README.md) cho Account, Groups, đồng bộ WebSocket và trợ lý. Không chạy thêm server Account riêng trên cùng cổng. Bắt đầu với SQLite thử và MockAiProvider. Xem [bàn giao, kết quả kiểm thử và ảnh](docs/groups/handover.md) cùng [hợp đồng API](docs/api-contract.md). Trợ lý đã kiểm thử bằng phản hồi mô phỏng. Chưa gọi OpenAI thật.
 
 ## Mở bằng Android Studio
@@ -44,12 +46,13 @@ Trong `data/`, `ScreenRepository` là hợp đồng và `SampleScreenRepository`
 
 ## Công nghệ và phạm vi tích hợp
 
-Trạng thái ngày 14/12/2026 trên `thanh-nam`, dựa trên `main` tại `671477b`. Bản này cập nhật định hướng công nghệ của Thành Nam tại `b022b1e` theo mã đã chạy. Xem [phân công](docs/phan-cong.md) và [các phần cần review](docs/groups/handover.md).
+Trạng thái ngày 14/12/2026 tại `64bfb7e`. Bản này cập nhật định hướng công nghệ của Thành Nam tại `b022b1e` theo mã đã chạy. Xem [phân công](docs/phan-cong.md) và [bàn giao](docs/groups/handover.md).
 
 | Thành phần | Đã triển khai trên nhánh này |
 | --- | --- |
 | Android | Java, XML, Material 3, View Binding, FragmentManager và RecyclerView. Giữ AGP 9.0.1, Gradle 9.1.0, minSdk 26, compileSdk và targetSdk 36. |
 | Dữ liệu | ViewModel và LiveData giữ trạng thái màn hình. Repository gọi REST qua Retrofit, OkHttp và Gson. Room 2.8.4 lưu nhóm, thành viên, danh bạ và hội thoại riêng theo tài khoản trên nhánh này. |
+
 | Backend | Một server Node.js, Express 5 và SQLite (`node:sqlite`) dùng chung module Account của Hải. Debug trên emulator gọi `http://10.0.2.2:8080/`. Xem [cấu hình](backend/README.md). |
 | Phiên và AI | Server xác thực JWT Bearer và phiên SQLite. Android bảo vệ token bằng AES-GCM với khóa trong Android Keystore. Trợ lý chạy qua backend, mặc định tắt. Test dùng mock. |
 | Đồng bộ nhóm | `ws` phía server và WebSocket của OkHttp báo thay đổi. Sau khi kết nối lại, Android đọc đủ các trang REST để cập nhật Room. |
@@ -69,4 +72,4 @@ Tiêu đề commit và PR: `[dd/mm/yyyy] - Author - Action - Description`. Ví d
 
 **Khai báo dùng AI:** khung Android, các file hướng dẫn và quy tắc trong phiên bản khởi đầu được tạo với sự hỗ trợ của Codex. Nhóm cần xem lại, hiểu, tự kiểm tra, điều chỉnh và cập nhật việc sử dụng AI khi phát triển/nộp bài theo quy định môn học.
 
-Nguyễn Thành Nam sử dụng Codex để hỗ trợ triển khai và kiểm thử Groups, đồng bộ nhóm, trợ lý học tập và tài liệu bàn giao. Xem phạm vi đóng góp trong [báo cáo bàn giao](docs/groups/handover.md).
+Nguyễn Thành Nam sử dụng Codex để hỗ trợ triển khai và kiểm thử Groups, đồng bộ nhóm và trợ lý học tập. Codex cũng hỗ trợ đối chiếu lịch sử Git và cập nhật tài liệu bàn giao. Xem phạm vi đóng góp trong [báo cáo bàn giao](docs/groups/handover.md).

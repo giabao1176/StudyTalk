@@ -2,11 +2,15 @@ package vn.edu.course.studytalk.data.assistant;
 
 import android.content.Context;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
+
 import java.io.IOException;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -72,6 +76,32 @@ public final class RestAssistantRepository implements AssistantRepository {
         }
     }
 
+    private static final class ErrorEnvelope {
+        ErrorDetail error;
+    }
+
+    private static final class ErrorDetail {
+        String code;
+    }
+
+    private Failure failure(Response<?> response) {
+        int status = response.code();
+        try (ResponseBody body = response.errorBody()) {
+            if (body != null && (status == 409 || status == 503)) {
+                ErrorEnvelope data = new Gson().fromJson(body.charStream(), ErrorEnvelope.class);
+                if (data != null && data.error != null && ("AI_SOURCE_CHANGED".equals(data.error.code)
+                        || "AI_DISABLED".equals(data.error.code))) {
+                    source = null;
+                    return new SourceChanged(status);
+                }
+            }
+        } catch (JsonParseException malformed) {
+            // A proxy may return non-JSON. Use only the status, never display the raw body.
+            return new Failure(status);
+        }
+        return new Failure(status);
+    }
+
     private <T> T execute(Call<T> call, int expected) throws IOException {
         synchronized (this) {
             if (closed) throw new Failure(401);
@@ -79,8 +109,7 @@ public final class RestAssistantRepository implements AssistantRepository {
         }
         try {
             Response<T> response = call.execute();
-            if (response.errorBody() != null) response.errorBody().close();
-            if (!response.isSuccessful()) throw new Failure(response.code());
+            if (!response.isSuccessful()) throw failure(response);
             if (expected == 204 ? response.code() != 204 : response.body() == null) throw new Failure(502);
             return response.body();
         } finally {

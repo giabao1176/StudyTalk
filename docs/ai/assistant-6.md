@@ -1,5 +1,7 @@
 # Trợ lý học tập · Giai đoạn 6
 
+> **Cập nhật ngày 16/12/2026.** Các mốc nhánh và ảnh bên dưới thuộc giai đoạn 6. Xem [cách chạy với mock](../groups/handover.md#demo-thủ-công-miễn-phí) và [xử lý đổi nguồn ở giai đoạn 9](../api-contract.md#xử-lý-phiên-và-nguồn-ai-ở-giai-đoạn-9). Khi máy chủ đổi hoặc tắt nguồn, nút Thử lại chỉ tải lại lịch sử. Người dùng xem nguồn mới rồi tự quyết định gửi. Ứng dụng không tự gọi OpenAI hoặc tự chuyển sang mock khi gặp lỗi.
+
 Nguyễn Thành Nam · 13/12/2026 · nhánh cục bộ `integration/thanh-nam-account-3.3` · sau checkpoint `2afb9c8`
 
 **Trạng thái thử nghiệm.** Đã kiểm tra bằng MockAiProvider và dữ liệu phản hồi HTTP dựng trong test. Chưa gửi yêu cầu đến OpenAI và chưa kiểm chứng chất lượng trả lời, quyền truy cập model, độ trễ hoặc chi phí thật. Ảnh bên dưới đều có nội dung mô phỏng.
@@ -83,6 +85,8 @@ node .\tools\verify-groups.cjs emulator-5580 emulator-5582
 ```
 
 [Script AI](../../android/tools/verify-assistant.cjs) khởi động chính server StudyTalk ở localhost với SQLite tạm, JWT ngẫu nhiên và MockAiProvider. Nó ngắt socket HTTP của câu hỏi đầu tiên để kiểm tra mất kết nối mà không cần tắt mạng toàn thiết bị. Tác vụ chậm cuối cùng cho phép đổi tài khoản ngay khi đang chờ. Khi dùng --evidence từ giai đoạn 7, bật bàn phím ảo trên máy thử. Script kiểm tra database có hai người dùng và không còn cặp hỏi đáp sau xóa và hủy. Ảnh được xuất vào android/build/assistant-evidence với --evidence. Chỉ chọn các ảnh đã kiểm tra để đưa vào Git.
+
+Giai đoạn 9 bổ sung tình huống nguồn không khớp. Ở lần đầu tóm tắt, máy chủ thử thay giá trị tiêu đề `X-AI-Source` trên yêu cầu để router trả 409. Script kiểm tra yêu cầu AI kế tiếp là GET lịch sử, bản nháp còn nguyên và người dùng phải bấm Gửi lần nữa. Chạy với APK androidTest cùng phiên bản script. Toàn bộ bài thử chỉ dùng mock.
 
 ## Kết quả thực tế ngày 13/12/2026
 

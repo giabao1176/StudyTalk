@@ -1,15 +1,15 @@
 # Groups 4.2 · Đồng bộ nhóm qua WebSocket có xác thực
 
 **Nguyễn Thành Nam · 13/12/2026 · Bản tích hợp cục bộ**
-Nhánh `integration/thanh-nam-account-3.3`, kế tiếp `f1800ae`. Mở Android và backend bên trong `repository`. [Hợp đồng sự kiện v1](../api-contract.md) · [REST Groups](api-3.3.md) · [Thêm thành viên theo số điện thoại](groups-4.1.md) · [Cấu hình server](../../backend/README.md)
+Mốc `2afb9c8` trên nhánh thử `integration/thanh-nam-account-3.3`, kế tiếp `f1800ae`. [Hợp đồng sự kiện v1](../api-contract.md) · [REST Groups](api-3.3.md) · [Thêm thành viên theo số điện thoại](groups-4.1.md) · [Cấu hình server](../../backend/README.md)
 
-> Báo cáo này ghi nhận checkpoint WebSocket. Xem [giai đoạn 7](ui-review-7.md) để đối chiếu giao diện Groups, trợ lý học tập và kịch bản kiểm thử mới.
+> Báo cáo này ghi nhận giai đoạn 4.2. Xem [giai đoạn 7](ui-review-7.md) để đối chiếu giao diện Groups và trợ lý học tập. Để chạy bản đã tích hợp qua PR #5, dùng `android/` và `backend/` trong cùng thư mục gốc StudyTalk theo [mục 5 của bản bàn giao](handover.md#5-hướng-dẫn-chạy-lại).
 
 ## Phạm vi đã xác minh
 
 Sau khi fetch, `origin/main` ở `383a419` đã có trong cả hai nhánh. `thanh-nam` giữ nguyên `008f101`. Cây Account của Hải tại `origin/thanh-hai` (`893dde7`) không có thay đổi nghiệp vụ so với `3e87bde`. `origin/gia-huy` (`aef686c`) còn dùng SampleContactRepository. `origin/hieu-nhan` (`8eb12d8`) có ChatFragment kế thừa PlaceholderFragment. Giữ nguyên [GroupChatContract](../../android/app/src/main/java/vn/edu/course/studytalk/ui/groups/GroupChatContract.java) và [bàn giao Chat](groups-4.1.md#hợp-đồng-mở-chat-đang-chờ-hiếu-nhân).
 
-Ứng dụng tự đồng bộ tạo nhóm, đổi tên, thêm và xóa thành viên trong lúc hoạt động. Khi quay lại ứng dụng hoặc kết nối lại, máy lấy trạng thái hiện hành. Chưa có Chat thật, điều hướng tới Chat, trợ lý AI, WorkManager hoặc gửi khi ngoại tuyến. Không đưa nhánh tích hợp vào PR chính thức khi Account chưa được review.
+Ứng dụng tự đồng bộ tạo nhóm, đổi tên, thêm và xóa thành viên trong lúc hoạt động. Khi quay lại ứng dụng hoặc kết nối lại, máy lấy trạng thái hiện hành. Ở giai đoạn 4.2, ứng dụng chưa có Chat thật, điều hướng tới Chat, trợ lý AI, WorkManager hoặc gửi khi ngoại tuyến. Trợ lý được bổ sung ở [giai đoạn 6](../ai/assistant-6.md).
 
 ## Từ thao tác của A đến màn hình của B
 
@@ -39,21 +39,15 @@ Set-Location ..\android
 $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
 $adb = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
 .\gradlew.bat assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug --offline --max-workers=2 --console=plain -q
+```
+
+Nếu máy mới chưa có cache Gradle, bỏ `--offline` lần đầu. Mở hai máy ảo thử riêng bằng Device Manager trong Android Studio, bật Wi-Fi và dữ liệu di động. Kiểm tra serial khi cả hai đã khởi động.
+
+```powershell
 & $adb devices
 ```
 
-Nếu máy mới chưa có cache Gradle, bỏ `--offline` lần đầu. Dùng hai AVD thử riêng, có Wi-Fi và dữ liệu di động bật. Trên máy của Nam, có thể mở lại hai AVD đã tạo trong `android/build` bằng đoạn dưới từ thư mục `android` nếu chưa dọn build và hai cổng còn trống. Hai AVD này chỉ lưu cục bộ, không thuộc Git. Trên máy khác có thể tạo hai AVD thử bằng Device Manager.
-
-```powershell
-$env:ANDROID_AVD_HOME = Join-Path $PWD 'build\realtime-tools\avds'
-$emu = Join-Path $env:ANDROID_HOME 'emulator\emulator.exe'
-& $emu -list-avds
-foreach ($port in 5580,5582) {
-    Start-Process -FilePath $emu -ArgumentList @('-avd',"Groups42_$port",'-port',$port,'-no-snapshot','-gpu','host')
-}
-```
-
-Đợi cả hai máy khởi động xong. Thay hai serial dưới đây theo ADB. Script điều khiển chế độ máy bay, Wi-Fi và dữ liệu di động của B. Chỉ chạy trên máy thử. Để trống cổng 8080. Script tự tạo SQLite và khóa JWT ngẫu nhiên, khởi động rồi dừng backend. Khi demo bằng tay, chạy server riêng theo [README backend](../../backend/README.md) và bỏ lệnh chạy script.
+Thay hai serial dưới đây theo ADB. Script điều khiển chế độ máy bay, Wi-Fi và dữ liệu di động của B. Chỉ chạy trên máy thử. Để trống cổng 8080. Script tự tạo SQLite và khóa JWT ngẫu nhiên, khởi động rồi dừng backend. Khi demo bằng tay, chạy server riêng theo [README backend](../../backend/README.md) và bỏ lệnh chạy script.
 
 ```powershell
 foreach ($serial in 'emulator-5580','emulator-5582') {

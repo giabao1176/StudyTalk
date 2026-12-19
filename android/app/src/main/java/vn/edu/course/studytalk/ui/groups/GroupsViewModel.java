@@ -47,6 +47,7 @@ public final class GroupsViewModel extends ViewModel {
     private String owner;
     private String activeId;
     private volatile int generation;
+    private int sessionGeneration;
     private String loadingId;
     private boolean reading;
     private boolean writing;
@@ -154,6 +155,7 @@ public final class GroupsViewModel extends ViewModel {
 
     void sessionEnded() {
         locked = true;
+        sessionGeneration++;
         generation++;
         writing = false;
         reading = false;
@@ -277,6 +279,7 @@ public final class GroupsViewModel extends ViewModel {
 
     private void submitResult(String id, boolean write, ResultOperation operation) {
         final int ticket = ++generation;
+        final int login = sessionGeneration;
         final String expected = owner;
         writing = write;
         reading = !write;
@@ -299,7 +302,17 @@ public final class GroupsViewModel extends ViewModel {
                 Runnable apply = operation.run(account);
                 finish(ticket, account.equals(repository.currentAccount()) ? Status.READY : Status.SIGN_IN, apply);
             } catch (GroupsRepository.Failure error) {
-                finish(ticket, failure(error.status));
+                if (error.status == 401) {
+                    // Navigation supersedes a roster, but only a session change can supersede its 401.
+                    main.execute(() -> {
+                        if (login != sessionGeneration) return;
+                        sessionEnded();
+                        state.setValue(Status.EXPIRED);
+                        if (rejected != null) rejected.run();
+                    });
+                } else {
+                    finish(ticket, failure(error.status));
+                }
             } catch (IOException offline) {
                 finish(ticket, Status.OFFLINE);
             } catch (RuntimeException storageOrResponseError) {
@@ -310,7 +323,6 @@ public final class GroupsViewModel extends ViewModel {
 
     private static Status failure(int code) {
         switch (code) {
-            case 401: return Status.EXPIRED;
             case 403: return Status.FORBIDDEN;
             case 404: return Status.REMOVED;
             case 409: return Status.CONFLICT;
@@ -326,17 +338,23 @@ public final class GroupsViewModel extends ViewModel {
     private void finish(int ticket, Status result, Runnable apply) {
         main.execute(() -> {
             if (ticket != generation) return;
+            boolean moved = writing && requested && !Objects.equals(loadingId, requestedId);
             writing = false;
             reading = false;
-            if (result == Status.SIGN_IN || result == Status.EXPIRED) sessionEnded();
+            if (result == Status.SIGN_IN) sessionEnded();
+            // Navigation can request a different roster while a write is finishing.
+            if (moved && !locked) {
+                refresh(requestedId);
+                return;
+            }
             if (result == Status.REMOVED || result == Status.FORBIDDEN) resetInvitation();
             if (result == Status.READY && apply != null) apply.run();
             state.setValue(result);
-            if (result == Status.EXPIRED && rejected != null) rejected.run();
         });
     }
 
     @Override protected void onCleared() {
+        sessionGeneration++;
         generation++;
         resetInvitation();
     }

@@ -32,9 +32,13 @@ public interface AssistantRepository {
         public Long nextCursor;
     }
 
-    final class Failure extends IOException {
+    class Failure extends IOException {
         public final int code;
         public Failure(int code) { this.code = code; }
+    }
+
+    final class SourceChanged extends Failure {
+        public SourceChanged(int code) { super(code); }
     }
 
     Page history(Long before) throws IOException;

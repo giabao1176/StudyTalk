@@ -1,12 +1,12 @@
-# Groups API 3.3 · Hợp đồng đã chạy trong worktree tích hợp
+# Groups API 3.3 · Hợp đồng tại thời điểm tích hợp Account
 
-> Bảy route trong tài liệu này và [route tra cứu của 4.1](groups-4.1.md) cùng chạy trên `thanh-nam`. Xem [bàn giao 8.3](handover.md) để thiết lập hiện tại. Các mốc nhánh bên dưới ghi lại lần tích hợp đầu tiên.
+> Bảy route trong tài liệu này và [route tra cứu của 4.1](groups-4.1.md) cùng chạy trên `thanh-nam`. Xem [mục 5 của bản bàn giao](handover.md#5-hướng-dẫn-chạy-lại) để thiết lập hiện tại. Các mốc nhánh bên dưới ghi lại lần tích hợp đầu tiên.
 
 Các route REST tiếp tục là nguồn dữ liệu của [đồng bộ 4.2](realtime-4.2.md). Quyền nhận WebSocket được kiểm tra theo [hợp đồng sự kiện](../api-contract.md) từ 4.2. Phần còn lại mô tả checkpoint 3.3.
 
 Ngày 13/12/2026 · Nguyễn Thành Nam · `integration/thanh-nam-account-3.3`
 
-Bảy route dưới đây chạy trong Express của worktree tích hợp. Nhánh `thanh-nam` giữ checkpoint 3.2 và thiết kế từ main. Các quy tắc nghiệp vụ ở đây là **đề xuất triển khai của Nam đang chờ nhóm review**. [Android 3.4](android-3.4.md) kết nối sáu route đầu tiên. [Groups 4.1](groups-4.1.md) bổ sung thao tác PUT từ Android và đề xuất tra cứu chính xác theo số điện thoại cho ADMIN. Xem [tình trạng tích hợp](integration-proposal.md) và [hướng dẫn khởi động](../../backend/README.md).
+Ở mốc 3.3, bảy route dưới đây chạy trên bản thử Express. Khi đó, `thanh-nam` còn ở mốc 3.2 với thiết kế từ `main` và các quy tắc nghiệp vụ do Nam đề xuất đang chờ nhóm review. [Android 3.4](android-3.4.md) kết nối sáu route đầu tiên. [Groups 4.1](groups-4.1.md) bổ sung thao tác PUT từ Android và đề xuất tra cứu chính xác theo số điện thoại cho ADMIN. Xem [tình trạng tích hợp](integration-proposal.md) và [hướng dẫn khởi động](../../backend/README.md).
 
 ## Xác thực và định danh
 
@@ -88,7 +88,7 @@ Dạng phản hồi `{"error":{"code":"FORBIDDEN"}}`. Account có thể trả `{
 
 ## Tự kiểm tra
 
-Chạy `node --test tests/groups.test.js` trong thư mục `backend` của worktree tích hợp. Sáu kịch bản dùng đăng ký và đăng nhập HTTP qua module Hải, mỗi test có database và khóa tạm riêng.
+Chạy `node --test tests/groups.test.js` trong `backend/` tại thư mục gốc StudyTalk. Sáu kịch bản ở mốc 3.3 dùng đăng ký và đăng nhập HTTP qua module Hải, mỗi test có database và khóa tạm riêng.
 
 Để thao tác thủ công, khởi động server với **file thử mới** theo [README backend](../../backend/README.md). Chạy đoạn sau ở cửa sổ PowerShell thứ hai. Mỗi tài khoản thử dùng mật khẩu ngẫu nhiên và nhận token từ Account. Các biến chứa token chỉ dùng trong phiên PowerShell này.
 
