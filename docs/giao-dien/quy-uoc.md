@@ -33,7 +33,7 @@ Các màu và khoảng cách nằm trong `android/app/src/main/res/values/study_
 6. **Luồng mở ứng dụng & Điều hướng (Trang chủ thực tế):**
    - Dùng bộ icon vector `24dp` nét đồng bộ cho `res/menu/main_navigation.xml` thay cho các icon `@android:drawable/ic_menu_*` cũ.
    - Khi **chưa đăng nhập (`SIGNED_OUT` / `REJECTED`)**: giữ người dùng ở màn Đăng nhập/Đăng ký sạch sẽ, ẩn hoặc khóa chuyển sang các tab dữ liệu riêng tư.
-   - Khi **đã đăng nhập (`VALID` / `OFFLINE`)**: hướng màn hình mặc định ("Trang chủ" của app chat) về **Danh sách Hội thoại / Trò chuyện** thay vì đứng ở form sửa Hồ sơ cá nhân; đặt Tài khoản/Hồ sơ làm nơi xem hồ sơ (có thẻ thông tin + Avatar chữ cái đầu) và đăng xuất.
+   - Khi phiên đã được xác nhận `VALID`, mở **Trang chủ bảng tin học tập**; Trò chuyện, Danh bạ, Nhóm & AI và Tài khoản là các tab riêng. Giữ tab đang xem khi xoay màn hình. Lúc ngoại tuyến báo đúng trạng thái, không khẳng định có cache bảng tin khi chưa triển khai.
 7. **Đa ngôn ngữ, Bàn phím & Khả năng truy cập:** Mọi văn bản khai báo song song trong `values/` (Anh) và `values-vi/` (Việt); cuộn mượt với `NestedScrollView` / xử lý đệm bàn phím IME khi xoay ngang và trên màn hình nhỏ (`Small Phone`).
 
 ## 3. Nhiệm vụ đồng bộ giao diện theo từng nhánh
