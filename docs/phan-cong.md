@@ -2,6 +2,8 @@
 
 Đây là phương án chia ban đầu theo thứ tự danh sách nhóm. Mỗi người làm giao diện, xử lý, phần API server liên quan, kiểm thử và tài liệu của phần mình; nhóm điều chỉnh khi biết thời gian và năng lực thực tế. Không coi 25% là kết quả đánh giá đóng góp.
 
+Phần việc tiếp theo, phụ thuộc và tiêu chí kiểm thử của từng bạn: [Lộ trình hoàn thiện](lo-trinh-hoan-thien.md). Khối lượng cần được nhóm rà lại theo tình hình thực tế.
+
 | Thành viên | MSSV | Nhánh cá nhân | Công việc ban đầu |
 | --- | --- | --- | --- |
 | Nguyễn Thanh Hải | 24162031 | `thanh-hai` | Tài khoản: đăng ký, đăng nhập, hồ sơ; API xác thực, quản lý phiên và kiểm thử. |

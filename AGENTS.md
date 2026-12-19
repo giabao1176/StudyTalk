@@ -4,6 +4,8 @@
 
 > **Dữ liệu demo:** đọc [docs/du-lieu-demo.md](docs/du-lieu-demo.md). Không commit database, token hoặc mật khẩu; các máy chỉ chia sẻ thay đổi khi cùng kết nối một backend thử.
 
+> **Việc tiếp theo:** đọc [docs/lo-trinh-hoan-thien.md](docs/lo-trinh-hoan-thien.md) để phối hợp phần việc bốn người và kiểm tra trạng thái thực tế trước khi thực hiện.
+
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 
 > **Tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
