@@ -1,0 +1,13 @@
+<resources>
+    <string name="feed_title">Study community</string><string name="feed_visibility">Posts are visible to every signed-in StudyTalk account.</string>
+    <string name="feed_hint">Ask a question or paste an AI conversation to share</string><string name="feed_ai">AI share</string>
+    <string name="feed_publish">Post</string><string name="feed_refresh">Refresh</string><string name="feed_older">Older posts</string>
+    <string name="feed_login">Sign in to see and contribute to the community.</string><string name="feed_error">Could not update. Check your connection and try again.</string>
+    <string name="feed_invalid">Enter 1–4,000 characters.</string><string name="feed_empty">No posts yet. Ask the first question!</string>
+    <string name="feed_question">Question</string><string name="feed_ai_share">AI share</string><string name="feed_author">%1$s · %2$s · %3$s</string>
+    <string name="feed_reply_count">Replies (%1$d)</string><string name="feed_reply_hint">Write a reply</string><string name="feed_send">Send</string>
+    <string name="feed_confirm_title">Share with the community?</string><string name="feed_confirm">All signed-in accounts can read this post. Share only content you have permission to publish.</string>
+    <string name="feed_loading">Loading…</string><string name="feed_no_replies">No replies yet.</string>
+    <string name="feed_share_ai">Share to community</string><string name="feed_ai_draft">Question: %1$s\n\nAI: %2$s</string>
+    <string name="feed_delete">Delete post</string><string name="feed_delete_confirm">Delete this post and its replies?</string>
+</resources>

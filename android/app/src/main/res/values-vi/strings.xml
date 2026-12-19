@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">StudyTalk</string>
+    <string name="nav_feed">Trang chủ</string>
     <string name="intro">Khởi đầu cho ứng dụng trò chuyện học tập.</string>
     <string name="nav_account">Tài khoản</string>
     <string name="nav_contacts">Danh bạ</string>

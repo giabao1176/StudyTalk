@@ -19,7 +19,8 @@ import vn.edu.course.studytalk.data.assistant.AssistantRepository.Entry;
 import vn.edu.course.studytalk.databinding.ItemAiAnswerBinding;
 
 final class AnswerAdapter extends ListAdapter<Entry, AnswerAdapter.Holder> {
-    AnswerAdapter() {
+    private final java.util.function.Consumer<Entry> share;
+    AnswerAdapter(java.util.function.Consumer<Entry> share) {
         super(new DiffUtil.ItemCallback<Entry>() {
             @Override public boolean areItemsTheSame(@NonNull Entry old, @NonNull Entry next) {
                 return old.id == next.id;
@@ -29,6 +30,7 @@ final class AnswerAdapter extends ListAdapter<Entry, AnswerAdapter.Holder> {
                         && old.source.equals(next.source) && old.mode.equals(next.mode);
             }
         });
+        this.share = share;
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
@@ -53,6 +55,7 @@ final class AnswerAdapter extends ListAdapter<Entry, AnswerAdapter.Holder> {
         item.aiLabel.setText(context.getString(R.string.ai_tag, context.getString(task), context.getString(source)));
         item.aiQuestion.setText(row.question);
         item.aiAnswer.setText(row.answer);
+        item.aiShareFeed.setOnClickListener(v -> share.accept(row));
         item.aiCopy.setOnClickListener(v -> {
             ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
             ClipData clip = ClipData.newPlainText(context.getString(R.string.ai_title), row.answer);

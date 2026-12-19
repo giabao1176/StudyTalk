@@ -46,5 +46,10 @@
             android:minHeight="48dp"
             app:icon="@drawable/ic_study_copy"
             android:text="@string/ai_copy" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ai_share_feed"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="end" android:minHeight="48dp" android:text="@string/feed_share_ai" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

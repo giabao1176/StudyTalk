@@ -21,6 +21,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import vn.edu.course.studytalk.ui.groups.GroupsInsets;
 
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.databinding.FragmentAssistantBinding;
 import vn.edu.course.studytalk.ui.account.AccountViewModel;
 import vn.edu.course.studytalk.ui.assistant.AssistantViewModel.State;
@@ -42,7 +43,8 @@ public final class AssistantFragment extends Fragment {
         AccountViewModel account = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
         model = new ViewModelProvider(this, AssistantViewModel.factory(requireContext(),
                 account::recheckSession)).get(AssistantViewModel.class);
-        answers = new AnswerAdapter();
+        answers = new AnswerAdapter(entry -> ((MainActivity) requireActivity()).shareAiToFeed(
+                getString(R.string.feed_ai_draft, entry.question, entry.answer)));
         binding.aiHistoryList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.aiHistoryList.setItemAnimator(null);
         binding.aiHistoryList.setAdapter(answers);
