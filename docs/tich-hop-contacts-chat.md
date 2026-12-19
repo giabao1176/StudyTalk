@@ -2,6 +2,8 @@
 
 > **Cập nhật 20/12/2026:** Nhánh `hieu-nhan` đã ghép `origin/main`, giữ API Contacts/DIRECT, Chat và Groups. Kết quả trên nhánh tích hợp: 66/66 test backend đạt, Android `testDebugUnitTest lintDebug assembleDebug` và `assembleDebugAndroidTest` đạt. Các mốc bên dưới là lịch sử; chỉ coi Chat đã có trên `main` sau khi PR được merge. Chat chưa có Room Outbox bền vững hoặc tệp đính kèm.
 
+Ngày 20/12/2026, sau khi ghép nhánh, đã chạy `node android/tools/verify-contacts.cjs emulator-5858 --disposable --chat` và `--realtime` trên máy ảo API 30 chỉ đọc: đạt mở danh bạ, vào DIRECT, đổi tài khoản, gửi hai chiều và nhận tin trực tiếp từ tài khoản thứ hai qua HTTP. Đây là một máy ảo và một client HTTP, chưa phải hai Android đồng thời.
+
 ## Trạng thái đã kiểm tra
 
 - `main` tại `64bfb7e`: Account, Groups và trợ lý cá nhân; chưa có Contacts/DIRECT thật hoặc Chat văn bản thật.
