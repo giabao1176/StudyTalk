@@ -15,7 +15,7 @@ Phần việc tiếp theo, phụ thuộc và tiêu chí kiểm thử của từn
 
 - Hải phụ trách phần tài khoản của màn hình và API, đồng thời phối hợp chuẩn hóa phiên đăng nhập và kiểm thử đa ngôn ngữ.
 - Huy đảm nhiệm màn hình danh bạ và hội thoại, đồng thời hỗ trợ tích hợp điều hướng và kiểm thử các màn hình.
-- Khung mở ứng dụng và Trang chủ bảng tin cộng đồng: Huy phối hợp cả nhóm; Hải giữ phần đăng nhập/đăng ký và logic phiên. Huy hỗ trợ ảnh trang trí màn đăng nhập; Hải giữ logic tài khoản. Trò chuyện tiếp tục là tab riêng. Phân công mở rộng: Huy bảng tin và giao diện, Nhân trả lời/realtime, Nam chia sẻ AI, Hải phiên và an toàn nội dung; rà lại khối lượng cùng nhóm.
+- Khung mở ứng dụng và Trang chủ bảng tin cộng đồng: **Gia Huy phụ trách toàn bộ phần bảng tin**, gồm giao diện, bài đăng, trả lời, chia sẻ AI, dữ liệu, API và kiểm thử. Trò chuyện vẫn là tab riêng. Phần việc của Hải, Nhân và Nam giữ theo phân công hiện có; việc trao đổi về thành phần chung không tự động giao thêm nhiệm vụ cho họ.
 - Nhân làm luồng tin nhắn và giao diện chat. Nam cùng Nhân chia realtime và gửi lại khi mất mạng; Hải và Huy cùng hỗ trợ phần ảnh, âm thanh, tệp sau khi hoàn tất phần chính. Phân chia file và PR cụ thể trước khi bắt đầu để tránh ghi đè.
 - Nam làm màn hình nhóm và AI; AI triển khai sau khi chat cốt lõi hoạt động. Cả nhóm cùng thống nhất thiết kế, API, back end, dữ liệu, kiểm thử tích hợp, báo cáo và demo.
 - Bốn người cùng review, ghi tiến độ và tự commit đúng phần mình thực hiện. Đánh giá lại khối lượng theo tiến độ thực tế.

@@ -2,7 +2,7 @@
 
 Mốc rà soát: `main` tại `305c34a`, ngày 20/12/2026. Các cập nhật trang Trò chuyện sau mốc này đang phát triển trên `gia-huy`; chỉ coi là có trên `main` khi PR được merge. Danh sách này là **kế hoạch thực hiện**, không phải cam kết đã hoàn thành. Mỗi bạn chịu trách nhiệm giao diện, xử lý Android, phần API/data liên quan, kiểm thử và giải thích phần mình làm; phối hợp khi chạm mã chung.
 
-**Định hướng mới:** Trang chủ là [bảng tin cộng đồng học tập](bang-tin-cong-dong.md); Trò chuyện là tab riêng. Huy làm giao diện/tích hợp, Nhân phối hợp trả lời/realtime, Nam phụ trách kết nối AI, Hải hỗ trợ phiên và an toàn nội dung. Đây là phân công bổ sung, nhóm cần cân đối lại khối lượng.
+**Định hướng mới:** Trang chủ là [bảng tin cộng đồng học tập](bang-tin-cong-dong.md); Trò chuyện là tab riêng. Theo yêu cầu của Gia Huy, **toàn bộ bảng tin là phần của Gia Huy**; không thay đổi nhiệm vụ hiện có của Hải, Nhân hoặc Nam và không yêu cầu họ thực hiện các hạng mục bảng tin.
 
 ## Hiện trạng và thứ tự ưu tiên
 

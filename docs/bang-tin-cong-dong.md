@@ -26,4 +26,4 @@ API yêu cầu `Authorization: Bearer`, chỉ cho tài khoản đã đăng nhậ
 
 Chưa có ảnh/tệp, lượt thích, sửa bài, báo cáo nội dung, lọc nội dung, thông báo realtime hoặc Room cache cho bảng tin. Làm mới thủ công để xem bài và trả lời mới. Sau khi tiến trình Android bị kết thúc, bản nháp và khóa gửi lại chưa được lưu bền vững. Hiện chưa có phân quyền theo nhóm, bài viết hiển thị cho mọi tài khoản đăng nhập. Nếu kết nối các máy tính khác nhau, cần dùng cùng backend; không dùng SQLite/Git để đồng bộ dữ liệu trực tiếp.
 
-Huy phụ trách màn hình và tích hợp; Nhân phối hợp trả lời và realtime; Nam phối hợp chia sẻ AI; Hải phối hợp xác thực và quản lý nội dung. Mọi thay đổi API/schema phải cập nhật hợp đồng và kiểm thử, giữ nguyên quyền truy cập và dữ liệu cũ.
+Gia Huy phụ trách toàn bộ bảng tin: giao diện, bài đăng, trả lời, chia sẻ AI, API, dữ liệu và kiểm thử. Nhiệm vụ hiện có của Hải, Nhân và Nam giữ nguyên; không tự giao phần bảng tin cho các bạn. Mọi thay đổi API/schema phải cập nhật hợp đồng và kiểm thử, giữ nguyên quyền truy cập và dữ liệu cũ.

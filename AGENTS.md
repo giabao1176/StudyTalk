@@ -6,7 +6,7 @@
 
 > **Việc tiếp theo:** đọc [docs/lo-trinh-hoan-thien.md](docs/lo-trinh-hoan-thien.md) để phối hợp phần việc bốn người và kiểm tra trạng thái thực tế trước khi thực hiện.
 
-> **Trang chủ cộng đồng:** theo quyết định mới của người dùng, Trang chủ là bảng tin hỏi đáp; mọi tài khoản đăng nhập có thể xem. Chia sẻ AI chỉ đưa nội dung được chủ động chọn vào bản nháp, yêu cầu xác nhận trước khi đăng. Trò chuyện vẫn là tab riêng. Các quy định cũ gọi danh sách Trò chuyện là Trang chủ chỉ mang tính lịch sử.
+> **Trang chủ cộng đồng:** Gia Huy phụ trách toàn bộ bảng tin; giữ nguyên công việc của Hải, Nhân và Nam, không tự giao họ việc bảng tin. Trang chủ là bảng tin hỏi đáp cho các tài khoản đăng nhập. Chia sẻ AI chỉ đưa nội dung được chủ động chọn vào bản nháp, yêu cầu xác nhận trước khi đăng. Trò chuyện vẫn là tab riêng. Các quy định cũ gọi danh sách Trò chuyện là Trang chủ chỉ mang tính lịch sử.
 
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 
