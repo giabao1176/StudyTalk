@@ -60,6 +60,13 @@ async function createDemoDatabase(output, password) {
             await call('POST', '/ai/questions', 201, account.token,
                 { mode: 'explain', question: 'Room trong Android dùng để làm gì?', requestId: randomUUID() });
         }
+        const questionId = randomUUID();
+        await call('POST', '/feed/posts', 201, a.token,
+            { id: questionId, kind: 'QUESTION', body: 'Mọi người ôn Room trong Android như thế nào?' });
+        await call('POST', `/feed/posts/${questionId}/replies`, 201, b.token,
+            { id: randomUUID(), body: 'Mình bắt đầu từ Entity, DAO và Database.' });
+        await call('POST', '/feed/posts', 201, c.token,
+            { id: randomUUID(), kind: 'AI_SHARE', body: 'Ví dụ AI mô phỏng: Room hỗ trợ làm việc với SQLite.' });
         await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
         server = null;
         const db = new DatabaseSync(databasePath);

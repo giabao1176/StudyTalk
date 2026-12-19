@@ -38,6 +38,14 @@ function checkContactsTables(db) {
     verifyForeignKey(db, 'direct_conversations', 'conversation_id', 'conversations');
 }
 
+function checkFeedTables(db) {
+    db.prepare('SELECT id, author_id, kind, body, created_at FROM feed_posts');
+    db.prepare('SELECT id, post_id, author_id, body, created_at FROM feed_replies');
+    verifyForeignKey(db, 'feed_posts', 'author_id', 'account_users');
+    verifyForeignKey(db, 'feed_replies', 'author_id', 'account_users');
+    verifyForeignKey(db, 'feed_replies', 'post_id', 'feed_posts');
+}
+
 function openDatabase(databasePath, jwtSecret) {
     mkdirSync(path.dirname(databasePath), { recursive: true });
     const db = new DatabaseSync(databasePath);
@@ -56,6 +64,8 @@ function openDatabase(databasePath, jwtSecret) {
         const needsAi = !empty && !accountOnly && !tables.includes('ai_history');
         const needsContacts = !empty && !accountOnly &&
             !tables.includes('contacts') && !tables.includes('direct_conversations');
+        const needsFeed = !empty && !accountOnly &&
+            !tables.includes('feed_posts') && !tables.includes('feed_replies');
 
         if (accountOnly) {
             // VACUUM INTO includes committed WAL data, and never overwrites a previous backup.
@@ -67,6 +77,11 @@ function openDatabase(databasePath, jwtSecret) {
             checkTables(db);
             checkAiTable(db);
             db.prepare('VACUUM INTO ?').run(databasePath + '.before-contacts-' + randomUUID() + '.sqlite');
+        } else if (needsFeed) {
+            checkTables(db);
+            checkAiTable(db);
+            checkContactsTables(db);
+            db.prepare('VACUUM INTO ?').run(databasePath + '.before-feed-' + randomUUID() + '.sqlite');
         }
 
         db.exec('BEGIN IMMEDIATE');
@@ -84,6 +99,10 @@ function openDatabase(databasePath, jwtSecret) {
             db.exec(readFileSync(path.join(__dirname, 'contacts.sql'), 'utf8'));
         }
         checkContactsTables(db);
+        if (empty || accountOnly || needsFeed) {
+            db.exec(readFileSync(path.join(__dirname, 'feed.sql'), 'utf8'));
+        }
+        checkFeedTables(db);
         db.exec('COMMIT');
         return { db, account };
     } catch (error) {
