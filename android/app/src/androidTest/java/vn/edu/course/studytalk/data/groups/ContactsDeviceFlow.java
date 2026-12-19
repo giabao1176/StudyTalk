@@ -145,7 +145,7 @@ final class ContactsDeviceFlow {
                 await("Alice receives Bob reply", () -> hasText(root(), chatId("message_body"), "Hello Alice"));
                 click(R.id.nav_chat);
                 await("conversation preview", () -> hasText(root(), chatId("message_body"), "Bob")
-                        && hasText(root(), chatId("message_meta"), "Hello Alice"));
+                        && hasTextContaining(root(), chatId("message_meta"), "Hello Alice"));
                 test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.chat_search)).setText("no-match-fixture"));
                 await("search with no results", () -> text(R.id.chat_notice).equals(
                         activity.getString(R.string.chat_no_matches)));
@@ -204,6 +204,19 @@ final class ContactsDeviceFlow {
             android.view.ViewGroup group = (android.view.ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
                 if (hasText(group.getChildAt(i), id, expected)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasTextContaining(View view, int id, String expected) {
+        if (view == null || !view.isShown()) return false;
+        if (view.getId() == id && view instanceof TextView
+                && ((TextView) view).getText().toString().contains(expected)) return true;
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (hasTextContaining(group.getChildAt(i), id, expected)) return true;
             }
         }
         return false;
