@@ -10,4 +10,11 @@
     <string name="feed_loading">Đang tải…</string><string name="feed_no_replies">Chưa có câu trả lời.</string>
     <string name="feed_share_ai">Chia sẻ lên cộng đồng</string><string name="feed_ai_draft">Câu hỏi: %1$s\n\nAI: %2$s</string>
     <string name="feed_delete">Xóa bài viết</string><string name="feed_delete_confirm">Xóa bài viết này và các câu trả lời?</string>
+    <string name="feed_attach">Thêm tệp</string><string name="feed_remove_attachment">Bỏ tệp</string>
+    <string name="feed_file_selected">Đã chọn tệp (tối đa 4 MiB)</string><string name="feed_file_none">PNG, JPEG, WebP, PDF hoặc TXT; tối đa 4 MiB</string>
+    <string name="feed_file_error">Không thể dùng tệp. Hãy chọn tệp được hỗ trợ, không rỗng và tối đa 4 MiB.</string>
+    <string name="feed_open_attachment">Mở: %1$s (%2$s)</string><string name="feed_open_with">Mở tệp bằng</string>
+    <string name="feed_no_viewer">Không có ứng dụng phù hợp để mở tệp này.</string>
+    <string name="feed_realtime_offline">Đồng bộ trực tiếp tạm dừng. Hãy làm mới để xem cập nhật.</string>
+    <string name="feed_post_unavailable">Bài viết này không còn tồn tại.</string>
 </resources>

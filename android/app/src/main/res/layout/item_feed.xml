@@ -8,6 +8,8 @@
             android:textAppearance="?attr/textAppearanceTitleSmall" />
         <TextView android:id="@+id/feed_body" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:textAppearance="?attr/textAppearanceBodyLarge" />
+        <Button android:id="@+id/feed_open_attachment" android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Widget.Material3.Button.TextButton" android:gravity="start|center_vertical" />
         <Button android:id="@+id/feed_replies" android:layout_width="wrap_content" android:layout_height="wrap_content"
             style="@style/Widget.Material3.Button.TextButton" />
         <Button android:id="@+id/feed_delete" android:layout_width="wrap_content" android:layout_height="wrap_content"

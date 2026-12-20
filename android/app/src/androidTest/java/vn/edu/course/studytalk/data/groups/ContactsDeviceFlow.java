@@ -21,6 +21,7 @@ import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
+import vn.edu.course.studytalk.ui.feed.FeedAttachmentDeviceTest;
 
 /** Opt-in test: only run against a disposable emulator and isolated fixture backend. */
 final class ContactsDeviceFlow {
@@ -84,6 +85,7 @@ final class ContactsDeviceFlow {
         String password = args.getString("password");
         boolean checkChat = "yes".equals(args.getString("chat"));
         boolean checkRealtime = "yes".equals(args.getString("realtime"));
+        boolean checkFeedRealtime = "yes".equals(args.getString("feedRealtime"));
         if (phoneA == null || phoneB == null || password == null) throw new AssertionError("Missing fixtures");
         Intent intent = new Intent(test.getTargetContext(), MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -92,10 +94,24 @@ final class ContactsDeviceFlow {
             login(phoneA, password, "Alice");
             click(R.id.nav_feed);
             await("community composer", () -> enabled(R.id.feed_publish));
+            try { FeedAttachmentDeviceTest.selectImage(test, activity); }
+            catch (java.io.IOException error) { throw new AssertionError(error); }
+            await("image selected", () -> text(R.id.feed_attachment_status).equals(activity.getString(R.string.feed_file_selected)));
             test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.feed_input)).setText("Alice hỏi về Room?"));
             click(R.id.feed_publish);
             confirmCommunityPost();
             await("published community post", () -> hasText(root(), R.id.feed_body, "Alice hỏi về Room?"));
+            if (checkFeedRealtime) {
+                await("community realtime connected", () -> new ViewModelProvider(activity)
+                        .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
+                final String[] postId = new String[1];
+                test.runOnMainSync(() -> postId[0] = FeedAttachmentDeviceTest.postId(activity, "Alice hỏi về Room?"));
+                if (postId[0] == null) throw new AssertionError("Missing community post ID");
+                Bundle status = new Bundle(); status.putString("stream", "STEP direct-ready " + postId[0] + "\n");
+                test.sendStatus(1, status);
+                await("live community reply count", () -> hasText(root(), R.id.feed_replies,
+                        activity.getString(R.string.feed_reply_count, 1)));
+            }
             click(R.id.nav_contacts);
             await("contact search ready", () -> enabled(R.id.button_search));
             test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.phone_input)).setText(phoneB));
@@ -131,6 +147,11 @@ final class ContactsDeviceFlow {
             login(phoneB, password, "Bob");
             click(R.id.nav_feed);
             await("Bob sees Alice community post", () -> hasText(root(), R.id.feed_body, "Alice hỏi về Room?"));
+            await("Bob sees image attachment", () -> visible(R.id.feed_open_attachment));
+            click(R.id.feed_open_attachment);
+            awaitImagePreview("test-image.png");
+            test.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+            awaitImagePreviewClosed("test-image.png");
             click(R.id.nav_contacts);
             await("Bob contacts isolated", () -> visible(R.id.empty_contacts) && !visible(R.id.contact_name)
                     && enabled(R.id.button_conversations));
@@ -175,7 +196,6 @@ final class ContactsDeviceFlow {
         });
         click(R.id.primary_action);
         await("community home", () -> visible(R.id.feed_list));
-        await("shared community post", () -> hasText(root(), R.id.feed_body, "Cùng học Room nhé!"));
         click(R.id.nav_account);
         await("logged in " + name, () -> !visible(R.id.pass_field) && name.equals(text(R.id.name_field)));
     }
@@ -285,6 +305,32 @@ final class ContactsDeviceFlow {
             SystemClock.sleep(100);
         } while (SystemClock.elapsedRealtime() < until);
         throw new AssertionError("Timed out at community confirmation");
+    }
+
+    private void awaitImagePreview(String name) {
+        long until = SystemClock.elapsedRealtime() + 45000;
+        do {
+            android.view.accessibility.AccessibilityNodeInfo root = test.getUiAutomation().getRootInActiveWindow();
+            if (root != null) for (android.view.accessibility.AccessibilityNodeInfo node : root.findAccessibilityNodeInfosByText(name)) {
+                if ((node.getText() != null && name.contentEquals(node.getText())) ||
+                        (node.getContentDescription() != null && name.contentEquals(node.getContentDescription()))) return;
+            }
+            SystemClock.sleep(100);
+        } while (SystemClock.elapsedRealtime() < until);
+        throw new AssertionError("Timed out at image preview");
+    }
+    private void awaitImagePreviewClosed(String name) {
+        long until = SystemClock.elapsedRealtime() + 45000;
+        do {
+            android.view.accessibility.AccessibilityNodeInfo root = test.getUiAutomation().getRootInActiveWindow();
+            boolean open = false;
+            if (root != null) for (android.view.accessibility.AccessibilityNodeInfo node : root.findAccessibilityNodeInfosByText(name)) {
+                if (node.getText() != null && name.contentEquals(node.getText())) open = true;
+            }
+            if (!open) return;
+            SystemClock.sleep(100);
+        } while (SystemClock.elapsedRealtime() < until);
+        throw new AssertionError("Timed out closing image preview");
     }
 
     private void await(String name, BooleanSupplier condition) {

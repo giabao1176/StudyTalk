@@ -1,6 +1,9 @@
 package vn.edu.course.studytalk.ui.feed;
 
 import android.app.Dialog;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +11,10 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.ImageView;
+import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -22,15 +29,21 @@ import vn.edu.course.studytalk.data.feed.FeedRepository;
 import vn.edu.course.studytalk.databinding.FragmentFeedBinding;
 import vn.edu.course.studytalk.databinding.ItemFeedBinding;
 import vn.edu.course.studytalk.ui.account.AccountViewModel;
+import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
+import vn.edu.course.studytalk.data.groups.GroupRealtime;
 
 public final class FeedFragment extends Fragment {
     private FragmentFeedBinding binding;
     private FeedViewModel model;
     private AlertDialog replyDialog;
+    private AlertDialog imageDialog;
     private TextView replyText;
     private EditText replyInput;
     private int lastPublished;
     private int lastReplied;
+    private boolean disconnected;
+    private final ActivityResultLauncher<String[]> filePicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null && model != null) model.selectAttachment(uri); });
     public FeedFragment() { super(R.layout.fragment_feed); }
     public static FeedFragment withDraft(String draft) {
         FeedFragment fragment = new FeedFragment();
@@ -41,10 +54,16 @@ public final class FeedFragment extends Fragment {
         binding = FragmentFeedBinding.bind(view);
         model = new ViewModelProvider(this).get(FeedViewModel.class);
         AccountViewModel account = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
+        GroupRealtimeViewModel realtime = new ViewModelProvider(requireActivity()).get(GroupRealtimeViewModel.class);
         FeedAdapter adapter = new FeedAdapter();
         binding.feedList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.feedList.setAdapter(adapter);
         binding.feedRefresh.setOnClickListener(v -> model.load(false));
+        binding.feedAttach.setOnClickListener(v -> {
+            model.beginAttachmentSelection();
+            filePicker.launch(new String[]{"image/png", "image/jpeg", "image/webp", "application/pdf", "text/plain"});
+        });
+        binding.feedRemoveAttachment.setOnClickListener(v -> model.clearAttachment());
         binding.feedOlder.setOnClickListener(v -> model.load(true));
         binding.feedPublish.setOnClickListener(v -> {
             String body = binding.feedInput.getText().toString(); boolean ai = binding.feedAi.isChecked();
@@ -63,6 +82,12 @@ public final class FeedFragment extends Fragment {
                 getArguments().remove("ai_draft");
             }
         });
+        realtime.feed().observe(getViewLifecycleOwner(), model::feedChanged);
+        realtime.state().observe(getViewLifecycleOwner(), status -> {
+            disconnected = status == GroupRealtime.State.DISCONNECTED;
+            if (status == GroupRealtime.State.SYNCED) model.requestRefresh();
+            model.notifyView();
+        });
         model.state.observe(getViewLifecycleOwner(), state -> {
             adapter.notifyDataSetChanged();
             binding.feedProgress.setVisibility(state.busy ? View.VISIBLE : View.GONE);
@@ -70,13 +95,19 @@ public final class FeedFragment extends Fragment {
             binding.feedRefresh.setEnabled(state.active && !state.busy);
             binding.feedInput.setEnabled(state.active && !state.busy);
             binding.feedAi.setEnabled(state.active && !state.busy);
+            binding.feedAttach.setEnabled(state.active && !state.busy);
+            binding.feedRemoveAttachment.setEnabled(!state.busy);
+            binding.feedRemoveAttachment.setVisibility(state.attachmentUri == null ? View.GONE : View.VISIBLE);
+            binding.feedAttachmentStatus.setText(state.attachmentUri == null ? R.string.feed_file_none : R.string.feed_file_selected);
             binding.feedOlder.setVisibility(state.cursor == null ? View.GONE : View.VISIBLE);
             binding.feedOlder.setEnabled(!state.busy);
-            int message = state.notice != 0 ? state.notice : !state.busy && state.posts.isEmpty() ? R.string.feed_empty : 0;
+            int message = state.notice != 0 ? state.notice : disconnected && state.active ? R.string.feed_realtime_offline
+                    : !state.busy && state.posts.isEmpty() ? R.string.feed_empty : 0;
             binding.feedNotice.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
             if (message != 0) binding.feedNotice.setText(message);
             if (state.rejected) { if (replyDialog != null) replyDialog.dismiss(); account.recheckSession(); }
             if (!state.active && replyDialog != null) replyDialog.dismiss();
+            if (!state.active && imageDialog != null) imageDialog.dismiss();
             if (replyInput != null) replyInput.setEnabled(state.active && !state.busy);
             if (replyDialog != null && replyDialog.isShowing() && state.notice != 0 && replyText != null)
                 replyText.setText(state.notice);
@@ -86,6 +117,33 @@ public final class FeedFragment extends Fragment {
         });
         model.replied.observe(getViewLifecycleOwner(), count -> {
             if (count > lastReplied) { if (replyInput != null) replyInput.setText(""); lastReplied = count; }
+        });
+        model.postUnavailable.observe(getViewLifecycleOwner(), missing -> {
+            if (!Boolean.TRUE.equals(missing)) return;
+            model.postUnavailable.setValue(null);
+            if (replyDialog != null) replyDialog.dismiss();
+            Toast.makeText(requireContext(), R.string.feed_post_unavailable, Toast.LENGTH_SHORT).show();
+        });
+        model.openedFile.observe(getViewLifecycleOwner(), opened -> {
+            if (opened == null) return;
+            model.openedFile.setValue(null);
+            if (opened.image != null) {
+                ImageView image = new ImageView(requireContext()); image.setImageBitmap(opened.image);
+                image.setAdjustViewBounds(true); image.setContentDescription(opened.name);
+                imageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(opened.name).setView(image)
+                        .setPositiveButton(android.R.string.ok, null).create();
+                imageDialog.setOnDismissListener(d -> imageDialog = null);
+                imageDialog.show();
+            } else {
+                Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(opened.uri, opened.mime)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                intent.setClipData(ClipData.newRawUri(opened.name, opened.uri));
+                Intent chooser = Intent.createChooser(intent, getString(R.string.feed_open_with));
+                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                chooser.setClipData(ClipData.newRawUri(opened.name, opened.uri));
+                try { startActivity(chooser); }
+                catch (ActivityNotFoundException missing) { Toast.makeText(requireContext(), R.string.feed_no_viewer, Toast.LENGTH_SHORT).show(); }
+            }
         });
         model.replies.observe(getViewLifecycleOwner(), rows -> {
             if (replyDialog == null || !replyDialog.isShowing() || replyText == null) return;
@@ -113,7 +171,7 @@ public final class FeedFragment extends Fragment {
         replyDialog.setOnShowListener(d -> replyDialog.getButton(Dialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (!model.busy) model.reply(post.id, replyInput.getText().toString());
         }));
-        replyDialog.setOnDismissListener(d -> { replyDialog = null; replyText = null; replyInput = null; });
+        replyDialog.setOnDismissListener(d -> { replyDialog = null; replyText = null; replyInput = null; model.closeReplies(); });
         replyDialog.show(); model.loadReplies(post.id);
     }
     private final class FeedAdapter extends RecyclerView.Adapter<FeedAdapter.Holder> {
@@ -129,6 +187,13 @@ public final class FeedFragment extends Fragment {
             int kind = "AI_SHARE".equals(post.kind) ? R.string.feed_ai_share : R.string.feed_question;
             holder.item.feedAuthor.setText(getString(R.string.feed_author, post.authorName, getString(kind), post.createdAt));
             holder.item.feedBody.setText(post.body);
+            holder.item.feedOpenAttachment.setVisibility(post.attachment == null ? View.GONE : View.VISIBLE);
+            holder.item.feedOpenAttachment.setEnabled(!model.busy);
+            if (post.attachment != null) {
+                holder.item.feedOpenAttachment.setText(getString(R.string.feed_open_attachment, post.attachment.filename,
+                        android.text.format.Formatter.formatShortFileSize(requireContext(), post.attachment.size)));
+                holder.item.feedOpenAttachment.setOnClickListener(v -> model.openAttachment(post));
+            } else holder.item.feedOpenAttachment.setOnClickListener(null);
             holder.item.feedReplies.setText(getString(R.string.feed_reply_count, post.replyCount));
             holder.item.feedReplies.setEnabled(!model.busy);
             holder.item.feedReplies.setOnClickListener(v -> showReplies(post));
@@ -142,6 +207,7 @@ public final class FeedFragment extends Fragment {
     }
     @Override public void onDestroyView() {
         if (replyDialog != null) replyDialog.dismiss();
+        if (imageDialog != null) imageDialog.dismiss();
         binding.feedList.setAdapter(null); binding = null; super.onDestroyView();
     }
 }
