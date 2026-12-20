@@ -131,3 +131,33 @@ test('existing feed is backed up before attachment migration', async t => {
     });
     assert.equal(readdirSync(path.dirname(settings.databasePath)).filter(n => n.includes('.before-feed-attachments-')).length, 1);
 });
+
+test('supported file signatures round-trip through authenticated feed API', async t => {
+    const settings = testSettings(t);
+    await withServer(settings, async (call, base) => {
+        const a = await call('POST', '/account/register', 201, null, testUser(1, 'An'));
+        const b = await call('POST', '/account/register', 201, null, testUser(2, 'Binh'));
+        // The server validates signatures, not full decoding or malware safety.
+        const samples = [
+            ['image/png', 'hinh.png', Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2])],
+            ['image/jpeg', 'hinh.jpg', Buffer.from([255, 216, 255, 1, 2])],
+            ['image/webp', 'hinh.webp', Buffer.from('RIFF1234WEBPdemo', 'ascii')],
+            ['application/pdf', 'bai.pdf', Buffer.from('%PDF-1.7\nfixture', 'ascii')],
+            ['text/plain', 'bai.txt', Buffer.from('Ôn tập Android', 'utf8')]
+        ];
+        for (const [mime, filename, bytes] of samples) {
+            const id = randomUUID();
+            const created = await call('POST', '/feed/posts', 201, a.token, {
+                id, kind: 'QUESTION', body: 'Bài tập thử',
+                attachment: { filename, mime, data: bytes.toString('base64') }
+            });
+            assert.deepEqual(created.attachment, { filename, mime, size: bytes.length });
+            const downloaded = await fetch(base + `/feed/posts/${id}/attachment`, {
+                headers: { Authorization: 'Bearer ' + b.token }
+            });
+            assert.equal(downloaded.status, 200);
+            assert.equal(downloaded.headers.get('content-type').split(';')[0], mime);
+            assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), bytes);
+        }
+    });
+});
