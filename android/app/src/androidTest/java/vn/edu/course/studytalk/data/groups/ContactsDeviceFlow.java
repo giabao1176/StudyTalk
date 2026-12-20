@@ -90,6 +90,12 @@ final class ContactsDeviceFlow {
         activity = (MainActivity) test.startActivitySync(intent);
         try {
             login(phoneA, password, "Alice");
+            click(R.id.nav_feed);
+            await("community composer", () -> enabled(R.id.feed_publish));
+            test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.feed_input)).setText("Alice hỏi về Room?"));
+            click(R.id.feed_publish);
+            confirmCommunityPost();
+            await("published community post", () -> hasText(root(), R.id.feed_body, "Alice hỏi về Room?"));
             click(R.id.nav_contacts);
             await("contact search ready", () -> enabled(R.id.button_search));
             test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.phone_input)).setText(phoneB));
@@ -123,6 +129,8 @@ final class ContactsDeviceFlow {
             await("Alice profile", () -> text(R.id.name_field).equals("Alice"));
             click(R.id.secondary_action);
             login(phoneB, password, "Bob");
+            click(R.id.nav_feed);
+            await("Bob sees Alice community post", () -> hasText(root(), R.id.feed_body, "Alice hỏi về Room?"));
             click(R.id.nav_contacts);
             await("Bob contacts isolated", () -> visible(R.id.empty_contacts) && !visible(R.id.contact_name)
                     && enabled(R.id.button_conversations));
@@ -143,6 +151,16 @@ final class ContactsDeviceFlow {
                         && enabled(R.id.contact_open));
                 click(R.id.contact_open);
                 await("Alice receives Bob reply", () -> hasText(root(), chatId("message_body"), "Hello Alice"));
+                click(R.id.nav_chat);
+                await("conversation preview", () -> hasText(root(), chatId("message_body"), "Bob")
+                        && hasTextContaining(root(), chatId("message_meta"), "Hello Alice"));
+                test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.chat_search)).setText("no-match-fixture"));
+                await("search with no results", () -> text(R.id.chat_notice).equals(
+                        activity.getString(R.string.chat_no_matches)));
+                test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.chat_search)).setText("bob"));
+                await("search finds Bob", () -> hasText(root(), chatId("message_body"), "Bob"));
+                click(R.id.chat_new);
+                await("new conversation opens contacts", () -> visible(R.id.button_search));
             }
         } finally {
             test.runOnMainSync(activity::finish);
@@ -156,7 +174,8 @@ final class ContactsDeviceFlow {
             ((TextView) root().findViewById(R.id.pass_field)).setText(password);
         });
         click(R.id.primary_action);
-        await("conversation home", () -> visible(R.id.chat_list));
+        await("community home", () -> visible(R.id.feed_list));
+        await("shared community post", () -> hasText(root(), R.id.feed_body, "Cùng học Room nhé!"));
         click(R.id.nav_account);
         await("logged in " + name, () -> !visible(R.id.pass_field) && name.equals(text(R.id.name_field)));
     }
@@ -199,6 +218,19 @@ final class ContactsDeviceFlow {
         return false;
     }
 
+    private boolean hasTextContaining(View view, int id, String expected) {
+        if (view == null || !view.isShown()) return false;
+        if (view.getId() == id && view instanceof TextView
+                && ((TextView) view).getText().toString().contains(expected)) return true;
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (hasTextContaining(group.getChildAt(i), id, expected)) return true;
+            }
+        }
+        return false;
+    }
+
     private String currentChatId() {
         Fragment fragment = activity.getSupportFragmentManager().findFragmentById(R.id.fragment_container);
         if (!(fragment instanceof ChatFragment) || fragment.getArguments() == null) return null;
@@ -236,6 +268,23 @@ final class ContactsDeviceFlow {
             while (!view.isClickable() && view.getParent() instanceof View) view = (View) view.getParent();
             if (!view.performClick()) throw new AssertionError("Cannot click dialog item " + id);
         });
+    }
+
+    private void confirmCommunityPost() {
+        long until = SystemClock.elapsedRealtime() + 45000;
+        do {
+            android.view.accessibility.AccessibilityNodeInfo root = test.getUiAutomation().getRootInActiveWindow();
+            if (root != null) {
+                java.util.List<android.view.accessibility.AccessibilityNodeInfo> buttons =
+                    root.findAccessibilityNodeInfosByText(activity.getString(R.string.feed_publish));
+                for (android.view.accessibility.AccessibilityNodeInfo button : buttons) {
+                    if ("android.widget.Button".contentEquals(button.getClassName()) && button.isClickable()
+                            && button.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return;
+                }
+            }
+            SystemClock.sleep(100);
+        } while (SystemClock.elapsedRealtime() < until);
+        throw new AssertionError("Timed out at community confirmation");
     }
 
     private void await(String name, BooleanSupplier condition) {

@@ -65,6 +65,12 @@ async function verify() {
             const account = await result.json();
             if (displayName === 'Bob') bobToken = account.token;
         }
+        const feedFixture = await fetch('http://127.0.0.1:8080/api/feed/posts', {
+            method: 'POST', headers: { Authorization: 'Bearer ' + bobToken, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: randomUUID(), kind: 'QUESTION', body: 'Cùng học Room nhé!' })
+        });
+        if (feedFixture.status !== 201) throw new Error('Could not create community fixture');
+        await feedFixture.body.cancel();
         for (const target of chatFlag === '--two-devices' ? [device, peerDevice] : [device]) {
             const cleared = await run(adb, ['-s', target, 'shell', 'pm', 'clear', 'vn.edu.course.studytalk'],
                 { windowsHide: true });

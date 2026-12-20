@@ -1,6 +1,7 @@
 package vn.edu.course.studytalk.ui.chat;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -62,13 +63,15 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
 
     List<Row> rows(Context context) {
         List<Row> result = new ArrayList<>();
-        for (Room room : model.rooms) {
-            String kind = context.getString("GROUP".equals(room.type) ? R.string.chat_group : R.string.chat_direct);
-            result.add(new Row(room.id, room.name, kind, false, room.id, null));
-        }
         DateTimeFormatter clock = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
                 .withLocale(context.getResources().getConfiguration().getLocales().get(0))
                 .withZone(ZoneId.systemDefault());
+        for (Room room : ConversationList.filterAndSort(model.rooms, model.search)) {
+            String kind = context.getString("GROUP".equals(room.type) ? R.string.chat_group : R.string.chat_direct);
+            String preview = room.lastMessage == null ? kind : context.getString(R.string.chat_preview,
+                    kind, room.lastMessage.replace('\n', ' '), clock.format(Instant.parse(room.lastMessageAt)));
+            result.add(new Row(room.id, room.name, preview, false, room.id, null));
+        }
         for (Message m : model.timeline.sent.values()) {
             boolean mine = m.senderId.equals(model.user);
             String time = clock.format(Instant.parse(m.createdAt));
@@ -115,6 +118,8 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         view.bubble.setFocusable(row.room != null);
         view.messageBody.setText(row.body);
         view.messageMeta.setText(row.meta);
+        view.messageMeta.setMaxLines(row.room == null ? Integer.MAX_VALUE : 2);
+        view.messageMeta.setEllipsize(row.room == null ? null : TextUtils.TruncateAt.END);
         view.messageBody.setTextColor(context.getColor(row.mine ? R.color.study_on_primary : R.color.study_text));
         view.messageMeta.setTextColor(context.getColor(row.mine ? R.color.study_on_primary : R.color.study_secondary));
         view.retry.setVisibility(row.retry == null ? View.GONE : View.VISIBLE);

@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">StudyTalk</string>
+    <string name="nav_feed">Home</string>
     <string name="intro">A starting point for the study chat app.</string>
     <string name="nav_account">Account</string>
     <string name="nav_contacts">Contacts</string>

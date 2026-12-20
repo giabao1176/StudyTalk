@@ -38,6 +38,7 @@ public final class ChatViewModel extends AndroidViewModel {
     Timeline timeline = new Timeline();
     String id, title, user, before;
     String draft = "";
+    String search = "";
     boolean active, loading, rejected;
     int notice;
 
@@ -59,6 +60,7 @@ public final class ChatViewModel extends AndroidViewModel {
         id = conversation;
         user = title = before = newest = null;
         draft = "";
+        search = "";
         rooms = Collections.emptyList();
         timeline = new Timeline();
         firstPage = true;
@@ -79,6 +81,7 @@ public final class ChatViewModel extends AndroidViewModel {
         repo = null;
         user = title = before = newest = null;
         draft = "";
+        search = "";
         rooms = Collections.emptyList();
         timeline = new Timeline();
         loading = refreshAgain = false;

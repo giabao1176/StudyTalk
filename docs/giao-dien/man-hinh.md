@@ -2,7 +2,7 @@
 
 Đọc kèm [quy-uoc.md](quy-uoc.md) và [../dong-nhat-4-nhanh.md](../dong-nhat-4-nhanh.md) trước khi thiết kế hoặc chỉnh sửa layout XML.
 
-Trang chủ hiện dùng danh sách Trò chuyện thay cho một tab Home riêng. Sau khi đăng nhập hoặc khôi phục phiên thành công, ứng dụng mở danh sách này; lúc xoay màn hình giữ điều hướng hiện tại. Ảnh bàn học ở màn đăng nhập/đăng ký được tạo bằng AI cho StudyTalk, là ảnh trang trí, không thay thế chức năng tài khoản của Hải.
+Trang chủ trên nhánh phát triển là bảng tin học tập; sau đăng nhập ứng dụng mở tab này, còn Trò chuyện là tab riêng. Bài hiển thị cho mọi tài khoản đã đăng nhập và người dùng xác nhận trước khi đăng. Ảnh bàn học ở màn đăng nhập/đăng ký được tạo bằng AI, là ảnh trang trí. Chỉ coi các thay đổi này có trên main sau khi PR được merge.
 
 | Phụ trách (Nhánh) | Màn hình & Thành phần | Chuẩn bàn giao đồng nhất theo Auralis |
 | --- | --- | --- |

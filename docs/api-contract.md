@@ -1,5 +1,7 @@
 # Hợp đồng API - bản phác thảo & chuẩn tích hợp 4 nhánh
 
+> Bảng tin cộng đồng trên nhánh phát triển: xem [hợp đồng và giới hạn](bang-tin-cong-dong.md); mọi tài khoản đăng nhập có thể đọc, nội dung AI chỉ chia sẻ khi người dùng chọn và xác nhận.
+
 > **Cập nhật 18/12/2026:** phần Chat dưới đây mô tả đề xuất tại thời điểm soạn, chưa phải mã trên `gia-huy` hoặc `main`. Nhánh `hieu-nhan` đã triển khai Chat văn bản với sự kiện `chat.message`; cần đối chiếu `docs/chat-hieu-nhan.md` trên nhánh đó và [kế hoạch tích hợp](tich-hop-contacts-chat.md) khi ghép. Không tự coi `chat.message` là sự kiện đã triển khai.
 
 > **Đọc bắt buộc cùng [dong-nhat-4-nhanh.md](dong-nhat-4-nhanh.md):** Mọi nhánh trước khi gọi hoặc mở rộng API cần kiểm tra quy tắc đồng bộ phiên, định dạng lỗi HTTP, kiểu thời gian SQLite và cơ chế phân quyền `memberships` chung giữa `DIRECT` và `GROUP`.
@@ -66,7 +68,7 @@ Dùng phiên Bearer của Account. [Hợp đồng Chat và ví dụ](chat-hieu-n
 
 | Phương thức và đường dẫn | Hành vi |
 | --- | --- |
-| GET /api/chat | Danh sách hội thoại của người gọi. Dùng `after` để xem tiếp. |
+| GET /api/chat | Danh sách hội thoại của người gọi. Dùng `after` để xem tiếp theo UUID; mỗi hội thoại bổ sung `lastMessage` và `lastMessageAt` (cùng là `null` nếu chưa có tin văn bản). Android tải đủ trang trước khi sắp xếp mới nhất lên đầu; định dạng con trỏ không thay đổi. |
 | GET /api/conversations/:id/messages | Lịch sử mới trước, `before` là ID tin cuối trang trước. |
 | POST /api/conversations/:id/messages | Gửi `type`, `body` và `clientMessageId`. Lần đầu trả 201, gửi lại cùng nội dung trả 200. |
 

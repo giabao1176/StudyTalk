@@ -26,7 +26,7 @@ import vn.edu.course.studytalk.ui.account.SessionStore;
 /** One login per instance. Calls run on the chat worker. */
 public final class ChatRepository {
     public static final class Room {
-        public String id, name, type;
+        public String id, name, type, lastMessage, lastMessageAt;
     }
 
     public static final class Message {
@@ -131,6 +131,10 @@ public final class ChatRepository {
     private static void validate(Room room) throws Failure {
         if (room == null || !uuid(room.id) || room.name == null ||
                 !("GROUP".equals(room.type) || "DIRECT".equals(room.type))) throw new Failure(502);
+        if ((room.lastMessage == null) != (room.lastMessageAt == null)) throw new Failure(502);
+        if (room.lastMessageAt != null) {
+            try { Instant.parse(room.lastMessageAt); } catch (RuntimeException invalid) { throw new Failure(502); }
+        }
     }
 
     private static void validate(Message message) throws Failure {

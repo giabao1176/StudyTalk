@@ -9,11 +9,11 @@ import static org.junit.Assert.assertTrue;
 
 public class HomeNavigationTest {
     @Test public void opensConversationsAfterSignInOrRestoringSession() {
-        assertTrue(MainActivity.shouldOpenChat(Session.SIGNED_OUT, Session.VALID));
-        assertTrue(MainActivity.shouldOpenChat(Session.CHECKING, Session.VALID));
-        assertTrue(MainActivity.shouldOpenChat(Session.REJECTED, Session.VALID));
-        assertFalse(MainActivity.shouldOpenChat(Session.SIGNED_OUT, Session.SIGNED_OUT));
-        assertFalse(MainActivity.shouldOpenChat(Session.VALID, Session.VALID));
-        assertFalse(MainActivity.shouldOpenChat(Session.OFFLINE, Session.VALID));
+        assertTrue(MainActivity.shouldOpenHome(Session.SIGNED_OUT, Session.VALID));
+        assertTrue(MainActivity.shouldOpenHome(Session.CHECKING, Session.VALID));
+        assertTrue(MainActivity.shouldOpenHome(Session.REJECTED, Session.VALID));
+        assertFalse(MainActivity.shouldOpenHome(Session.SIGNED_OUT, Session.SIGNED_OUT));
+        assertFalse(MainActivity.shouldOpenHome(Session.VALID, Session.VALID));
+        assertFalse(MainActivity.shouldOpenHome(Session.OFFLINE, Session.VALID));
     }
 }

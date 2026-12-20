@@ -4,6 +4,10 @@
 
 > **Dữ liệu demo:** đọc [docs/du-lieu-demo.md](docs/du-lieu-demo.md). Không commit database, token hoặc mật khẩu; các máy chỉ chia sẻ thay đổi khi cùng kết nối một backend thử.
 
+> **Việc tiếp theo:** đọc [docs/lo-trinh-hoan-thien.md](docs/lo-trinh-hoan-thien.md) để phối hợp phần việc bốn người và kiểm tra trạng thái thực tế trước khi thực hiện.
+
+> **Trang chủ cộng đồng:** Gia Huy phụ trách toàn bộ bảng tin; giữ nguyên công việc của Hải, Nhân và Nam, không tự giao họ việc bảng tin. Trang chủ là bảng tin hỏi đáp cho các tài khoản đăng nhập. Chia sẻ AI chỉ đưa nội dung được chủ động chọn vào bản nháp, yêu cầu xác nhận trước khi đăng. Trò chuyện vẫn là tab riêng. Các quy định cũ gọi danh sách Trò chuyện là Trang chủ chỉ mang tính lịch sử.
+
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 
 > **Tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
@@ -63,7 +67,7 @@ Trong Android, nhóm tách theo tính năng như `auth`, `contacts`, `chat`, `gr
 
 ## 6. Giao diện và cách trình bày thống nhất
 
-Giao diện chung lấy cảm hứng Auralis: đọc [docs/giao-dien/quy-uoc.md](docs/giao-dien/quy-uoc.md), [docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md) và dùng `android/app/src/main/res/values/study_design.xml`, `themes.xml`. Ánh xạ đầy đủ các token Material 3 từ `study_design.xml` vào `Theme.StudyTalk` để tránh ám màu tím mặc định trên thanh điều hướng và hộp thoại; thống nhất **chế độ Sáng toàn ứng dụng** (không bật Dark Mode lẻ trên từng Fragment khi `MainActivity` đang ở Light Mode). Chuẩn hóa mọi màn hình theo cùng bố cục: tiêu đề + thanh tiến trình `LinearProgressIndicator` + banner trạng thái/lỗi + thẻ `MaterialCardView` bo `24dp` viền `1dp #E7E7E4` + điều khiển bo `12dp` chạm tối thiểu `48dp` + vòng tròn Avatar chữ cái đầu `48dp` cho danh sách người/nhóm/hội thoại. Luồng mở app hướng người chưa đăng nhập về màn Đăng nhập sạch sẽ và người đã đăng nhập về màn Hội thoại/Trang chủ thay vì đứng ở form Hồ sơ. Điều chỉnh màn hình hiện có mà không ghi đè logic của thành viên khác.
+Giao diện chung lấy cảm hứng Auralis: đọc [docs/giao-dien/quy-uoc.md](docs/giao-dien/quy-uoc.md), [docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md) và dùng `android/app/src/main/res/values/study_design.xml`, `themes.xml`. Ánh xạ đầy đủ các token Material 3 từ `study_design.xml` vào `Theme.StudyTalk` để tránh ám màu tím mặc định trên thanh điều hướng và hộp thoại; thống nhất **chế độ Sáng toàn ứng dụng** (không bật Dark Mode lẻ trên từng Fragment khi `MainActivity` đang ở Light Mode). Chuẩn hóa mọi màn hình theo cùng bố cục: tiêu đề + thanh tiến trình `LinearProgressIndicator` + banner trạng thái/lỗi + thẻ `MaterialCardView` bo `24dp` viền `1dp #E7E7E4` + điều khiển bo `12dp` chạm tối thiểu `48dp` + vòng tròn Avatar chữ cái đầu `48dp` cho danh sách người/nhóm/hội thoại. Luồng mở app hướng người chưa đăng nhập về màn Đăng nhập và người có phiên hợp lệ về Trang chủ bảng tin cộng đồng; Trò chuyện là tab riêng. Điều chỉnh màn hình hiện có mà không ghi đè logic của thành viên khác.
 
 - Màu: một màu chính, một màu phụ, màu nền, màu chữ và màu lỗi; khai báo bằng theme/colors, không để mỗi màn hình tự chọn màu.
 - Chữ và đơn vị: cùng họ chữ, cấp tiêu đề/nội dung/chú thích; kích thước chữ dùng `sp`, khoảng cách dùng `dp`. Gợi ý khoảng đệm màn hình 16dp, khoảng cách nội dung 8dp hoặc 16dp; chỉ thay đổi khi giao diện cần.

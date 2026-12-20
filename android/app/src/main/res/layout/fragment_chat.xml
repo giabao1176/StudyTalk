@@ -33,6 +33,29 @@
             app:icon="@drawable/ic_study_refresh" />
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/chat_home_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <EditText
+            android:id="@+id/chat_search"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/chat_search"
+            android:inputType="text"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:saveEnabled="false" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chat_new"
+            style="@style/GroupsIcon"
+            android:contentDescription="@string/chat_new"
+            app:icon="@drawable/ic_study_plus" />
+    </LinearLayout>
+
     <ProgressBar
         android:id="@+id/chat_progress"
         style="?android:attr/progressBarStyleHorizontal"

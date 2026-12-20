@@ -17,6 +17,7 @@ import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.ui.contacts.ContactsFragment;
 import vn.edu.course.studytalk.ui.contacts.ContactsViewModel;
 import vn.edu.course.studytalk.ui.groups.GroupsFragment;
+import vn.edu.course.studytalk.ui.feed.FeedFragment;
 
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
@@ -24,6 +25,7 @@ public class MainActivity extends AppCompatActivity {
     private GroupRealtimeViewModel realtime;
     private AccountViewModel.Session previousSession;
     private boolean preserveNavigation;
+    private String pendingFeedDraft;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +50,11 @@ public class MainActivity extends AppCompatActivity {
                     androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
             int id = item.getItemId();
             Fragment fragment;
-            if (id == R.id.nav_account) fragment = new AccountFragment();
+            if (id == R.id.nav_feed) {
+                fragment = FeedFragment.withDraft(pendingFeedDraft);
+                pendingFeedDraft = null;
+            }
+            else if (id == R.id.nav_account) fragment = new AccountFragment();
             else if (id == R.id.nav_contacts) fragment = new ContactsFragment();
             else if (id == R.id.nav_chat) fragment = new ChatFragment();
             else if (id == R.id.nav_groups) fragment = new GroupsFragment();
@@ -68,18 +74,27 @@ public class MainActivity extends AppCompatActivity {
         account.session().observe(this, session -> {
             contacts.onSessionChanged(session);
             realtime.setActive(session.allowsData());
-            if (!preserveNavigation && shouldOpenChat(previousSession, session)) {
-                binding.bottomNavigation.setSelectedItemId(R.id.nav_chat);
+            if (!preserveNavigation && shouldOpenHome(previousSession, session)) {
+                binding.bottomNavigation.setSelectedItemId(R.id.nav_feed);
             }
             previousSession = session;
             if (session != AccountViewModel.Session.CHECKING) preserveNavigation = false;
         });
     }
 
-    static boolean shouldOpenChat(AccountViewModel.Session previous, AccountViewModel.Session current) {
+    static boolean shouldOpenHome(AccountViewModel.Session previous, AccountViewModel.Session current) {
         return current == AccountViewModel.Session.VALID &&
                 (previous == null || previous == AccountViewModel.Session.CHECKING ||
                  previous == AccountViewModel.Session.SIGNED_OUT || previous == AccountViewModel.Session.REJECTED);
+    }
+
+    public void openContacts() {
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_contacts);
+    }
+
+    public void shareAiToFeed(String text) {
+        pendingFeedDraft = text;
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_feed);
     }
 
     @Override protected void onStart() {

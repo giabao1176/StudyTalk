@@ -2,6 +2,8 @@
 
 Đây là phương án chia ban đầu theo thứ tự danh sách nhóm. Mỗi người làm giao diện, xử lý, phần API server liên quan, kiểm thử và tài liệu của phần mình; nhóm điều chỉnh khi biết thời gian và năng lực thực tế. Không coi 25% là kết quả đánh giá đóng góp.
 
+Phần việc tiếp theo, phụ thuộc và tiêu chí kiểm thử của từng bạn: [Lộ trình hoàn thiện](lo-trinh-hoan-thien.md). Khối lượng cần được nhóm rà lại theo tình hình thực tế.
+
 | Thành viên | MSSV | Nhánh cá nhân | Công việc ban đầu |
 | --- | --- | --- | --- |
 | Nguyễn Thanh Hải | 24162031 | `thanh-hai` | Tài khoản: đăng ký, đăng nhập, hồ sơ; API xác thực, quản lý phiên và kiểm thử. |
@@ -13,7 +15,7 @@
 
 - Hải phụ trách phần tài khoản của màn hình và API, đồng thời phối hợp chuẩn hóa phiên đăng nhập và kiểm thử đa ngôn ngữ.
 - Huy đảm nhiệm màn hình danh bạ và hội thoại, đồng thời hỗ trợ tích hợp điều hướng và kiểm thử các màn hình.
-- Khung mở ứng dụng và Trang chủ (danh sách Trò chuyện): Huy phối hợp cả nhóm; Hải giữ phần đăng nhập/đăng ký và logic phiên. Huy hỗ trợ ảnh trang trí màn đăng nhập trong thay đổi giao diện chung; khi Hải sửa màn tài khoản cần giữ hoặc phối hợp thay đổi ảnh, không ghi đè logic phiên.
+- Khung mở ứng dụng và Trang chủ bảng tin cộng đồng: **Gia Huy phụ trách toàn bộ phần bảng tin**, gồm giao diện, bài đăng, trả lời, chia sẻ AI, dữ liệu, API và kiểm thử. Trò chuyện vẫn là tab riêng. Phần việc của Hải, Nhân và Nam giữ theo phân công hiện có; việc trao đổi về thành phần chung không tự động giao thêm nhiệm vụ cho họ.
 - Nhân làm luồng tin nhắn và giao diện chat. Nam cùng Nhân chia realtime và gửi lại khi mất mạng; Hải và Huy cùng hỗ trợ phần ảnh, âm thanh, tệp sau khi hoàn tất phần chính. Phân chia file và PR cụ thể trước khi bắt đầu để tránh ghi đè.
 - Nam làm màn hình nhóm và AI; AI triển khai sau khi chat cốt lõi hoạt động. Cả nhóm cùng thống nhất thiết kế, API, back end, dữ liệu, kiểm thử tích hợp, báo cáo và demo.
 - Bốn người cùng review, ghi tiến độ và tự commit đúng phần mình thực hiện. Đánh giá lại khối lượng theo tiến độ thực tế.
