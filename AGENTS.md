@@ -8,7 +8,7 @@
 
 > **Trang chủ cộng đồng:** Gia Huy phụ trách toàn bộ bảng tin; giữ nguyên công việc của Hải, Nhân và Nam, không tự giao họ việc bảng tin. Trang chủ là bảng tin hỏi đáp cho các tài khoản đăng nhập. Chia sẻ AI chỉ đưa nội dung được chủ động chọn vào bản nháp, yêu cầu xác nhận trước khi đăng. Trò chuyện vẫn là tab riêng. Các quy định cũ gọi danh sách Trò chuyện là Trang chủ chỉ mang tính lịch sử.
 
-> **Realtime và tệp bảng tin:** xem [docs/bang-tin-cong-dong.md](docs/bang-tin-cong-dong.md). Tệp dùng `feed_attachments` trong SQLite chung, event `feed.changed` không chứa nội dung; không nhầm với tệp chat hay công bố file SQLite lên Git.
+> **Realtime và tệp bảng tin:** đã vào `main` qua PR #14 (`bc8e631`); xem [docs/bang-tin-cong-dong.md](docs/bang-tin-cong-dong.md) để biết giới hạn và kiểm thử. Tệp dùng `feed_attachments` trong SQLite chung, event `feed.changed` không chứa nội dung; không nhầm với tệp chat hay công bố file SQLite lên Git.
 
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 

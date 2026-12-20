@@ -1,6 +1,6 @@
 # Lộ trình hoàn thiện StudyTalk và phân công bốn thành viên
 
-Mốc rà soát: `main` tại `305c34a`, ngày 20/12/2026. Các cập nhật trang Trò chuyện sau mốc này đang phát triển trên `gia-huy`; chỉ coi là có trên `main` khi PR được merge. Danh sách này là **kế hoạch thực hiện**, không phải cam kết đã hoàn thành. Mỗi bạn chịu trách nhiệm giao diện, xử lý Android, phần API/data liên quan, kiểm thử và giải thích phần mình làm; phối hợp khi chạm mã chung.
+Mốc rà soát: `main` tại `bc8e631`, ngày 20/12/2026, sau PR #14. Trò chuyện, bảng tin, realtime và tệp bảng tin đã được tích hợp ở mốc này; không suy ra đã hoàn thành mọi kiểm thử. Danh sách này là **kế hoạch thực hiện**, không phải cam kết đã hoàn thành. Mỗi bạn chịu trách nhiệm giao diện, xử lý Android, phần API/data liên quan, kiểm thử và giải thích phần mình làm; phối hợp khi chạm mã chung.
 
 **Định hướng mới:** Trang chủ là [bảng tin cộng đồng học tập](bang-tin-cong-dong.md); Trò chuyện là tab riêng. Theo yêu cầu của Gia Huy, **toàn bộ bảng tin là phần của Gia Huy**; không thay đổi nhiệm vụ hiện có của Hải, Nhân hoặc Nam và không yêu cầu họ thực hiện các hạng mục bảng tin.
 
@@ -9,10 +9,10 @@ Mốc rà soát: `main` tại `305c34a`, ngày 20/12/2026. Các cập nhật tra
 | Mức | Mục tiêu | Trạng thái ở mốc rà soát |
 | --- | --- | --- |
 | P0 | Tài khoản, danh bạ, DIRECT, chat chữ, nhóm | Đã có code trên main; cần thử xuyên suốt bằng hai thiết bị Android |
-| P0 | Trang Trò chuyện: tin gần nhất, tìm tên, mở danh bạ | Phát triển trên `gia-huy`; xem PR và kiểm thử trước khi tích hợp |
+| P0 | Trang Trò chuyện: tin gần nhất, tìm tên, mở danh bạ | Đã vào `main` qua PR #13; tiếp tục thử nhiều trang, đổi tài khoản và hai thiết bị. |
 | P1 | Số chưa đọc / mốc đã đọc | Chưa có; cần thống nhất hợp đồng và migration chung trước khi triển khai |
 | P1 | Đổi mật khẩu, gửi tin lỗi bền vững | Chưa có; tránh nhầm bản nháp trong ViewModel với outbox |
-| P2 | Ảnh/tệp bảng tin, AI thật, thông báo nền | Ảnh/PDF/TXT bảng tin và cập nhật khi app mở đang phát triển trên `gia-huy`; AI thật và thông báo nền chưa kiểm chứng/triển khai. |
+| P2 | Ảnh/tệp bảng tin, AI thật, thông báo nền | Ảnh/PDF/TXT bảng tin và cập nhật khi app mở đã vào `main` qua PR #14; AI thật và thông báo nền chưa kiểm chứng/triển khai. |
 
 ## 1. Hải — Tài khoản, hồ sơ và an toàn phiên
 

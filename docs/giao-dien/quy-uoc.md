@@ -21,7 +21,7 @@ Các màu và khoảng cách nằm trong `android/app/src/main/res/values/study_
 - **Quy tắc Sáng / Tối đồng nhất:** Ứng dụng chuẩn hóa **chế độ Sáng (Light Mode)** đồng bộ trên toàn bộ `MainActivity`, Toolbar, `BottomNavigationView` và cả 4 tab. Tuyệt đối không bật `values-night` cục bộ cho riêng một Fragment khiến khung ngoài sáng trắng còn ruột bên trong tối đen; nếu nhóm quyết định hỗ trợ Dark Mode về sau thì phải mở đồng bộ ở cấp `Theme.StudyTalk` cho toàn ứng dụng.
 - **Kích thước & chữ:** Khoảng cách chuẩn `8dp` (`study_space_small`), `16dp` (`study_space_medium`), `24dp` (`study_space_large`); bo góc thẻ `24dp` (`study_corner_card`), ô nhập và nút bấm `12dp` (`study_corner_control`). Dùng font `sans` / `sans-serif-medium` hệ thống, đơn vị chữ `sp`, vùng chạm tối thiểu `48dp × 48dp`.
 
-## 2. Cấu trúc giải phẫu màn hình thống nhất (4 tab cùng một ngôn ngữ)
+## 2. Cấu trúc màn hình thống nhất (5 tab cùng một ngôn ngữ)
 
 1. **Thanh tiêu đề màn hình:** Tiêu đề rõ ràng (`HeadlineSmall` / `sans-serif-medium`, `#111111`) bên trái + nút icon hành động phụ/làm mới (`48dp × 48dp`, có `contentDescription` và `tooltipText`) bên phải.
 2. **Tiến trình & Thông báo trạng thái:** Thanh `LinearProgressIndicator` mảnh ngay dưới tiêu đề khi đang xử lý mạng; hộp thông báo trạng thái/lỗi nền `#F3F2EF` viền `1dp #E7E7E4` bo `12dp` (`accessibilityLiveRegion="polite"`), chữ lỗi màu `@color/study_error`.

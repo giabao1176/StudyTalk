@@ -1,6 +1,6 @@
 # Trang chủ bảng tin học tập
 
-Theo yêu cầu mới, mọi tài khoản StudyTalk đã đăng nhập có thể đọc bài và trả lời trên cùng backend. Trang Trò chuyện vẫn là một tab riêng. Phần này đang phát triển trên `gia-huy`; chỉ coi là có trên `main` sau khi PR được merge.
+Mọi tài khoản StudyTalk đã đăng nhập có thể đọc bài và trả lời trên cùng backend; Trò chuyện là tab riêng. Bảng tin vào `main` qua [PR #13](https://github.com/giabao1176/StudyTalk/pull/13); realtime và ảnh/tệp vào `main` qua [PR #14](https://github.com/giabao1176/StudyTalk/pull/14), commit merge `bc8e631`. Các chức năng và giới hạn dưới đây mô tả mốc này; kiểm tra commit mới khi tiếp tục phát triển.
 
 ## Luồng người dùng
 
@@ -28,6 +28,13 @@ API yêu cầu `Authorization: Bearer`, chỉ cho tài khoản đã đăng nhậ
 | `GET /posts/{id}/attachment` | Tải nội dung tệp sau xác thực, trả 404 nếu không có bài/tệp. Danh sách bài chỉ chứa metadata, không nhúng bytes. |
 
 WebSocket hiện có `/api/realtime` gửi `{version:1, type:"feed.changed", postId}` đến các phiên còn hiệu lực sau khi lưu/xóa bài hoặc lưu trả lời. Không gửi sự kiện khi request lặp không tạo dữ liệu. Khi sự kiện bị mất, client đồng bộ lại khi kết nối lại.
+
+## Kết quả kiểm thử đã ghi nhận
+
+- PR #14: backend `npm.cmd test` đạt **76/76**; Android `gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` thành công. Đây là kết quả tại mốc PR, không thay thế chạy lại khi code thay đổi.
+- Kịch bản máy ảo API 30: đăng bài có ảnh thử, đổi tài khoản để xem ảnh, nhận phản hồi realtime từ tài khoản thứ hai qua HTTP; danh bạ và chat hai chiều cũng đạt. Ảnh được chọn bằng provider thử, **không phải** thao tác trực tiếp qua trình chọn tệp hệ thống.
+- Chưa kiểm tra hai thiết bị Android đồng thời, thao tác chọn tệp hệ thống hoặc mở PDF/TXT bằng ứng dụng ngoài. Các test backend đã kiểm tra upload/download TXT, xác thực và migration; không suy ra các thao tác Android đó đã đạt.
+- Để chạy lại kịch bản, xem `android/tools/verify-contacts.cjs` với `--disposable --feed-live`. Kịch bản **xóa dữ liệu StudyTalk trên máy ảo được chỉ định**; chỉ chạy trên emulator thử riêng đã cài APK debug và androidTest, khi cổng backend thử 8080 còn trống.
 
 ## Giới hạn và việc tiếp theo
 

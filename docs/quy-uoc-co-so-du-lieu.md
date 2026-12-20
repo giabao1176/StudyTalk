@@ -1,6 +1,6 @@
 # Quy ước thống nhất và đồng bộ dữ liệu StudyTalk
 
-> Bảng tin đang phát triển bổ sung `feed_posts` và `feed_replies` trong SQLite backend; người dùng đăng nhập chia sẻ cùng một server. Chi tiết schema, sao lưu và giới hạn ở [bảng tin cộng đồng](bang-tin-cong-dong.md). Không tự tạo bản sao schema trên nhánh khác.
+> Bảng tin đã vào `main` qua PR #13 và #14, dùng `feed_posts` và `feed_replies` trong SQLite backend; người dùng đăng nhập chia sẻ cùng một server. Chi tiết schema, sao lưu và giới hạn ở [bảng tin cộng đồng](bang-tin-cong-dong.md). Không tự tạo bản sao schema trên nhánh khác.
 
 > Tệp bảng tin dùng `feed_attachments` trong SQLite backend, không dùng bảng tệp tin nhắn `attachments`; xem quy trình backup `.before-feed-attachments-*` và giới hạn trong tài liệu bảng tin. Room cục bộ không tự đồng bộ tệp.
 

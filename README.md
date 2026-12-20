@@ -1,6 +1,6 @@
 # StudyTalk · Ứng dụng chat học tập
 
-StudyTalk dùng Java trên Android. Chat văn bản, Groups, trợ lý học tập, danh bạ và hội thoại riêng dùng chung phiên [Account](docs/account-hai.md). Danh bạ và hội thoại riêng dùng backend SQLite và Room; Chat gửi tin qua backend. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
+StudyTalk dùng Java trên Android. Account, bảng tin cộng đồng, Chat văn bản, Groups, trợ lý học tập, danh bạ và hội thoại riêng dùng chung phiên [Account](docs/account-hai.md) và backend SQLite. Bảng tin hỗ trợ cập nhật realtime khi app đang mở và một ảnh/tệp mỗi bài; xem [hướng dẫn bảng tin](docs/bang-tin-cong-dong.md), [quy ước dữ liệu](docs/quy-uoc-co-so-du-lieu.md) và [dữ liệu demo](docs/du-lieu-demo.md).
 
 ## Chạy Groups và AI trên nhánh `thanh-nam`
 
@@ -12,7 +12,7 @@ Dùng một [backend Express](backend/README.md) cho Account, Groups, đồng b�
 
 1. Cài Android Studio, Android SDK Platform 36 và JDK tương thích với Android Gradle Plugin của dự án (Android Studio thường dùng JDK đi kèm).
 2. Chọn **File → Open**, chọn thư mục `android` trong repository này, rồi đợi Gradle Sync. Trên máy đầu tiên có thể phải tải các phụ thuộc.
-3. Tạo/chọn máy ảo API 26 trở lên hoặc kết nối điện thoại, chọn cấu hình `app`, nhấn **Run**. Có thể chuyển bốn tab ở dưới màn hình.
+3. Tạo/chọn máy ảo API 26 trở lên hoặc kết nối điện thoại, chọn cấu hình `app`, nhấn **Run**. Ứng dụng có năm tab: Trang chủ, Tài khoản, Danh bạ, Trò chuyện và Nhóm & AI.
 4. `local.properties` được Android Studio tạo theo SDK của từng máy và không được đưa lên Git.
 
 Trên Windows, có thể biên dịch bằng PowerShell trong thư mục `android`:
@@ -60,7 +60,7 @@ Trạng thái ngày 14/12/2026 tại `64bfb7e`. Bản này cập nhật định 
 
 ### Phần còn chờ tích hợp
 
-Chat văn bản hỗ trợ hội thoại GROUP và DIRECT; tin lỗi có thể thử gửi lại trong màn hình. Chưa có hàng đợi bền vững Room/WorkManager hoặc tệp đính kèm. Xem [giới hạn Chat](docs/chat-hieu-nhan.md) và [quy ước đồng bộ](docs/dong-nhat-4-nhanh.md).
+Chat văn bản hỗ trợ hội thoại GROUP và DIRECT; tin lỗi có thể thử gửi lại trong màn hình. **Chat chưa có** hàng đợi bền vững Room/WorkManager hoặc tệp đính kèm; tệp của bảng tin là chức năng và bảng dữ liệu riêng. Xem [giới hạn Chat](docs/chat-hieu-nhan.md) và [quy ước đồng bộ](docs/dong-nhat-4-nhanh.md).
 
 Các chủ đề môn học liên quan gồm Socket Programming và Node.js (chương 12), MVVM và Room (buổi 4), Retrofit, WebSocket và xử lý ngoại tuyến (buổi 5), xác thực bằng token và Android Keystore (buổi 6).
 
