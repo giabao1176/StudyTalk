@@ -8,6 +8,7 @@ const { readSettings } = require('../config/settings');
 const { requireUser } = require('../middleware/require-user');
 const { healthRouter } = require('../routes/health');
 const { tempDatabasePath } = require('./temp-db');
+const { isFetchBlockedPort, startFetchCompatible } = require('../config/fetch-port');
 
 async function closeServer(server) {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
@@ -16,10 +17,24 @@ async function closeServer(server) {
 test('default port is 8080 and invalid ports are rejected', () => {
     assert.equal(readSettings({}).port, 8080);
     assert.throws(() => readSettings({ PORT: 'abc' }), /PORT/);
+    assert.equal(isFetchBlockedPort(6000), true);
+    assert.equal(isFetchBlockedPort(8080), false);
+});
+
+test('test server retries a port blocked by fetch', async () => {
+    let starts = 0, closes = 0;
+    const server = await startFetchCompatible(async () => {
+        const port = starts++ === 0 ? 6000 : 8080;
+        return { address: () => ({ port }), close: callback => { closes++; callback(); } };
+    });
+    assert.equal(server.address().port, 8080);
+    assert.equal(starts, 2);
+    assert.equal(closes, 1);
 });
 
 test('real server starts on an isolated database and serves public health', async t => {
-    const server = await startServer({ host: '127.0.0.1', port: 0, databasePath: tempDatabasePath(t) });
+    const databasePath = tempDatabasePath(t);
+    const server = await startFetchCompatible(() => startServer({ host: '127.0.0.1', port: 0, databasePath }));
     try {
         const url = 'http://127.0.0.1:' + server.address().port;
         const response = await fetch(url + '/api/health');
@@ -36,9 +51,10 @@ test('real server starts on an isolated database and serves public health', asyn
 test('health returns 503 for a database failure without exposing details', async () => {
     const app = express();
     app.use('/api', healthRouter(() => { throw new Error('test database failure'); }));
-    const server = app.listen(0, '127.0.0.1');
+    const server = await startFetchCompatible(async () => {
+        const current = app.listen(0, '127.0.0.1'); await once(current, 'listening'); return current;
+    });
     try {
-        await once(server, 'listening');
         const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/health');
         assert.equal(response.status, 503);
         assert.deepEqual(await response.json(), { error: { code: 'DATABASE_UNAVAILABLE' } });
@@ -57,9 +73,10 @@ test('auth middleware takes identity only from the injected verifier', async () 
         return header === 'Bearer ' + sampleToken ? { userId } : null;
     });
     app.get('/test', guard, (req, res) => res.json(req.auth));
-    const server = app.listen(0, '127.0.0.1');
+    const server = await startFetchCompatible(async () => {
+        const current = app.listen(0, '127.0.0.1'); await once(current, 'listening'); return current;
+    });
     try {
-        await once(server, 'listening');
         const url = 'http://127.0.0.1:' + server.address().port + '/test';
         for (const authorization of ['', 'Basic test', 'Bearer rejected', 'Bearer sample']) {
             const response = await fetch(url, { headers: { authorization } });

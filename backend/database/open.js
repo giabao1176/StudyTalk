@@ -46,6 +46,11 @@ function checkFeedTables(db) {
     verifyForeignKey(db, 'feed_replies', 'post_id', 'feed_posts');
 }
 
+function checkFeedAttachments(db) {
+    db.prepare('SELECT post_id, filename, mime_type, content, size_bytes FROM feed_attachments');
+    verifyForeignKey(db, 'feed_attachments', 'post_id', 'feed_posts');
+}
+
 function openDatabase(databasePath, jwtSecret) {
     mkdirSync(path.dirname(databasePath), { recursive: true });
     const db = new DatabaseSync(databasePath);
@@ -56,7 +61,8 @@ function openDatabase(databasePath, jwtSecret) {
             .all().map(row => row.name);
         const empty = tables.length === 0;
         if (db.prepare('PRAGMA user_version').get().user_version !== 0 || tables.includes('users') ||
-                (!empty && (!tables.includes('account_users') || !tables.includes('account_sessions')))) {
+                (!empty && (!tables.includes('account_users') || !tables.includes('account_sessions'))) ||
+                (tables.includes('feed_attachments') && !tables.includes('feed_posts'))) {
             throw new Error('Expected an Account database or an empty file. Check DATABASE_PATH.');
         }
 
@@ -66,6 +72,7 @@ function openDatabase(databasePath, jwtSecret) {
             !tables.includes('contacts') && !tables.includes('direct_conversations');
         const needsFeed = !empty && !accountOnly &&
             !tables.includes('feed_posts') && !tables.includes('feed_replies');
+        const needsFeedAttachments = !empty && !accountOnly && !tables.includes('feed_attachments');
 
         if (accountOnly) {
             // VACUUM INTO includes committed WAL data, and never overwrites a previous backup.
@@ -82,6 +89,12 @@ function openDatabase(databasePath, jwtSecret) {
             checkAiTable(db);
             checkContactsTables(db);
             db.prepare('VACUUM INTO ?').run(databasePath + '.before-feed-' + randomUUID() + '.sqlite');
+        } else if (needsFeedAttachments) {
+            checkTables(db);
+            checkAiTable(db);
+            checkContactsTables(db);
+            checkFeedTables(db);
+            db.prepare('VACUUM INTO ?').run(databasePath + '.before-feed-attachments-' + randomUUID() + '.sqlite');
         }
 
         db.exec('BEGIN IMMEDIATE');
@@ -103,6 +116,10 @@ function openDatabase(databasePath, jwtSecret) {
             db.exec(readFileSync(path.join(__dirname, 'feed.sql'), 'utf8'));
         }
         checkFeedTables(db);
+        if (empty || accountOnly || needsFeedAttachments) {
+            db.exec(readFileSync(path.join(__dirname, 'feed-attachments.sql'), 'utf8'));
+        }
+        checkFeedAttachments(db);
         db.exec('COMMIT');
         return { db, account };
     } catch (error) {

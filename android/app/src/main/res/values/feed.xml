@@ -10,4 +10,11 @@
     <string name="feed_loading">Loading…</string><string name="feed_no_replies">No replies yet.</string>
     <string name="feed_share_ai">Share to community</string><string name="feed_ai_draft">Question: %1$s\n\nAI: %2$s</string>
     <string name="feed_delete">Delete post</string><string name="feed_delete_confirm">Delete this post and its replies?</string>
+    <string name="feed_attach">Add file</string><string name="feed_remove_attachment">Remove</string>
+    <string name="feed_file_selected">File selected (max 4 MiB)</string><string name="feed_file_none">PNG, JPEG, WebP, PDF or TXT; max 4 MiB</string>
+    <string name="feed_file_error">Unable to use the file. Choose a supported, nonempty file under 4 MiB.</string>
+    <string name="feed_open_attachment">Open: %1$s (%2$s)</string><string name="feed_open_with">Open file with</string>
+    <string name="feed_no_viewer">No app can open this file.</string>
+    <string name="feed_realtime_offline">Live updates paused. Refresh to check for changes.</string>
+    <string name="feed_post_unavailable">This post is no longer available.</string>
 </resources>

@@ -9,7 +9,7 @@ function tempDatabasePath(t) {
     t.after(() => {
         rmSync(filename, { force: true });
         for (const name of readdirSync(directory)) {
-            if (/^test\.sqlite\.before-(groups|ai|contacts|feed)-[0-9a-f-]+\.sqlite$/.test(name)) {
+            if (/^test\.sqlite\.before-(groups|ai|contacts|feed|feed-attachments)-[0-9a-f-]+\.sqlite$/.test(name)) {
                 rmSync(path.join(directory, name));
             }
         }

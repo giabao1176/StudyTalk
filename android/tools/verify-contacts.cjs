@@ -41,10 +41,10 @@ function instrument(args, onReady) {
 
 async function verify() {
     if (!/^emulator-\d+$/.test(device || '') || flag !== '--disposable'
-            || (chatFlag !== undefined && !['--chat', '--realtime', '--two-devices'].includes(chatFlag))
+            || (chatFlag !== undefined && !['--chat', '--realtime', '--feed-live', '--two-devices'].includes(chatFlag))
             || (chatFlag === '--two-devices' && (!/^emulator-\d+$/.test(peerDevice || '') || peerDevice === device))
             || (chatFlag !== '--two-devices' && peerDevice !== undefined)) {
-        throw new Error('Usage: node tools/verify-contacts.cjs emulator-PORT --disposable [--chat|--realtime|--two-devices emulator-PORT] (clears app data)');
+        throw new Error('Usage: node tools/verify-contacts.cjs emulator-PORT --disposable [--chat|--realtime|--feed-live|--two-devices emulator-PORT] (clears app data)');
     }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studytalk-contacts-'));
     const databasePath = path.join(dir, 'fixtures.sqlite');
@@ -80,16 +80,19 @@ async function verify() {
             '-e', 'scenario', scenario, '-e', 'phoneA', phoneA, '-e', 'phoneB', phoneB,
             '-e', 'password', password, '-e', 'chat', chatFlag ? 'yes' : 'no',
             '-e', 'realtime', chatFlag === '--realtime' ? 'yes' : 'no',
+            '-e', 'feedRealtime', chatFlag === '--feed-live' ? 'yes' : 'no',
             ...(id ? ['-e', 'conversationId', id] : []), runner];
         const onReady = chatFlag === '--two-devices' ? async id => {
             console.log('PASS Alice opened the direct chat; starting Bob on the second device');
             const peer = await instrument(argsFor(peerDevice, 'contacts-live-b', id));
             if (!peer.includes('PASS Room + UI contacts-live-b')) throw new Error('Peer device failed:\n' + peer);
             console.log('PASS Bob received the reply on the second device');
-        } : chatFlag !== '--realtime' ? null : async id => {
-            const response = await fetch('http://127.0.0.1:8080/api/conversations/' + id + '/messages', {
+        } : !['--realtime', '--feed-live'].includes(chatFlag) ? null : async id => {
+            const isFeed = chatFlag === '--feed-live';
+            const response = await fetch('http://127.0.0.1:8080/api/' + (isFeed ? 'feed/posts/' + id + '/replies' : 'conversations/' + id + '/messages'), {
                 method: 'POST', headers: { Authorization: 'Bearer ' + bobToken, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ type: 'TEXT', clientMessageId: randomUUID(), body: 'Live from Bob' })
+                body: JSON.stringify(isFeed ? { id: randomUUID(), body: 'Lời giải realtime của Bob' }
+                    : { type: 'TEXT', clientMessageId: randomUUID(), body: 'Live from Bob' })
             });
             if (response.status !== 201) throw new Error('Realtime fixture message failed: HTTP ' + response.status);
             await response.body.cancel();
@@ -102,7 +105,8 @@ async function verify() {
         } else {
             console.log('PASS contacts, direct navigation, back, and account isolation'
                 + (chatFlag ? ', and two-way text messages' : '')
-                + (chatFlag === '--realtime' ? ', and live receipt from a second account' : ''));
+                + (chatFlag === '--realtime' ? ', and live receipt from a second account' : '')
+                + (chatFlag === '--feed-live' ? ', image upload/preview and live feed reply from a second account' : ''));
         }
     } finally {
         if (server?.listening) await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });

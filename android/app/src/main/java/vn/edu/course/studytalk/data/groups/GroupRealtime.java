@@ -35,6 +35,7 @@ public final class GroupRealtime {
         int version;
         String type;
         String conversationId;
+        String postId;
     }
 
     private static final int MAX_DELAY_SECONDS = 30;
@@ -50,6 +51,9 @@ public final class GroupRealtime {
     private final Executor main;
     private final Consumer<State> observer;
     private java.util.function.BiConsumer<String, Boolean> chatObserver;
+    private Consumer<String> feedObserver;
+
+    public void onFeed(Consumer<String> observer) { feedObserver = observer; }
 
     public void onChat(java.util.function.BiConsumer<String, Boolean> observer) {
         chatObserver = observer;
@@ -197,8 +201,13 @@ public final class GroupRealtime {
                 } catch (JsonParseException invalid) {
                     return;
                 }
-                if (event == null || event.version != 1 || event.type == null
-                        || !GroupSession.validId(event.conversationId)) return;
+                if (event == null || event.version != 1 || event.type == null) return;
+                if ("feed.changed".equals(event.type)) {
+                    if (!GroupSession.validId(event.postId)) return;
+                    main.execute(() -> { if (generation == ticket && feedObserver != null) feedObserver.accept(event.postId); });
+                    return;
+                }
+                if (!GroupSession.validId(event.conversationId)) return;
                 boolean removed = "group.invalidated".equals(event.type);
                 if (removed || "chat.message".equals(event.type)) {
                     main.execute(() -> {

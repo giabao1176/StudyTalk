@@ -40,6 +40,43 @@ async function connect(base, token, options) {
     return { client, messages, drain };
 }
 
+test('feed changes reach active accounts without content and retries do not emit duplicates', async t => {
+    await withServer(testSettings(t), async (call, base) => {
+        const a = await register(call, 1);
+        const b = await register(call, 2);
+        const first = await connect(base, a.token);
+        const second = await connect(base, b.token);
+        const id = randomUUID(), reply = randomUUID();
+        const item = { id, kind: 'QUESTION', body: 'Nội dung riêng của bài thử' };
+        await call('POST', '/feed/posts', 201, a.token, item);
+        await call('POST', '/feed/posts', 200, a.token, item);
+        await call('POST', `/feed/posts/${id}/replies`, 201, b.token, { id: reply, body: 'Phản hồi' });
+        await call('POST', `/feed/posts/${id}/replies`, 200, b.token, { id: reply, body: 'Phản hồi' });
+        await call('DELETE', `/feed/posts/${id}`, 403, b.token);
+        await call('DELETE', `/feed/posts/${id}`, 204, a.token);
+        const expected = Array.from({ length: 3 }, () => ({ version: 1, type: 'feed.changed', postId: id }));
+        assert.deepEqual(await first.drain(), expected);
+        assert.deepEqual(await second.drain(), expected);
+    });
+});
+
+test('feed broadcasts recheck a revoked session before delivery', async t => {
+    await withServer(testSettings(t), async (call, base) => {
+        const a = await register(call, 1);
+        const b = await register(call, 2);
+        const revoked = await connect(base, a.token);
+        const valid = await connect(base, b.token);
+        const closed = once(revoked.client, 'close', { signal: AbortSignal.timeout(3000) });
+        await call('POST', '/account/logout', 200, a.token, {});
+        const id = randomUUID();
+        await call('POST', '/feed/posts', 201, b.token, { id, kind: 'QUESTION', body: 'Hello' });
+        const [code] = await closed;
+        assert.equal(code, 4401);
+        assert.deepEqual(revoked.messages, []);
+        assert.deepEqual(await valid.drain(), [{ version: 1, type: 'feed.changed', postId: id }]);
+    });
+});
+
 test('upgrade requires a signed, unexpired JWT, a live session and an exact URL', async t => {
     const settings = testSettings(t);
     await withServer(settings, async (call, base) => {

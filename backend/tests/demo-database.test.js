@@ -28,6 +28,7 @@ test('demo database seeds all features, can be used after restart and never over
         assert.equal(db.prepare('SELECT COUNT(*) n FROM ai_history').get().n, 4);
         assert.equal(db.prepare('SELECT COUNT(*) n FROM feed_posts').get().n, 2);
         assert.equal(db.prepare('SELECT COUNT(*) n FROM feed_replies').get().n, 1);
+        assert.equal(db.prepare('SELECT COUNT(*) n FROM feed_attachments').get().n, 1);
         assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
     } finally { db.close(); }
     await withServer({ host: '127.0.0.1', port: 0, databasePath, jwtSecret: randomBytes(32) }, async call => {
