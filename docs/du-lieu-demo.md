@@ -15,7 +15,7 @@ Tài liệu này dành cho bốn thành viên và AI hỗ trợ. Bộ tạo demo
 
 Database demo được tạo trước khi thêm tệp vẫn được nâng cấp schema nhưng **không tự sinh thêm bài/tệp mẫu**. Muốn có bộ mẫu mới, chạy công cụ với đường dẫn file mới; công cụ không ghi đè database cũ.
 
-Các số trên là dữ liệu giả. Mỗi lần tạo database, ID và thời gian được sinh mới; **cấu trúc và nội dung mẫu tương đương, không phải cùng các ID hoặc cùng một database**. Không có tệp đính kèm, Room Outbox hay AI trong hội thoại vì các phần đó chưa được triển khai.
+Các số trên là dữ liệu giả. Mỗi lần tạo database, ID và thời gian được sinh mới; **cấu trúc và nội dung mẫu tương đương, không phải cùng các ID hoặc cùng một database**. Tệp TXT mẫu thuộc bảng tin; tệp đính kèm trong Chat, Room Outbox và AI dùng chung trong hội thoại chưa được triển khai.
 
 ## 2. Tạo lần đầu trên Windows
 
