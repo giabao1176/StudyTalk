@@ -35,6 +35,8 @@ WebSocket hiện có `/api/realtime` gửi `{version:1, type:"feed.changed", pos
 - Kịch bản máy ảo API 30: đăng bài có ảnh thử, đổi tài khoản để xem ảnh, nhận phản hồi realtime từ tài khoản thứ hai qua HTTP; danh bạ và chat hai chiều cũng đạt. Ảnh được chọn bằng provider thử, **không phải** thao tác trực tiếp qua trình chọn tệp hệ thống.
 - Chưa kiểm tra hai thiết bị Android đồng thời, thao tác chọn tệp hệ thống hoặc mở PDF/TXT bằng ứng dụng ngoài. Các test backend đã kiểm tra upload/download TXT, xác thực và migration; không suy ra các thao tác Android đó đã đạt.
 - Để chạy lại kịch bản, xem `android/tools/verify-contacts.cjs` với `--disposable --feed-live`. Kịch bản **xóa dữ liệu StudyTalk trên máy ảo được chỉ định**; chỉ chạy trên emulator thử riêng đã cài APK debug và androidTest, khi cổng backend thử 8080 còn trống.
+- Ngày 20/12/2026 chạy `node --test --test-concurrency=1 tests/feed.test.js tests/realtime.test.js` trong `backend/`: **16/16 đạt**, gồm gửi/nhận bytes mẫu qua API cho PNG/JPEG/WebP/PDF/TXT và đọc bù bài, phản hồi qua REST sau khi socket ngắt/kết nối lại. Các mẫu ảnh/PDF chỉ kiểm tra chữ ký và dữ liệu truyền; không chứng minh file giải mã hay mở được trên Android.
+- Cùng lần kiểm tra, máy ảo đầu tiên chưa khởi động xong khi RAM trống giảm gần 350 MB nên đã dừng; **chưa chạy** hai Android đồng thời, trình chọn tệp hệ thống hoặc mở PDF/TXT bằng ứng dụng ngoài. Không xóa dữ liệu của máy ảo hiện có; khi có đủ RAM hãy chạy các kịch bản này và ghi kết quả thực tế.
 
 ## Giới hạn và việc tiếp theo
 
