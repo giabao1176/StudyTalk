@@ -86,6 +86,18 @@ public class GroupRealtimeTest {
         assertEquals(Collections.singletonList("invalidate"), syncs);
     }
 
+    @Test public void feedEventsRequireValidIdAndCurrentSession() {
+        List<String> events = new ArrayList<>();
+        realtime.onFeed(events::add);
+        FakeSocket socket = start();
+        socket.listener.onMessage(socket, "{\"version\":1,\"type\":\"feed.changed\",\"postId\":\"bad\"}");
+        socket.listener.onMessage(socket, "{\"version\":1,\"type\":\"feed.changed\",\"postId\":\"" + id + "\"}");
+        realtime.setActive(false);
+        socket.listener.onMessage(socket, "{\"version\":1,\"type\":\"feed.changed\",\"postId\":\"" + id + "\"}");
+        assertEquals(Collections.singletonList(id), events);
+        assertTrue(syncs.isEmpty());
+    }
+
     @Test public void cappedBackoffRestartsSnapshotAndResetsAfterSuccess() {
         FakeSocket socket = start();
         socket.open();

@@ -87,7 +87,7 @@ function attachRealtime(server, db, authenticate, heartbeatMs = HEARTBEAT_MS) {
     }
 
     // Synchronous post-COMMIT read. Never report an already committed write as failed.
-    return function publish(type, id, removedUser) {
+    function publish(type, id, removedUser) {
         try {
             const authorized = new Set(members.all(id).map(row => row.user_id));
             for (const userId of authorized) notify(userId, type, id);
@@ -98,7 +98,21 @@ function attachRealtime(server, db, authenticate, heartbeatMs = HEARTBEAT_MS) {
             // Reconnect forces a REST snapshot even if fan-out was interrupted.
             for (const client of ws.clients) client.terminate();
         }
+    }
+    // Feed posts are visible to all authenticated accounts; events never contain post content.
+    publish.feed = function (postId) {
+        try {
+            const message = JSON.stringify({ version: 1, type: 'feed.changed', postId });
+            for (const devices of accounts.values()) for (const device of devices) {
+                if (!active(device)) continue;
+                if (device.client.bufferedAmount > MAX_BUFFERED) device.client.terminate();
+                else device.client.send(message, error => { if (error) device.client.terminate(); });
+            }
+        } catch {
+            for (const client of ws.clients) client.terminate();
+        }
     };
+    return publish;
 }
 
 module.exports = { attachRealtime };
