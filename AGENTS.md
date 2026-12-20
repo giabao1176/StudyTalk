@@ -8,6 +8,8 @@
 
 > **Trang chủ cộng đồng:** Gia Huy phụ trách toàn bộ bảng tin; giữ nguyên công việc của Hải, Nhân và Nam, không tự giao họ việc bảng tin. Trang chủ là bảng tin hỏi đáp cho các tài khoản đăng nhập. Chia sẻ AI chỉ đưa nội dung được chủ động chọn vào bản nháp, yêu cầu xác nhận trước khi đăng. Trò chuyện vẫn là tab riêng. Các quy định cũ gọi danh sách Trò chuyện là Trang chủ chỉ mang tính lịch sử.
 
+> **Realtime và tệp bảng tin:** xem [docs/bang-tin-cong-dong.md](docs/bang-tin-cong-dong.md). Tệp dùng `feed_attachments` trong SQLite chung, event `feed.changed` không chứa nội dung; không nhầm với tệp chat hay công bố file SQLite lên Git.
+
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 
 > **Tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).

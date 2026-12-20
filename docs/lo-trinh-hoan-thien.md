@@ -12,7 +12,7 @@ Mốc rà soát: `main` tại `305c34a`, ngày 20/12/2026. Các cập nhật tra
 | P0 | Trang Trò chuyện: tin gần nhất, tìm tên, mở danh bạ | Phát triển trên `gia-huy`; xem PR và kiểm thử trước khi tích hợp |
 | P1 | Số chưa đọc / mốc đã đọc | Chưa có; cần thống nhất hợp đồng và migration chung trước khi triển khai |
 | P1 | Đổi mật khẩu, gửi tin lỗi bền vững | Chưa có; tránh nhầm bản nháp trong ViewModel với outbox |
-| P2 | Ảnh/tệp, AI thật, thông báo nền | Chưa hoàn thiện hoặc chưa kiểm chứng; xác định phạm vi và hạ tầng trước khi cam kết |
+| P2 | Ảnh/tệp bảng tin, AI thật, thông báo nền | Ảnh/PDF/TXT bảng tin và cập nhật khi app mở đang phát triển trên `gia-huy`; AI thật và thông báo nền chưa kiểm chứng/triển khai. |
 
 ## 1. Hải — Tài khoản, hồ sơ và an toàn phiên
 
