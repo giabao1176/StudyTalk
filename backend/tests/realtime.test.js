@@ -77,6 +77,27 @@ test('feed broadcasts recheck a revoked session before delivery', async t => {
     });
 });
 
+test('feed reconnect can recover posts created while offline through REST', async t => {
+    await withServer(testSettings(t), async (call, base) => {
+        const a = await register(call, 1);
+        const b = await register(call, 2);
+        const first = await connect(base, b.token);
+        const closed = once(first.client, 'close', { signal: AbortSignal.timeout(3000) });
+        first.client.close();
+        await closed;
+        const id = randomUUID();
+        await call('POST', '/feed/posts', 201, a.token, { id, kind: 'QUESTION', body: 'Bài lúc mất mạng' });
+        await call('POST', `/feed/posts/${id}/replies`, 201, a.token, { id: randomUUID(), body: 'Lời giải' });
+        const reconnected = await connect(base, b.token);
+        const page = await call('GET', '/feed/posts', 200, b.token);
+        const saved = page.items.find(item => item.id === id);
+        assert.equal(saved.body, 'Bài lúc mất mạng');
+        assert.equal(saved.replyCount, 1);
+        assert.equal((await call('GET', `/feed/posts/${id}/replies`, 200, b.token)).items[0].body, 'Lời giải');
+        assert.deepEqual(await reconnected.drain(), []);
+    });
+});
+
 test('upgrade requires a signed, unexpired JWT, a live session and an exact URL', async t => {
     const settings = testSettings(t);
     await withServer(settings, async (call, base) => {
