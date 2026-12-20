@@ -39,7 +39,7 @@ test('existing database is backed up and upgraded without losing users', async t
     const settings = testSettings(t);
     const a = await withServer(settings, async call => call('POST', '/account/register', 201, null, testUser(1, 'An')));
     const db = new DatabaseSync(settings.databasePath);
-    db.exec('DROP TABLE feed_replies; DROP TABLE feed_posts'); db.close();
+    db.exec('DROP TABLE feed_attachments; DROP TABLE feed_replies; DROP TABLE feed_posts'); db.close();
     await withServer(settings, async call => {
         assert.equal((await call('GET', '/account/me', 200, a.token)).user.id, a.user.id);
         assert.deepEqual((await call('GET', '/feed/posts', 200, a.token)).items, []);
@@ -79,4 +79,55 @@ test('feed pagination returns each existing post once across pages', async t => 
         assert.equal(second.nextCursor, null);
         assert.deepEqual(new Set([...first.items, ...second.items].map(row => row.id)), ids);
     });
+});
+
+test('feed attachment is atomic, authenticated, type-checked and removed with the post', async t => {
+    const settings = testSettings(t);
+    const { id, token, data } = await withServer(settings, async (call, base) => {
+        const a = await call('POST', '/account/register', 201, null, testUser(1, 'An'));
+        const b = await call('POST', '/account/register', 201, null, testUser(2, 'Binh'));
+        const id = randomUUID();
+        const data = Buffer.from('Bài tập thử', 'utf8');
+        const body = { id, kind: 'QUESTION', body: 'Bài tập', attachment: {
+            filename: 'baitap.txt', mime: 'text/plain', data: data.toString('base64')
+        } };
+        await call('POST', '/feed/posts', 400, a.token, { ...body, id: randomUUID(),
+            attachment: { ...body.attachment, mime: 'image/png' } });
+        await call('POST', '/feed/posts', 400, a.token, { ...body, id: randomUUID(),
+            attachment: { ...body.attachment, filename: '../bad.txt' } });
+        await call('POST', '/feed/posts', 400, a.token, { ...body, id: randomUUID(),
+            attachment: { ...body.attachment, data: 'not-base64!' } });
+        await call('POST', '/feed/posts', 400, a.token, { ...body, id: randomUUID(),
+            attachment: { ...body.attachment, data: Buffer.alloc(4 * 1024 * 1024 + 1, 65).toString('base64') } });
+        const created = await call('POST', '/feed/posts', 201, a.token, body);
+        assert.deepEqual(created.attachment, { filename: 'baitap.txt', mime: 'text/plain', size: data.length });
+        await call('POST', '/feed/posts', 200, a.token, body);
+        await call('POST', '/feed/posts', 409, a.token, { ...body, attachment: null });
+        await call('POST', '/feed/posts', 409, a.token, { ...body,
+            attachment: { ...body.attachment, data: Buffer.from('khác').toString('base64') } });
+        await call('GET', `/feed/posts/${id}/attachment`, 401);
+        const downloaded = await fetch(base + `/feed/posts/${id}/attachment`, { headers: { Authorization: 'Bearer ' + b.token } });
+        assert.equal(downloaded.status, 200);
+        assert.equal(downloaded.headers.get('x-content-type-options'), 'nosniff');
+        assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), data);
+        return { id, token: a.token, data };
+    });
+    await withServer(settings, async (call, base) => {
+        const result = await fetch(base + `/feed/posts/${id}/attachment`, { headers: { Authorization: 'Bearer ' + token } });
+        assert.deepEqual(Buffer.from(await result.arrayBuffer()), data);
+        await call('DELETE', `/feed/posts/${id}`, 204, token);
+        await call('GET', `/feed/posts/${id}/attachment`, 404, token);
+    });
+});
+
+test('existing feed is backed up before attachment migration', async t => {
+    const settings = testSettings(t);
+    const a = await withServer(settings, async call => call('POST', '/account/register', 201, null, testUser(1, 'An')));
+    const db = new DatabaseSync(settings.databasePath);
+    db.exec('DROP TABLE feed_attachments'); db.close();
+    await withServer(settings, async call => {
+        assert.equal((await call('GET', '/account/me', 200, a.token)).user.id, a.user.id);
+        assert.deepEqual((await call('GET', '/feed/posts', 200, a.token)).items, []);
+    });
+    assert.equal(readdirSync(path.dirname(settings.databasePath)).filter(n => n.includes('.before-feed-attachments-')).length, 1);
 });

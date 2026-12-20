@@ -6,6 +6,7 @@ const { randomBytes, randomUUID } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { startServer } = require('../server');
 const { MockAiProvider } = require('../services/ai-provider');
+const { startFetchCompatible } = require('../config/fetch-port');
 
 const users = [
     ['0000000001', 'An Demo'], ['0000000002', 'Binh Demo'],
@@ -23,8 +24,8 @@ async function createDemoDatabase(output, password) {
     const databasePath = path.join(tempDir, 'demo.sqlite');
     let server;
     try {
-        server = await startServer({ host: '127.0.0.1', port: 0, databasePath,
-            jwtSecret: randomBytes(32), aiProvider: new MockAiProvider() });
+        server = await startFetchCompatible(() => startServer({ host: '127.0.0.1', port: 0, databasePath,
+            jwtSecret: randomBytes(32), aiProvider: new MockAiProvider() }));
         const base = `http://127.0.0.1:${server.address().port}/api`;
         async function call(method, route, expected, token, body) {
             const headers = {};
@@ -62,7 +63,9 @@ async function createDemoDatabase(output, password) {
         }
         const questionId = randomUUID();
         await call('POST', '/feed/posts', 201, a.token,
-            { id: questionId, kind: 'QUESTION', body: 'Mọi người ôn Room trong Android như thế nào?' });
+            { id: questionId, kind: 'QUESTION', body: 'Mọi người ôn Room trong Android như thế nào?',
+                attachment: { filename: 'goi-y-room.txt', mime: 'text/plain',
+                    data: Buffer.from('Dữ liệu demo: ôn Entity, DAO và Database.', 'utf8').toString('base64') } });
         await call('POST', `/feed/posts/${questionId}/replies`, 201, b.token,
             { id: randomUUID(), body: 'Mình bắt đầu từ Entity, DAO và Database.' });
         await call('POST', '/feed/posts', 201, c.token,

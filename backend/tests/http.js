@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const { startServer } = require('../server');
 const { tempDatabasePath } = require('./temp-db');
+const { startFetchCompatible } = require('../config/fetch-port');
 
 function testSettings(t) {
     return {
@@ -19,7 +20,7 @@ function testUser(number, displayName) {
 }
 
 async function withServer(settings, run) {
-    const server = await startServer(settings);
+    const server = settings.port === 0 ? await startFetchCompatible(() => startServer(settings)) : await startServer(settings);
     const base = 'http://127.0.0.1:' + server.address().port + '/api';
     async function call(method, path, status, token, body, extraHeaders = {}) {
         const headers = { ...extraHeaders };
