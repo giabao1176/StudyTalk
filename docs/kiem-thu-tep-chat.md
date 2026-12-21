@@ -1,0 +1,9 @@
+# Kiểm thử tệp chat ngày 22/12/2026
+
+Đã thử chuẩn bị hai máy ảo Android API 30, hai tài khoản thử và một backend/SQLite riêng. Cả hai máy đã được ADB nhận và APK debug được cài cập nhật. Để giữ dữ liệu của người dùng, thao tác thử được thực hiện trong người dùng Android phụ và không xóa dữ liệu ứng dụng của người dùng chính.
+
+Đăng nhập từ ứng dụng trong người dùng Android phụ không hoàn tất: kết nối tới backend thử bị hết thời gian chờ. Máy chủ thử phản hồi khi kiểm tra từ máy tính và từ tiến trình shell có quyền root của máy ảo, nhưng kết nối từ UID ứng dụng thử bị timeout. Điều này chưa đủ để kết luận nguyên nhân cụ thể hoặc khẳng định lỗi trong mã chat. Do đó chưa thể chọn, gửi, nhận hay mở tệp thực tế trên hai thiết bị và không có ảnh minh chứng thành công cho những bước này. Bộ test API đã kiểm tra các trường hợp tệp; kết quả đó không thay thế kiểm thử giao diện.
+
+Sau khi bổ sung xem trước tệp trong danh sách hội thoại và kiểm thử sự kiện WebSocket khi gửi lại, `npm.cmd test` đạt 81/81. Ca sự kiện xác nhận thành viên nhận một sự kiện không chứa nội dung, gửi lại cùng mã không phát thêm và người ngoài không nhận sự kiện.
+
+Người dùng Android thử và các thiết lập chuyển hướng mạng tạm đã được gỡ; máy ảo thứ hai và backend thử đã được dừng. Các tính năng cần tiếp tục: kiểm thử hai thiết bị và tệp thật, outbox bền vững, mốc đọc/số chưa đọc, đổi mật khẩu và âm thanh. Không đưa token, mật khẩu, cơ sở dữ liệu hoặc nội dung riêng tư vào Git.
