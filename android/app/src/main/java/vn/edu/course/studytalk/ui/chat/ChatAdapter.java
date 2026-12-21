@@ -33,6 +33,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         final boolean mine;
         final String room;
         final Draft retry;
+        Message attachment;
 
         Row(String key, String body, String meta, boolean mine, String room, Draft retry) {
             this.key = key;
@@ -77,7 +78,10 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
             String time = clock.format(Instant.parse(m.createdAt));
             String meta = mine ? context.getString(R.string.chat_sent, time)
                     : context.getString(R.string.chat_received, m.senderName, time);
-            result.add(new Row(m.senderId + m.clientMessageId, m.body, meta, mine, null, null));
+            Row row = new Row(m.senderId + m.clientMessageId,
+                    m.attachment == null ? m.body : context.getString(R.string.chat_file_open, m.attachment.filename), meta, mine, null, null);
+            if (m.attachment != null) row.attachment = m;
+            result.add(row);
         }
         for (Draft draft : model.timeline.failed.values()) {
             result.add(new Row(model.user + draft.clientMessageId, draft.body,
@@ -113,9 +117,10 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         params.setMarginEnd(row.mine ? 0 : gap);
         view.bubble.setLayoutParams(params);
         view.bubble.setBackgroundResource(row.mine ? R.drawable.chat_out : R.drawable.chat_in);
-        view.bubble.setOnClickListener(row.room == null ? null : v -> model.open(row.room));
-        view.bubble.setClickable(row.room != null);
-        view.bubble.setFocusable(row.room != null);
+        view.bubble.setOnClickListener(row.room != null ? v -> model.open(row.room)
+                : row.attachment != null ? v -> model.openFile(row.attachment) : null);
+        view.bubble.setClickable(row.room != null || row.attachment != null);
+        view.bubble.setFocusable(row.room != null || row.attachment != null);
         view.messageBody.setText(row.body);
         view.messageMeta.setText(row.meta);
         view.messageMeta.setMaxLines(row.room == null ? Integer.MAX_VALUE : 2);

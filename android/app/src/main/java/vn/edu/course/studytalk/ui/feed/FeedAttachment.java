@@ -11,10 +11,10 @@ import java.io.InputStream;
 import java.util.Locale;
 import vn.edu.course.studytalk.data.feed.FeedRepository;
 
-final class FeedAttachment {
+public final class FeedAttachment {
     private FeedAttachment() { }
 
-    static FeedRepository.AttachmentPayload read(ContentResolver resolver, Uri uri) throws IOException {
+    public static FeedRepository.AttachmentPayload read(ContentResolver resolver, Uri uri) throws IOException {
         if (uri == null || !"content".equals(uri.getScheme())) throw new IOException("Invalid document");
         try {
             String name = "attachment";

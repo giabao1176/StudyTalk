@@ -1,6 +1,7 @@
 const express = require('express');
 const { messageService, ChatError } = require('../services/messages');
 const { requireUser } = require('../middleware/require-user');
+const { parseAttachment } = require('./feed');
 
 function check(condition) {
     if (!condition) throw new ChatError(400, 'INVALID_INPUT');
@@ -11,8 +12,8 @@ function uuid(id) {
     return id;
 }
 
-function limit(query, key) {
-    check(Object.keys(query).every(name => name === 'limit' || name === key));
+function limit(query, key, files = false) {
+    check(Object.keys(query).every(name => name === 'limit' || name === key || (files && name === 'includeAttachments')));
     const value = query.limit ?? '30';
     check(typeof value === 'string' && /^(?:[1-9]|[1-4]\d|50)$/.test(value));
     return Number(value);
@@ -34,7 +35,24 @@ function messageRouter(db, publish, authenticate) {
     const path = '/conversations/:id/messages';
     router.get(path, (req, res) => {
         const before = req.query.before === undefined ? null : uuid(req.query.before);
-        res.json(service.read(req.auth.userId, uuid(req.params.id), before, limit(req.query, 'before')));
+        check(req.query.includeAttachments === undefined || req.query.includeAttachments === '1');
+        res.json(service.read(req.auth.userId, uuid(req.params.id), before, limit(req.query, 'before', true), req.query.includeAttachments === '1'));
+    });
+
+    router.post('/conversations/:id/files', express.json({ limit: '6mb' }), requireUser(authenticate), (req, res) => {
+        check(!Object.keys(req.query).length && req.body && Object.keys(req.body).every(k => ['clientMessageId', 'attachment'].includes(k)));
+        const file = parseAttachment(req.body.attachment);
+        check(file && file !== false);
+        const result = service.sendFile(req.auth.userId, uuid(req.params.id), uuid(req.body.clientMessageId), file);
+        res.status(result.created ? 201 : 200).json(result.message);
+    });
+
+    router.get(path + '/:messageId/attachment', (req, res) => {
+        check(!Object.keys(req.query).length);
+        const file = service.download(req.auth.userId, uuid(req.params.id), uuid(req.params.messageId));
+        res.set('X-Content-Type-Options', 'nosniff');
+        res.set('Content-Disposition', "attachment; filename=\"download\"; filename*=UTF-8''" + encodeURIComponent(file.filename));
+        res.type(file.mime).send(Buffer.from(file.content));
     });
 
     // A session can be revoked while the request body is arriving.

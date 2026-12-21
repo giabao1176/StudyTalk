@@ -1,6 +1,11 @@
 package vn.edu.course.studytalk.ui.chat;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -30,6 +35,8 @@ public final class ChatFragment extends Fragment {
     private ChatAdapter adapter;
     private OnBackPressedCallback back;
     private boolean disconnected;
+    private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null && model != null) model.sendFile(uri); });
 
     public ChatFragment() { super(R.layout.fragment_chat); }
 
@@ -71,6 +78,18 @@ public final class ChatFragment extends Fragment {
             }
         });
         binding.chatSend.setOnClickListener(v -> model.send(null));
+        binding.chatAttach.setOnClickListener(v -> {
+            model.pickerRoom = model.id;
+            picker.launch(new String[]{"image/png", "image/jpeg", "image/webp", "application/pdf", "text/plain"});
+        });
+        model.openedFile.observe(getViewLifecycleOwner(), file -> {
+            if (file == null) return;
+            model.openedFile.setValue(null);
+            Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(file.uri, file.mime)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try { startActivity(intent); }
+            catch (ActivityNotFoundException failure) { Toast.makeText(requireContext(), R.string.chat_file_no_app, Toast.LENGTH_LONG).show(); }
+        });
         ViewCompat.setOnApplyWindowInsetsListener(view, (root, insets) -> {
             root.post(() -> adjustKeyboard(root));
             return insets;
@@ -123,6 +142,7 @@ public final class ChatFragment extends Fragment {
         binding.chatOlder.setVisibility(model.before == null ? View.GONE : View.VISIBLE);
         binding.chatOlder.setEnabled(!model.loading && model.timeline.sending == null);
         binding.chatComposer.setVisibility(model.user == null ? View.GONE : View.VISIBLE);
+        binding.chatAttach.setEnabled(model.user != null && !model.loading && model.timeline.sending == null);
         if (!model.draft.contentEquals(binding.chatInput.getText())) {
             binding.chatInput.setText(model.draft);
             binding.chatInput.setSelection(model.draft.length());

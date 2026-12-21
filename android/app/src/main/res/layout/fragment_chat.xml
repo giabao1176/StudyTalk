@@ -96,6 +96,12 @@
         android:paddingVertical="@dimen/study_space_small"
         android:gravity="center_vertical">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chat_attach"
+            style="@style/GroupsIcon"
+            android:contentDescription="@string/chat_attach"
+            app:icon="@drawable/ic_study_plus" />
+
         <EditText
             android:id="@+id/chat_input"
             android:layout_width="0dp"

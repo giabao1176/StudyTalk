@@ -32,6 +32,14 @@ function messageService(db, publish) {
         FROM messages m JOIN account_users u ON u.id = m.sender_id WHERE m.conversation_id = ?`;
     const history = db.prepare(select + ` AND (m.created_at, m.id) < (?, ?)
         AND m.type = 'TEXT' ORDER BY m.created_at DESC, m.id DESC LIMIT ?`);
+    const historyFiles = db.prepare(select + ` AND (m.created_at, m.id) < (?, ?)
+        AND (m.type = 'TEXT' OR EXISTS (SELECT 1 FROM attachments a JOIN chat_attachment_content f
+            ON f.attachment_id = a.id WHERE a.message_id = m.id))
+        ORDER BY m.created_at DESC, m.id DESC LIMIT ?`);
+    const attachment = db.prepare(`SELECT a.id, a.mime_type AS mime, a.size_bytes AS size, f.filename
+        FROM attachments a JOIN chat_attachment_content f ON f.attachment_id = a.id WHERE a.message_id = ?`);
+    const attachmentContent = db.prepare(`SELECT a.mime_type AS mime, f.filename, f.content
+        FROM attachments a JOIN chat_attachment_content f ON f.attachment_id = a.id WHERE a.message_id = ?`);
     const cursor = db.prepare('SELECT created_at FROM messages WHERE conversation_id = ? AND id = ?');
     const latest = db.prepare('SELECT max(created_at) AS time FROM messages WHERE conversation_id = ?');
     const previous = db.prepare(select + ' AND m.sender_id = ? AND m.client_message_id = ?');
@@ -57,14 +65,52 @@ function messageService(db, publish) {
         }
     }
 
-    function read(actor, id, before, limit) {
+    function read(actor, id, before, limit, includeFiles = false) {
         return transaction('BEGIN', () => {
             const conversation = room(actor, id);
             const time = before ? cursor.get(id, before)?.created_at : '9999-12-31T23:59:59.999Z';
             if (!time) throw new ChatError(400, 'INVALID_CURSOR');
-            const rows = history.all(id, time, before || '', limit + 1);
+            const rows = (includeFiles ? historyFiles : history).all(id, time, before || '', limit + 1);
+            if (includeFiles) for (const row of rows) if (row.type !== 'TEXT') row.attachment = attachment.get(row.id);
             return { conversation, userId: actor, ...page(rows, limit) };
         });
+    }
+
+    function sendFile(actor, id, key, file) {
+        const result = transaction('BEGIN IMMEDIATE', () => {
+            room(actor, id);
+            const old = previous.get(id, actor, key);
+            if (old) {
+                const content = attachmentContent.get(old.id);
+                if (!content || content.filename !== file.filename || content.mime !== file.mime ||
+                    !Buffer.from(content.content).equals(file.bytes)) throw new ChatError(409, 'MESSAGE_CONFLICT');
+                old.attachment = attachment.get(old.id);
+                return { created: false, message: old };
+            }
+            const last = latest.get(id).time;
+            const time = new Date(Math.max(Date.now(), last ? Date.parse(last) + 1 : 0)).toISOString();
+            const messageId = randomUUID(), attachmentId = randomUUID();
+            const type = file.mime.startsWith('image/') ? 'IMAGE' : 'FILE';
+            db.prepare('INSERT INTO messages (id, conversation_id, sender_id, client_message_id, type, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+                .run(messageId, id, actor, key, type, file.filename, time);
+            db.prepare('INSERT INTO attachments (id, message_id, storage_key, mime_type, size_bytes) VALUES (?, ?, ?, ?, ?)')
+                .run(attachmentId, messageId, randomUUID(), file.mime, file.bytes.length);
+            db.prepare('INSERT INTO chat_attachment_content VALUES (?, ?, ?)').run(attachmentId, file.filename, file.bytes);
+            const message = previous.get(id, actor, key);
+            message.attachment = attachment.get(messageId);
+            return { created: true, message };
+        });
+        if (result.created) publish('chat.message', id);
+        return result;
+    }
+
+    function download(actor, id, messageId) {
+        room(actor, id);
+        if (!db.prepare('SELECT id FROM messages WHERE id = ? AND conversation_id = ?').get(messageId, id))
+            throw new ChatError(404, 'NOT_FOUND');
+        const file = attachmentContent.get(messageId);
+        if (!file) throw new ChatError(404, 'NOT_FOUND');
+        return file;
     }
 
     function send(actor, id, key, body) {
@@ -85,7 +131,7 @@ function messageService(db, publish) {
         return result;
     }
 
-    return { read, send, list: (actor, after, limit) => page(list.all(actor, after, limit + 1), limit) };
+    return { read, send, sendFile, download, list: (actor, after, limit) => page(list.all(actor, after, limit + 1), limit) };
 }
 
 module.exports = { messageService, ChatError };

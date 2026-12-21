@@ -11,4 +11,7 @@
     <string name="chat_description">Khu vực phát triển màn hình trò chuyện và tin nhắn.</string>
     <string name="groups_description">Khu vực quản lý nhóm và trợ lý học tập.</string>
     <string name="placeholder_notice">Đây là khung dự án. Các chức năng chưa được xây dựng.</string>
+    <string name="chat_attach">Gửi ảnh hoặc tệp</string>
+    <string name="chat_file_open">Mở tệp: %1$s</string>
+    <string name="chat_file_no_app">Không có ứng dụng phù hợp để mở tệp này.</string>
 </resources>

@@ -2,11 +2,56 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const { readdirSync } = require('node:fs');
+const nodePath = require('node:path');
 const { testSettings, testUser, withServer } = require('./http');
 
 const register = (call, n) => call('POST', '/account/register', 201, null, testUser(n, 'Student ' + n));
 const draft = body => ({ clientMessageId: randomUUID(), type: 'TEXT', body });
 const path = id => '/conversations/' + id + '/messages';
+
+test('file messages persist, retry safely and are restricted to members', async t => {
+    const settings = testSettings(t);
+    await withServer(settings, async (call, base) => {
+        const a = await register(call, 1), b = await register(call, 2), outsider = await register(call, 3);
+        const id = await group(call, a, [b.user.id]);
+        const data = { clientMessageId: randomUUID(), attachment: {
+            filename: 'bai-tap.txt', mime: 'text/plain', data: Buffer.from('Bài tập').toString('base64')
+        }};
+        const url = '/conversations/' + id + '/files';
+        const first = await call('POST', url, 201, a.token, data);
+        assert.equal(first.type, 'FILE');
+        assert.deepEqual(await call('POST', url, 200, a.token, data), first);
+        await call('POST', url, 409, a.token, { ...data, attachment: { ...data.attachment, filename: 'khac.txt' } });
+        await call('POST', url, 404, outsider.token, { ...data, clientMessageId: randomUUID() });
+        await call('POST', url, 400, a.token, { ...data, clientMessageId: randomUUID(), attachment: { ...data.attachment, mime: 'application/pdf' } });
+        assert.equal((await call('GET', path(id), 200, b.token)).items.length, 0);
+        assert.deepEqual((await call('GET', path(id) + '?includeAttachments=1', 200, b.token)).items, [first]);
+        const endpoint = base + path(id) + '/' + first.id + '/attachment';
+        let response = await fetch(endpoint, { headers: { Authorization: 'Bearer ' + b.token } });
+        assert.equal(response.status, 200);
+        assert.equal(await response.text(), 'Bài tập');
+        response = await fetch(endpoint, { headers: { Authorization: 'Bearer ' + outsider.token } });
+        assert.equal(response.status, 404);
+        await call('DELETE', '/conversations/' + id + '/members/' + b.user.id, 204, a.token);
+        response = await fetch(endpoint, { headers: { Authorization: 'Bearer ' + b.token } });
+        assert.equal(response.status, 404);
+    });
+});
+
+test('existing database is backed up before adding chat file storage', async t => {
+    const settings = testSettings(t);
+    let user;
+    await withServer(settings, async call => { user = await register(call, 8); });
+    const db = new DatabaseSync(settings.databasePath);
+    db.exec('DROP TABLE chat_attachment_content');
+    db.close();
+    await withServer(settings, async call => {
+        await call('GET', '/chat', 200, user.token);
+    });
+    const names = readdirSync(nodePath.dirname(settings.databasePath));
+    assert.equal(names.filter(n => n.includes('.before-chat-attachments-')).length, 1);
+});
 
 async function group(call, owner, memberIds = []) {
     const result = await call('POST', '/conversations', 201, owner.token, { type: 'GROUP', name: 'Chat', memberIds });

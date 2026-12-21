@@ -51,6 +51,11 @@ function checkFeedAttachments(db) {
     verifyForeignKey(db, 'feed_attachments', 'post_id', 'feed_posts');
 }
 
+function checkChatAttachments(db) {
+    db.prepare('SELECT attachment_id, filename, content FROM chat_attachment_content');
+    verifyForeignKey(db, 'chat_attachment_content', 'attachment_id', 'attachments');
+}
+
 function openDatabase(databasePath, jwtSecret) {
     mkdirSync(path.dirname(databasePath), { recursive: true });
     const db = new DatabaseSync(databasePath);
@@ -73,6 +78,7 @@ function openDatabase(databasePath, jwtSecret) {
         const needsFeed = !empty && !accountOnly &&
             !tables.includes('feed_posts') && !tables.includes('feed_replies');
         const needsFeedAttachments = !empty && !accountOnly && !tables.includes('feed_attachments');
+        const needsChatAttachments = !empty && !accountOnly && !tables.includes('chat_attachment_content');
 
         if (accountOnly) {
             // VACUUM INTO includes committed WAL data, and never overwrites a previous backup.
@@ -95,6 +101,13 @@ function openDatabase(databasePath, jwtSecret) {
             checkContactsTables(db);
             checkFeedTables(db);
             db.prepare('VACUUM INTO ?').run(databasePath + '.before-feed-attachments-' + randomUUID() + '.sqlite');
+        } else if (needsChatAttachments) {
+            checkTables(db);
+            checkAiTable(db);
+            checkContactsTables(db);
+            checkFeedTables(db);
+            checkFeedAttachments(db);
+            db.prepare('VACUUM INTO ?').run(databasePath + '.before-chat-attachments-' + randomUUID() + '.sqlite');
         }
 
         db.exec('BEGIN IMMEDIATE');
@@ -120,6 +133,10 @@ function openDatabase(databasePath, jwtSecret) {
             db.exec(readFileSync(path.join(__dirname, 'feed-attachments.sql'), 'utf8'));
         }
         checkFeedAttachments(db);
+        if (empty || accountOnly || needsChatAttachments) {
+            db.exec(readFileSync(path.join(__dirname, 'chat-attachments.sql'), 'utf8'));
+        }
+        checkChatAttachments(db);
         db.exec('COMMIT');
         return { db, account };
     } catch (error) {

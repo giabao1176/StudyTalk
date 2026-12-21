@@ -3,6 +3,10 @@ package vn.edu.course.studytalk.ui.chat;
 import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
+import android.net.Uri;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
@@ -24,6 +28,7 @@ import vn.edu.course.studytalk.data.chat.ChatRepository.Failure;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Message;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Page;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Room;
+import vn.edu.course.studytalk.ui.feed.FeedAttachment;
 
 public final class ChatViewModel extends AndroidViewModel {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -34,10 +39,16 @@ public final class ChatViewModel extends AndroidViewModel {
     private boolean firstPage;
 
     final MutableLiveData<ChatViewModel> state = new MutableLiveData<>();
+    final MutableLiveData<OpenedFile> openedFile = new MutableLiveData<>();
+    static final class OpenedFile {
+        final Uri uri; final String mime;
+        OpenedFile(Uri uri, String mime) { this.uri = uri; this.mime = mime; }
+    }
     List<Room> rooms = Collections.emptyList();
     Timeline timeline = new Timeline();
     String id, title, user, before;
     String draft = "";
+    String pickerRoom;
     String search = "";
     boolean active, loading, rejected;
     int notice;
@@ -56,10 +67,12 @@ public final class ChatViewModel extends AndroidViewModel {
 
     void open(String conversation) {
         if (repo != null) repo.close();
+        if (!active) clearCachedFiles();
         repo = active ? new ChatRepository(getApplication()) : null;
         id = conversation;
         user = title = before = newest = null;
         draft = "";
+        pickerRoom = null;
         search = "";
         rooms = Collections.emptyList();
         timeline = new Timeline();
@@ -81,6 +94,8 @@ public final class ChatViewModel extends AndroidViewModel {
         repo = null;
         user = title = before = newest = null;
         draft = "";
+        pickerRoom = null;
+        clearCachedFiles();
         search = "";
         rooms = Collections.emptyList();
         timeline = new Timeline();
@@ -91,6 +106,11 @@ public final class ChatViewModel extends AndroidViewModel {
     }
 
     private void update() { state.setValue(this); }
+
+    private void clearCachedFiles() {
+        File[] cached = new File(getApplication().getCacheDir(), "chat-files").listFiles();
+        if (cached != null) for (File file : cached) if (file.isFile()) file.delete();
+    }
 
     private interface Request<T> { T run(ChatRepository source) throws IOException; }
 
@@ -189,6 +209,31 @@ public final class ChatViewModel extends AndroidViewModel {
         update();
         request(source -> source.send(room, actor, pending), message -> timeline.accept(message, actor), true);
         return true;
+    }
+
+    void sendFile(Uri uri) {
+        if (repo == null || user == null || loading || timeline.sending != null || uri == null || !id.equals(pickerRoom)) return;
+        pickerRoom = null;
+        loading = true; notice = 0; update();
+        String room = id, actor = user;
+        request(source -> {
+            ChatRepository.FileDraft file = new ChatRepository.FileDraft(FeedAttachment.read(getApplication().getContentResolver(), uri));
+            return source.sendFile(room, actor, file);
+        }, message -> timeline.accept(message, actor), false);
+    }
+
+    void openFile(Message message) {
+        if (repo == null || id == null || loading || message.attachment == null) return;
+        loading = true; notice = 0; update();
+        String room = id;
+        request(source -> {
+            byte[] content = source.attachment(room, message);
+            File dir = new File(getApplication().getCacheDir(), "chat-files");
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create cache");
+            File file = File.createTempFile("studytalk-", ".file", dir);
+            try (FileOutputStream stream = new FileOutputStream(file)) { stream.write(content); }
+            return new OpenedFile(FileProvider.getUriForFile(getApplication(), getApplication().getPackageName() + ".feedfiles", file), message.attachment.mime);
+        }, openedFile::setValue, false);
     }
 
     @Override protected void onCleared() {

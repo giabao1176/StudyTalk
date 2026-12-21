@@ -142,4 +142,4 @@ function feedRouter(db, authenticate, publish = () => {}) {
     return router;
 }
 
-module.exports = { feedRouter };
+module.exports = { feedRouter, parseAttachment };
