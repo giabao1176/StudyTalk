@@ -1,5 +1,7 @@
 # Áp dụng bài Course Catalog vào StudyTalk
 
+> Đối chiếu mã hiện tại và các thành phần Android: [doi-chieu-thanh-phan-android.md](doi-chieu-thanh-phan-android.md).
+
 > Quy trình chi tiết về schema, migration, đồng bộ dữ liệu và xử lý conflict: [quy-uoc-co-so-du-lieu.md](quy-uoc-co-so-du-lieu.md).
 
 > Hướng dẫn phối hợp cho 4 thành viên và AI hỗ trợ. Đối chiếu ngày 20/12/2026 với `main` tại `22b1298`, `hieu-nhan` tại `901caac`; phải fetch và kiểm tra lại trước khi làm. Đây là đề xuất công việc, không phải cam kết rằng cả nhóm đã chọn Firebase, Navigation hay hoàn thành tính năng.
