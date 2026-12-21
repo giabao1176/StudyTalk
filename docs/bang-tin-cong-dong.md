@@ -29,6 +29,15 @@ API yêu cầu `Authorization: Bearer`, chỉ cho tài khoản đã đăng nhậ
 
 WebSocket hiện có `/api/realtime` gửi `{version:1, type:"feed.changed", postId}` đến các phiên còn hiệu lực sau khi lưu/xóa bài hoặc lưu trả lời. Không gửi sự kiện khi request lặp không tạo dữ liệu. Khi sự kiện bị mất, client đồng bộ lại khi kết nối lại.
 
+## Cập nhật kiểm thử ngày 21/12/2026
+
+Các ghi nhận chưa kiểm thử trong mục lịch sử bên dưới phản ánh thời điểm PR #14 và ngày 20/12, không phải kết luận mới nhất:
+
+- Chat DIRECT văn bản đã chạy sau bản sửa đọc lịch sử với hai Android API 30, hai tài khoản và một backend thử. Nhật ký ghi nhận hai lượt gửi, hai thiết bị đọc lịch sử và máy thứ hai nhận phản hồi. Lần trước sửa từng timeout; dấu vết không đủ xác định loại lỗi mạng gốc. Ảnh hai máy còn lưu là lần trước sửa có hộp thoại hệ thống, nên **không dùng ảnh đó để chứng minh lần sau sửa**.
+- Với bảng tin, đã chọn một tệp TXT và một PDF thử qua Android DocumentsUI, đăng bài và mở tương ứng bằng HTML Viewer và Drive PDF Viewer; nội dung thử hiển thị. Không suy ra mọi tệp hoặc mọi ứng dụng đọc hoạt động. Ảnh thực tế nằm trong bản báo cáo trên máy biên soạn, không phải tệp SQLite hay dữ liệu người dùng được commit vào repo.
+- Chạy lại `npm.cmd test` tại `3e24696`: **78/78 đạt**, không bỏ qua. Kết quả backend không thay thế kiểm thử thao tác Android; test mẫu các chữ ký PNG/JPEG/WebP chưa chứng minh từng định dạng được chọn và mở thực tế qua trình chọn hệ thống.
+- Một máy ảo Android chỉ xác nhận được từng kịch bản đã mô tả. Việc kết hợp hai thiết bị để thử bảng tin realtime kèm chọn và mở tệp, cũng như nhiều điều kiện mạng và mẫu thiết bị khác, vẫn cần kiểm thử riêng.
+
 ## Kết quả kiểm thử đã ghi nhận
 
 - PR #14: backend `npm.cmd test` đạt **76/76**; Android `gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest` thành công. Đây là kết quả tại mốc PR, không thay thế chạy lại khi code thay đổi.
