@@ -29,6 +29,8 @@ API yêu cầu `Authorization: Bearer`, chỉ cho tài khoản đã đăng nhậ
 
 WebSocket hiện có `/api/realtime` gửi `{version:1, type:"feed.changed", postId}` đến các phiên còn hiệu lực sau khi lưu/xóa bài hoặc lưu trả lời. Không gửi sự kiện khi request lặp không tạo dữ liệu. Khi sự kiện bị mất, client đồng bộ lại khi kết nối lại.
 
+[Ảnh minh họa trên một emulator API 30](giao-dien/minh-hoa-20261221/README.md) dùng dữ liệu thử; không thay thế kiểm thử hai thiết bị.
+
 ## Cập nhật kiểm thử ngày 21/12/2026
 
 Các ghi nhận chưa kiểm thử trong mục lịch sử bên dưới phản ánh thời điểm PR #14 và ngày 20/12, không phải kết luận mới nhất:
