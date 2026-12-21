@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="account_hero_height">0dp</dimen>
+    <dimen name="account_hero_bottom_margin">0dp</dimen>
+</resources>

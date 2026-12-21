@@ -7,8 +7,8 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/account_hero"
             android:layout_width="match_parent"
-            android:layout_height="152dp"
-            android:layout_marginBottom="24dp"
+            android:layout_height="@dimen/account_hero_height"
+            android:layout_marginBottom="@dimen/account_hero_bottom_margin"
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp">
             <ImageView
