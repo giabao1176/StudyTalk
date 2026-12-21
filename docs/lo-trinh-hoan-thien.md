@@ -4,6 +4,17 @@ Mốc rà soát: `main` tại `bc8e631`, ngày 20/12/2026, sau PR #14. Trò chuy
 
 **Định hướng mới:** Trang chủ là [bảng tin cộng đồng học tập](bang-tin-cong-dong.md); Trò chuyện là tab riêng. Theo yêu cầu của Gia Huy, **toàn bộ bảng tin là phần của Gia Huy**; không thay đổi nhiệm vụ hiện có của Hải, Nhân hoặc Nam và không yêu cầu họ thực hiện các hạng mục bảng tin.
 
+## Rà soát bổ sung ngày 21/12/2026
+
+Mốc GitHub kiểm tra bằng `git ls-remote`: `main` là `c0e80b5`; `gia-huy` là `1d6d593`; `hieu-nhan` là `cc6cb88`; `thanh-hai` là `f6dc757`; `thanh-nam` là `c0e80b5`. Hai nhánh `hieu-nhan` và `thanh-hai` là tổ tiên của `main`, lần lượt chậm 27 và 89 commit tại mốc kiểm tra. Nhánh `thanh-nam` cùng mốc `main`. Số commit không đo mức đóng góp hay chứng minh một chức năng đã hoàn thành; các bạn cần đồng bộ `main` vào nhánh của mình trước khi tiếp tục, giữ lại công việc chưa lưu nếu có.
+
+- **Gia Huy:** code danh bạ, DIRECT, màn hình hội thoại và bảng tin có trong dự án. Kiểm thử hai Android sau sửa đã ghi nhận hai chiều qua log; thao tác chọn/mở TXT và PDF bảng tin có ảnh. Còn kiểm thử người thứ ba, nhiều trang, đổi tài khoản, mất mạng/reconnect theo từng luồng và các loại tệp chưa được xác nhận riêng. Sửa GET đọc chat bị ngắt có kiểm thử cục bộ tại `28032ce`; cần đưa lên GitHub.
+- **Hiếu Nhân:** chat văn bản và realtime đã có; mốc đã đọc, số chưa đọc và outbox bền vững vẫn là hạng mục cần thiết kế, thống nhất hợp đồng và kiểm thử, không suy ra đã có từ trạng thái nhánh.
+- **Thanh Hải:** xác thực, hồ sơ và phiên đã có; đổi mật khẩu, kiểm thử phiên hết hạn, đổi tài khoản và bảo đảm không lộ dữ liệu giữa tài khoản còn phải rà theo kế hoạch bên dưới.
+- **Thành Nam:** nhóm và trợ lý đã có; cần thử tiếp quyền nhóm, tình huống hai thiết bị và các luồng trợ lý. Phản hồi mock không phải bằng chứng gọi dịch vụ AI thật.
+
+Tại checkout có `28032ce`, `npm.cmd test` backend đã chạy ngày 21/12/2026: **78/78 đạt**. Android `testDebugUnitTest`, `lintDebug`, `assembleDebug` đã hoàn thành thành công tại cùng mốc; kết quả không thay thế kiểm thử tích hợp thiết bị hoặc xác nhận các chức năng còn thiếu trong rubric. Tệp ảnh/PDF hiện thuộc **bảng tin**, không phải multimedia/tệp trong chat. Cần bổ sung kiểm thử xoay màn hình, gửi multimedia/file trong chat và chuẩn bị APK, ảnh, báo cáo, mã nguồn có `.git` theo rubric trước khi nộp.
+
 ## Hiện trạng và thứ tự ưu tiên
 
 | Mức | Mục tiêu | Trạng thái ở mốc rà soát |
