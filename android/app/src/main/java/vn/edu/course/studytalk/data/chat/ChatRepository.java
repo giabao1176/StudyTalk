@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import retrofit2.Call;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -69,8 +70,18 @@ public final class ChatRepository {
         Call<Message> send(@Header("Authorization") String auth, @Path("id") String id, @Body Draft draft);
     }
 
-    private static final OkHttpClient CLIENT = new OkHttpClient.Builder().followRedirects(false)
-            .retryOnConnectionFailure(false).callTimeout(15, TimeUnit.SECONDS).build();
+    static final OkHttpClient CLIENT = new OkHttpClient.Builder().followRedirects(false)
+            .retryOnConnectionFailure(false).callTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor(chain -> {
+                Request request = chain.request();
+                try {
+                    return chain.proceed(request);
+                } catch (IOException first) {
+                    // A dropped pooled connection must not consume the only refresh after a realtime event.
+                    if (!"GET".equals(request.method()) || chain.call().isCanceled()) throw first;
+                    return chain.proceed(request.newBuilder().header("Connection", "close").build());
+                }
+            }).build();
     private final SessionStore store;
     private final Api api;
     private String token;
