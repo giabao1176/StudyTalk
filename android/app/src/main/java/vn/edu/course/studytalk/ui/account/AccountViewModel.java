@@ -25,6 +25,9 @@ public final class AccountViewModel extends AndroidViewModel {
     private boolean recheckPending;
     AccountRepository.User user;
     boolean registering, busy, retry;
+    // Only retained in memory while the Activity is recreated for configuration changes.
+    String rotationPhone, rotationName;
+    boolean rotationRegistering, hasRotationDraft;
 
     public AccountViewModel(Application app) {
         super(app);

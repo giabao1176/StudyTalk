@@ -55,6 +55,29 @@ public final class AccountFragment extends Fragment {
                 if (msg == 0 || msg == R.string.ac_local || msg == R.string.ac_expired)
                     b.phoneField.setText("");
             }
+            if (vm.hasRotationDraft) {
+                if (!profile && !vm.busy && !vm.retry && vm.registering == vm.rotationRegistering) {
+                    b.phoneField.setText(vm.rotationPhone);
+                    if (vm.registering) b.nameField.setText(vm.rotationName);
+                }
+                vm.rotationPhone = null;
+                vm.rotationName = null;
+                vm.hasRotationDraft = false;
+            }
         });
+    }
+
+    @Override public void onDestroyView() {
+        if (getActivity() != null && getActivity().isChangingConfigurations() && getView() != null) {
+            AccountViewModel vm = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
+            if (vm.user == null && !vm.busy && !vm.retry) {
+                FragmentAccountBinding b = FragmentAccountBinding.bind(requireView());
+                vm.rotationPhone = b.phoneField.getText().toString();
+                vm.rotationName = vm.registering ? b.nameField.getText().toString() : null;
+                vm.rotationRegistering = vm.registering;
+                vm.hasRotationDraft = true;
+            }
+        }
+        super.onDestroyView();
     }
 }
