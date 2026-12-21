@@ -4,7 +4,7 @@
     <string name="feed_publish">Đăng</string><string name="feed_refresh">Làm mới</string><string name="feed_older">Bài cũ hơn</string>
     <string name="feed_login">Đăng nhập để xem và tham gia cộng đồng.</string><string name="feed_error">Không thể cập nhật. Kiểm tra mạng và thử lại.</string>
     <string name="feed_invalid">Nhập từ 1 đến 4.000 ký tự.</string><string name="feed_empty">Chưa có bài viết. Hãy đặt câu hỏi đầu tiên!</string>
-    <string name="feed_question">Câu hỏi</string><string name="feed_ai_share">Chia sẻ AI</string><string name="feed_author">%1$s · %2$s · %3$s</string>
+    <string name="feed_question">Câu hỏi</string><string name="feed_ai_share">Chia sẻ AI</string><string name="feed_author">%1$s · %2$s · %3$s</string><string name="feed_time_unknown">Không rõ thời gian</string>
     <string name="feed_reply_count">Trả lời (%1$d)</string><string name="feed_reply_hint">Viết câu trả lời</string><string name="feed_send">Gửi</string>
     <string name="feed_confirm_title">Chia sẻ với cộng đồng?</string><string name="feed_confirm">Mọi tài khoản đã đăng nhập đều có thể xem. Chỉ chia sẻ nội dung bạn được phép công khai.</string>
     <string name="feed_loading">Đang tải…</string><string name="feed_no_replies">Chưa có câu trả lời.</string>

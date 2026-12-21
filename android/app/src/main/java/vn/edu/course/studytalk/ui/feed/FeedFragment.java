@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.time.ZoneId;
 import java.util.List;
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.feed.FeedRepository;
@@ -185,7 +186,10 @@ public final class FeedFragment extends Fragment {
         @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
             FeedRepository.Post post = model.posts.get(position);
             int kind = "AI_SHARE".equals(post.kind) ? R.string.feed_ai_share : R.string.feed_question;
-            holder.item.feedAuthor.setText(getString(R.string.feed_author, post.authorName, getString(kind), post.createdAt));
+            String time = FeedTime.format(post.createdAt,
+                    getResources().getConfiguration().getLocales().get(0), ZoneId.systemDefault());
+            holder.item.feedAuthor.setText(getString(R.string.feed_author, post.authorName, getString(kind),
+                    time == null ? getString(R.string.feed_time_unknown) : time));
             holder.item.feedBody.setText(post.body);
             holder.item.feedOpenAttachment.setVisibility(post.attachment == null ? View.GONE : View.VISIBLE);
             holder.item.feedOpenAttachment.setEnabled(!model.busy);
