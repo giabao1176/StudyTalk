@@ -1,5 +1,7 @@
 # Quy tắc chung cho dự án StudyTalk
 
+> **Tệp chat 22/12/2026:** có API và giao diện chọn/gửi/mở PNG, JPEG, WebP, PDF, TXT tối đa 4 MiB. Xem `docs/api-contract.md` và `docs/quy-uoc-co-so-du-lieu.md` để đồng bộ schema và giới hạn. Chưa có outbox bền vững, audio hoặc mốc đã đọc; không suy ra đã kiểm thử mọi thiết bị.
+
 > **Dữ liệu dùng chung:** mọi thành viên và AI đọc [docs/quy-uoc-co-so-du-lieu.md](docs/quy-uoc-co-so-du-lieu.md) trước khi thay schema, cache, đồng bộ hay API liên quan.
 
 > **Dữ liệu demo:** đọc [docs/du-lieu-demo.md](docs/du-lieu-demo.md). Không commit database, token hoặc mật khẩu; các máy chỉ chia sẻ thay đổi khi cùng kết nối một backend thử.

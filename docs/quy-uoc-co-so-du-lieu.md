@@ -60,3 +60,6 @@ Không diễn giải việc bảng `messages` tồn tại là API gửi tin đã
 - [ ] Đối chiếu API, schema, Room và test cùng commit; ghi tên thiết bị, lệnh, kết quả và phần chưa thử trong PR.
 
 Kịch bản gửi/nhận hai chiều bằng hai tài khoản lần lượt trên một máy ảo và realtime từ một client HTTP đã từng đạt ở bản ghép thử; chạy hai máy ảo đồng thời bị dừng vì thiếu RAM. Không báo đã kiểm thử hai thiết bị Android cho tới khi có kết quả thật.
+# Tệp trong hội thoại — cập nhật 22/12/2026
+
+Backend dùng `messages` và `attachments` hiện có, cùng bảng mới `chat_attachment_content` chứa tên và nội dung BLOB, khóa ngoại tới `attachments`. Hai người dùng cùng truy cập một backend mới thấy chung dữ liệu; kéo Git không sao chép dữ liệu SQLite đang chạy. Khi nâng cấp tệp hiện có, `open.js` sao lưu `VACUUM INTO` trước rồi tạo bảng trong giao dịch. Không commit cơ sở dữ liệu hoặc tệp người dùng. Cần chạy backend phiên bản mới cùng Android mới và tự sao lưu trước khi nâng cấp dữ liệu quan trọng.
