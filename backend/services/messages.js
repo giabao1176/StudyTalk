@@ -19,11 +19,16 @@ function messageService(db, publish) {
         (SELECT u.displayName FROM memberships peer JOIN account_users u ON u.id = peer.user_id
          WHERE peer.conversation_id = c.id AND peer.user_id <> me.user_id LIMIT 1) END AS name
         FROM memberships me JOIN conversations c ON me.conversation_id = c.id WHERE me.user_id = ?`;
-    // Keep the UUID cursor stable while exposing the latest text for the client's home list.
+    // Keep the UUID cursor stable while exposing the latest visible message to old and new clients.
     const list = db.prepare(rooms.replace(' FROM memberships me JOIN conversations c', `,
-        (SELECT m.body FROM messages m WHERE m.conversation_id = c.id AND m.type = 'TEXT'
+        (SELECT CASE WHEN m.type = 'TEXT' THEN m.body ELSE '📎 ' || m.body END
+         FROM messages m WHERE m.conversation_id = c.id AND (m.type = 'TEXT' OR
+          (m.type IN ('IMAGE','FILE') AND EXISTS (SELECT 1 FROM attachments a JOIN chat_attachment_content f
+           ON f.attachment_id = a.id WHERE a.message_id = m.id)))
          ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS lastMessage,
-        (SELECT m.created_at FROM messages m WHERE m.conversation_id = c.id AND m.type = 'TEXT'
+        (SELECT m.created_at FROM messages m WHERE m.conversation_id = c.id AND (m.type = 'TEXT' OR
+          (m.type IN ('IMAGE','FILE') AND EXISTS (SELECT 1 FROM attachments a JOIN chat_attachment_content f
+           ON f.attachment_id = a.id WHERE a.message_id = m.id)))
          ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS lastMessageAt
         FROM memberships me JOIN conversations c`) + ' AND c.id > ? ORDER BY c.id LIMIT ?');
     const find = db.prepare(rooms + ' AND c.id = ?');

@@ -21,6 +21,9 @@ test('file messages persist, retry safely and are restricted to members', async 
         const url = '/conversations/' + id + '/files';
         const first = await call('POST', url, 201, a.token, data);
         assert.equal(first.type, 'FILE');
+        const summary = (await call('GET', '/chat', 200, b.token)).items.find(item => item.id === id);
+        assert.equal(summary.lastMessage, '📎 bai-tap.txt');
+        assert.equal(summary.lastMessageAt, first.createdAt);
         assert.deepEqual(await call('POST', url, 200, a.token, data), first);
         await call('POST', url, 409, a.token, { ...data, attachment: { ...data.attachment, filename: 'khac.txt' } });
         await call('POST', url, 404, outsider.token, { ...data, clientMessageId: randomUUID() });

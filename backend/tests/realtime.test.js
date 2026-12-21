@@ -211,3 +211,19 @@ test('only current members receive one content-free chat notification per commit
         assert.deepEqual(await outsider.drain(), []);
     });
 });
+
+test('file upload notifies only current members once without exposing content', async t => {
+    await withServer(testSettings(t), async (call, base) => {
+        const a = await register(call, 1), b = await register(call, 2), c = await register(call, 3);
+        const { id } = await call('POST', '/conversations', 201, a.token, { ...group, memberIds: [b.user.id] });
+        const peer = await connect(base, b.token), outsider = await connect(base, c.token);
+        const data = { clientMessageId: randomUUID(), attachment: {
+            filename: 'example.txt', mime: 'text/plain', data: Buffer.from('Private file').toString('base64')
+        }};
+        const url = '/conversations/' + id + '/files';
+        await call('POST', url, 201, a.token, data);
+        await call('POST', url, 200, a.token, data);
+        assert.deepEqual(await peer.drain(), [{ version: 1, type: 'chat.message', conversationId: id }]);
+        assert.deepEqual(await outsider.drain(), []);
+    });
+});
