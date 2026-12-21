@@ -13,7 +13,7 @@ Mốc GitHub kiểm tra bằng `git ls-remote`: `main` là `c0e80b5`; `gia-huy` 
 - **Thanh Hải:** xác thực, hồ sơ và phiên đã có; đổi mật khẩu, kiểm thử phiên hết hạn, đổi tài khoản và bảo đảm không lộ dữ liệu giữa tài khoản còn phải rà theo kế hoạch bên dưới.
 - **Thành Nam:** nhóm và trợ lý đã có; cần thử tiếp quyền nhóm, tình huống hai thiết bị và các luồng trợ lý. Phản hồi mock không phải bằng chứng gọi dịch vụ AI thật.
 
-Tại checkout có `28032ce`, `npm.cmd test` backend đã chạy ngày 21/12/2026: **78/78 đạt**. Android `testDebugUnitTest`, `lintDebug`, `assembleDebug` đã hoàn thành thành công tại cùng mốc; kết quả không thay thế kiểm thử tích hợp thiết bị hoặc xác nhận các chức năng còn thiếu trong rubric. Tệp ảnh/PDF hiện thuộc **bảng tin**, không phải multimedia/tệp trong chat. Cần bổ sung kiểm thử xoay màn hình, gửi multimedia/file trong chat và chuẩn bị APK, ảnh, báo cáo, mã nguồn có `.git` theo rubric trước khi nộp.
+Tại checkout có `28032ce`, `npm.cmd test` backend đã chạy ngày 21/12/2026: **78/78 đạt**. Android `testDebugUnitTest`, `lintDebug`, `assembleDebug` đã hoàn thành thành công tại cùng mốc; kết quả không thay thế kiểm thử tích hợp thiết bị hoặc xác nhận các chức năng còn thiếu trong rubric. Tệp ảnh/PDF hiện thuộc **bảng tin**, không phải multimedia/tệp trong chat. Đã quan sát màn đăng nhập trên máy ảo API 30 khi xoay ngang: ứng dụng vẫn hiển thị, có thể cuộn tới ô mật khẩu và nút đăng nhập; banner chiếm nhiều diện tích, chưa kiểm tra đăng nhập hoặc các màn khác. Cần kiểm thử xoay cho các luồng còn lại, gửi multimedia/file trong chat và chuẩn bị APK, ảnh, báo cáo, mã nguồn có `.git` theo rubric trước khi nộp.
 
 ## Hiện trạng và thứ tự ưu tiên
 
