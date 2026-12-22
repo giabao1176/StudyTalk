@@ -1,5 +1,9 @@
 # Kiểm thử tệp chat ngày 22/12/2026
 
+## Thử chọn tệp thật trên một Android
+
+Một kịch bản đang phát triển dùng emulator API 30 `-read-only`, tài khoản thử và backend SQLite riêng, đưa tệp TXT thử vào Downloads rồi mở trình chọn từ nút đính kèm trong chat. Trình chọn đã mở và hiển thị tệp; MediaStore nhận tên và loại `text/plain`. Lần thử tự động đầu chọn nhầm nút xem trước; các lần sau đã điều hướng tới Downloads nhưng chưa đưa được lựa chọn về màn hình chat trước thời gian chờ. Do đó chưa thể kết luận việc gửi, nhận hoặc mở tệp chat thành công, cũng chưa đủ chứng cứ xác định lỗi ở ứng dụng hay trong tự động hóa trình chọn. Kịch bản thử chưa hoàn tất; không sử dụng ảnh trình chọn để khẳng định tệp đã được gửi. Hai Android đồng thời chưa được thử ở lần này.
+
 ## Gửi lại tệp trong bộ nhớ
 
 Android bổ sung nút gửi lại cùng mã yêu cầu sau lỗi tạm thời, hoặc bỏ tệp đang chờ. Unit test kiểm tra phân loại lỗi có thể thử lại và việc chỉ tin của đúng tài khoản, đúng mã mới xác nhận tệp chờ. `gradlew.bat testDebugUnitTest lintDebug assembleDebug --offline --max-workers=1` thành công sau thay đổi. Chưa kiểm thử nút này bằng thao tác chọn tệp, ngắt mạng và gửi lại thực tế trên Android; bản chờ không bền vững khi rời phòng hoặc đóng ứng dụng.
