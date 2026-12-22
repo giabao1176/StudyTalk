@@ -27,6 +27,13 @@
             android:textColor="@color/study_text" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/chat_call"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/call_button" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/chat_refresh"
             style="@style/GroupsIcon"
             android:contentDescription="@string/chat_refresh"

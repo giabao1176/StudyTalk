@@ -36,6 +36,7 @@ public final class GroupRealtime {
         String type;
         String conversationId;
         String postId;
+        String callId;
     }
 
     private static final int MAX_DELAY_SECONDS = 30;
@@ -52,6 +53,9 @@ public final class GroupRealtime {
     private final Consumer<State> observer;
     private java.util.function.BiConsumer<String, Boolean> chatObserver;
     private Consumer<String> feedObserver;
+    private java.util.function.BiConsumer<String, String> callObserver;
+
+    public void onCall(java.util.function.BiConsumer<String, String> observer) { callObserver = observer; }
 
     public void onFeed(Consumer<String> observer) { feedObserver = observer; }
 
@@ -208,6 +212,11 @@ public final class GroupRealtime {
                     return;
                 }
                 if (!GroupSession.validId(event.conversationId)) return;
+                if ("call.invite".equals(event.type)) {
+                    if (!GroupSession.validId(event.callId)) return;
+                    main.execute(() -> { if (generation == ticket && callObserver != null) callObserver.accept(event.conversationId, event.callId); });
+                    return;
+                }
                 boolean removed = "group.invalidated".equals(event.type);
                 if (removed || "chat.message".equals(event.type)) {
                     main.execute(() -> {

@@ -54,6 +54,10 @@ public final class GroupRoomTestRunner extends Instrumentation {
                     || "contacts-live-b".equals(options.getString("scenario")))) {
                 new ContactsDeviceFlow(this).runLive(options);
                 result.putString("stream", "PASS Room + UI " + options.getString("scenario"));
+            } else if (options != null && ("call-smoke".equals(options.getString("scenario"))
+                    || "call-live-a".equals(options.getString("scenario")) || "call-live-b".equals(options.getString("scenario")))) {
+                new CallDeviceFlow(this).run(options);
+                result.putString("stream", "PASS Room + UI " + options.getString("scenario"));
             } else if (options != null && "account-recheck".equals(options.getString("scenario"))) {
                 AccountRecheckTest.run(this);
                 result.putString("stream", "PASS Account recheck: busy, coalescing, expiry and logout");

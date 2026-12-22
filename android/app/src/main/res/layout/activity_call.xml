@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="24dp"
+    android:background="@color/study_background">
+    <TextView android:id="@+id/call_status" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center"
+        android:text="@string/call_connecting" android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+    <TextView android:id="@+id/call_participants" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="16dp"
+        android:gravity="center" android:text="@string/call_waiting" />
+    <Button android:id="@+id/call_mute" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="32dp"
+        android:text="@string/call_mute" />
+    <Button android:id="@+id/call_speaker" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/call_speaker_on" />
+    <Button android:id="@+id/call_end" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/call_end" />
+</LinearLayout>

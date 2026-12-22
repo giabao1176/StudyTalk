@@ -16,10 +16,16 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
     private final MutableLiveData<String> chat = new MutableLiveData<>();
     private final MutableLiveData<String> removed = new MutableLiveData<>();
     private final MutableLiveData<String> feed = new MutableLiveData<>();
+    public static final class Invitation {
+        public final String conversationId, callId;
+        Invitation(String conversationId, String callId) { this.conversationId = conversationId; this.callId = callId; }
+    }
+    private final MutableLiveData<Invitation> call = new MutableLiveData<>();
 
     public LiveData<String> chat() { return chat; }
     public LiveData<String> removed() { return removed; }
     public LiveData<String> feed() { return feed; }
+    public LiveData<Invitation> call() { return call; }
 
     public GroupRealtimeViewModel(Application app) {
         super(app);
@@ -34,6 +40,7 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
             event.setValue(null);
         });
         connection.onFeed(id -> { feed.setValue(id); feed.setValue(null); });
+        connection.onCall((id, callId) -> { call.setValue(new Invitation(id, callId)); call.setValue(null); });
     }
 
     public LiveData<GroupRealtime.State> state() { return state; }

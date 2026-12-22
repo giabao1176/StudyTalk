@@ -1,0 +1,20 @@
+<resources>
+    <string name="call_title">Cuộc gọi thoại</string>
+    <string name="call_connecting">Đang kết nối cuộc gọi…</string>
+    <string name="call_waiting">Đang chờ người khác tham gia</string>
+    <string name="call_count">Người tham gia: %1$d / 4</string>
+    <string name="call_mute">Tắt micro</string>
+    <string name="call_unmute">Bật micro</string>
+    <string name="call_speaker_on">Bật loa ngoài</string>
+    <string name="call_speaker_off">Tắt loa ngoài</string>
+    <string name="call_end">Kết thúc cuộc gọi</string>
+    <string name="call_invitation">Bạn có lời mời gọi thoại. Bạn muốn tham gia không?</string>
+    <string name="call_join">Tham gia</string>
+    <string name="call_decline">Từ chối</string>
+    <string name="call_permission">Cần quyền micro để tham gia cuộc gọi thoại.</string>
+    <string name="call_failed">Không thể kết nối hoặc cuộc gọi đã bị ngắt. Vui lòng thử lại.</string>
+    <string name="call_full">Cuộc gọi đã có đủ bốn người.</string>
+    <string name="call_active">Đã vào phòng gọi</string>
+    <string name="call_connected">Đã thiết lập kết nối</string>
+    <string name="call_button">Gọi thoại</string>
+</resources>
