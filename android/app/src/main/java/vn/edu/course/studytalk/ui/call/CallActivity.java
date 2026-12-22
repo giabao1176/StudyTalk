@@ -6,13 +6,14 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import com.google.android.material.button.MaterialButton;
 import vn.edu.course.studytalk.R;
 
 /** Foreground-only call; leaving this screen ends microphone capture. */
@@ -22,7 +23,7 @@ public final class CallActivity extends AppCompatActivity implements CallSession
     private CallSession session;
     private String conversation;
     private TextView status, participants;
-    private Button mute, speaker;
+    private MaterialButton mute, speaker;
     private AudioManager sound;
     private int previousMode;
     private boolean previousSpeaker, muted, speakerEnabled, audioChanged;
@@ -52,14 +53,20 @@ public final class CallActivity extends AppCompatActivity implements CallSession
             muted = !muted;
             if (session != null) session.mute(muted);
             mute.setText(muted ? R.string.call_unmute : R.string.call_mute);
+            mute.setContentDescription(getString(muted ? R.string.call_unmute : R.string.call_mute));
+            mute.setIconResource(muted ? R.drawable.ic_call_mic_off : R.drawable.ic_call_mic);
         });
         speaker.setOnClickListener(v -> {
             if (!audioChanged) return;
             speakerEnabled = !speakerEnabled;
             sound.setSpeakerphoneOn(speakerEnabled);
             speaker.setText(speakerEnabled ? R.string.call_speaker_off : R.string.call_speaker_on);
+            speaker.setContentDescription(getString(speakerEnabled ? R.string.call_speaker_off : R.string.call_speaker_on));
+            speaker.setIconResource(speakerEnabled ? R.drawable.ic_call_speaker : R.drawable.ic_call_speaker_off);
         });
         findViewById(R.id.call_end).setOnClickListener(v -> finish());
+        mute.setIconResource(R.drawable.ic_call_mic);
+        findViewById(R.id.call_progress).setVisibility(View.VISIBLE);
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) connect();
         else permission.launch(Manifest.permission.RECORD_AUDIO);
     }
@@ -69,10 +76,13 @@ public final class CallActivity extends AppCompatActivity implements CallSession
         sound.setMode(AudioManager.MODE_IN_COMMUNICATION);
         speakerEnabled = previousSpeaker; audioChanged = true;
         speaker.setText(speakerEnabled ? R.string.call_speaker_off : R.string.call_speaker_on);
+        speaker.setContentDescription(getString(speakerEnabled ? R.string.call_speaker_off : R.string.call_speaker_on));
+        speaker.setIconResource(speakerEnabled ? R.drawable.ic_call_speaker : R.drawable.ic_call_speaker_off);
         session = new CallSession(this, conversation, getIntent().getStringExtra(CALL), this);
         session.start();
     }
     @Override public void onCount(int count) {
+        findViewById(R.id.call_progress).setVisibility(View.GONE);
         if (count <= 1 || !getString(R.string.call_connected).contentEquals(status.getText())) status.setText(R.string.call_active);
         participants.setText(getString(R.string.call_count, count));
     }
