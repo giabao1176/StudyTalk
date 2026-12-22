@@ -14,6 +14,7 @@ function attachRealtime(server, db, authenticate, heartbeatMs = HEARTBEAT_MS) {
     }
 
     server.on('upgrade', (req, socket, head) => {
+        if (req.url === '/api/call-signal') return;
         socket.on('error', () => socket.destroy());
         if (stopping || req.url !== '/api/realtime') return reject(socket, '404 Not Found');
         const bearer = req.headers.authorization;

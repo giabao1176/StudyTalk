@@ -57,6 +57,13 @@ function createCallRegistry({ isMember, limit = 4, now = Date.now, idleMs = 9000
             call.participants.delete(userId);
             if (!call.participants.size) calls.delete(conversationId);
             return snapshot(call);
+        },
+        // Server-side disconnect cleanup also works after membership has been revoked.
+        disconnect(conversationId, callId, userId) {
+            const call = calls.get(conversationId);
+            if (!call || call.id !== callId || !call.participants.has(userId)) return;
+            call.participants.delete(userId);
+            if (!call.participants.size) calls.delete(conversationId);
         }
     };
 }

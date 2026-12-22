@@ -17,8 +17,21 @@ WebRTC cần trao đổi mô tả kết nối và thông tin mạng qua kênh t�
 
 ## Tiến độ theo bằng chứng
 
-- Đã có lớp thử nghiệm `backend/services/call-registry.js` quản lý người tham gia trong bộ nhớ, có giới hạn 4, kiểm tra thành viên do bên gọi cung cấp, hết hạn và kiểm tra bận. Đây chưa phải API, chưa gắn với cơ sở dữ liệu và chưa phát tín hiệu.
+- Đã có lớp thử nghiệm `backend/services/call-registry.js` quản lý người tham gia trong bộ nhớ, có giới hạn 4, kiểm tra thành viên do bên gọi cung cấp, hết hạn và kiểm tra bận. Kênh tín hiệu đã dùng kiểm tra thành viên từ SQLite; lớp quản lý trạng thái cuộc gọi vẫn chỉ lưu trong bộ nhớ.
 - Các kiểm thử `backend/tests/call-registry.test.js` xác minh giới hạn, quyền, thoát, hết hạn và người bị xóa. Không dùng kết quả này để khẳng định truyền âm thanh hoạt động.
-- Cần hoàn thiện: API/tín hiệu có xác thực và kiểm tra membership thật, loại trừ các phiên đăng nhập trùng, thông báo mời cuộc gọi khi ứng dụng mở, cấu hình STUN/TURN, kết nối WebRTC Android, quyền micro, quản lý âm thanh và giao diện theo thiết kế mới.
+- Cần hoàn thiện: thông báo mời cuộc gọi khi ứng dụng mở, cấu hình STUN/TURN, kết nối WebRTC Android, quyền micro, quản lý âm thanh và giao diện theo thiết kế mới.
 - Cần kiểm thử: gọi riêng hai thiết bị có âm thanh hai chiều; gọi nhóm bốn thiết bị; từ chối người thứ năm; người ngoài nhóm; thu hồi phiên và xóa thành viên; bận, thoát, ngắt mạng, từ chối micro, mạng khác nhau và kết thúc ứng dụng. Chỉ cập nhật báo cáo là đã làm sau khi có bằng chứng thực tế.
 - Trạng thái trong bộ nhớ mất khi backend khởi động lại và không chia sẻ giữa nhiều tiến trình; do đó cần thông báo ngắt cuộc gọi và chỉ dùng khi chạy một backend trong bản demo. Cần thiết kế lại trước khi triển khai nhiều máy chủ.
+
+## Hợp đồng tín hiệu đang phát triển
+
+Server có WebSocket `GET /api/call-signal` riêng với header `Authorization: Bearer <token>`. Một tài khoản chỉ có một kết nối tín hiệu; kết nối thứ hai nhận HTTP 409. Chưa có mời cuộc gọi hoặc ứng dụng Android sử dụng kênh này. Không xem kết nối tín hiệu là cuộc gọi thành công.
+
+Các thông điệp là JSON text, giới hạn frame 32 KiB và 100 thông điệp mỗi 10 giây cho mỗi kết nối:
+
+- Gửi `{"type":"join","conversationId":"<uuid>"}`. Nếu hợp lệ, người gửi nhận `joined` gồm `id`, `conversationId`, `participantIds`, `selfId`; người tham gia cũ nhận `peer.joined` gồm `userId`, `callId`. Người ngoài nhận `NOT_FOUND`, đủ bốn người nhận `CALL_FULL`, đang trong cuộc gọi khác nhận `USER_BUSY`.
+- Gửi `{"type":"signal","to":"<uuid>","kind":"offer|answer|candidate","payload":"<chuỗi>"}`. Server kiểm tra cả hai người còn trong cùng cuộc gọi và còn là thành viên trước khi chuyển dưới dạng `signal` với `from`, `callId`, `kind`, `payload`. Không lưu nội dung tín hiệu; giới hạn payload 24.000 ký tự.
+- Gửi `{"type":"leave"}` để rời; người gửi nhận `left`, người còn lại nhận `peer.left`. Mất kết nối, thu hồi phiên hoặc bị xóa khỏi nhóm cũng dọn trạng thái và thông báo cho những người còn quyền. Mã lỗi xác thực phiên bị thu hồi là 4401.
+- Server ping định kỳ, không hoạt động nền khi backend ngừng; khi phát triển Android phải xử lý ngắt kết nối và không sử dụng lại cuộc gọi cũ sau khi server khởi động lại.
+
+Đã kiểm thử backend: giới hạn bốn người, người ngoài, chuyển tín hiệu giữa người tham gia, phiên bị thu hồi, xóa thành viên, hai kết nối cùng tài khoản và dữ liệu sai; các kiểm thử realtime cũ vẫn đạt. Chưa kiểm thử Android, micro, âm thanh, TURN hoặc nhiều thiết bị.
