@@ -21,6 +21,14 @@ test('default port is 8080 and invalid ports are rejected', () => {
     assert.equal(isFetchBlockedPort(8080), false);
 });
 
+test('TURN configuration must be complete and use a TURN URI', () => {
+    assert.equal(readSettings({}).callTurn, null);
+    assert.throws(() => readSettings({ CALL_TURN_URL: 'turn:relay.example' }), /CALL_TURN/);
+    assert.throws(() => readSettings({ CALL_TURN_URL: 'https://relay.example', CALL_TURN_USERNAME: 'a', CALL_TURN_PASSWORD: 'b' }), /CALL_TURN/);
+    assert.deepEqual(readSettings({ CALL_TURN_URL: 'turns:relay.example:5349', CALL_TURN_USERNAME: 'a', CALL_TURN_PASSWORD: 'b' }).callTurn,
+        { urls: ['turns:relay.example:5349'], username: 'a', credential: 'b' });
+});
+
 test('test server retries a port blocked by fetch', async () => {
     let starts = 0, closes = 0;
     const server = await startFetchCompatible(async () => {

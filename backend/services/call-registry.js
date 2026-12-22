@@ -26,10 +26,11 @@ function createCallRegistry({ isMember, limit = 4, now = Date.now, idleMs = 9000
         return { id: call.id, conversationId: call.conversationId, participantIds: [...call.participants.keys()] };
     }
     return {
-        join(conversationId, userId) {
+        join(conversationId, userId, expectedCallId) {
             prune();
             authorized(conversationId, userId);
             let call = calls.get(conversationId);
+            if (expectedCallId && (!call || call.id !== expectedCallId)) throw new CallError('NOT_FOUND');
             for (const other of calls.values()) {
                 if (other !== call && other.participants.has(userId)) throw new CallError('USER_BUSY');
             }

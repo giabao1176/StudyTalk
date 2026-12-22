@@ -46,7 +46,7 @@ test('call signalling authenticates members, enforces four users and forwards on
         const signal = await peers[1].next();
         assert.equal(signal.type, 'signal'); assert.equal(signal.from, users[0].user.id); assert.equal(signal.payload, 'test-sdp');
         peers[0].send({ type: 'signal', to: users[4].user.id, kind: 'offer', payload: 'test-sdp' });
-        assert.deepEqual(await peers[0].next(), { type: 'error', code: 'NOT_FOUND' });
+        assert.deepEqual(await peers[0].next(), { type: 'error', code: 'PEER_UNAVAILABLE' });
         peers[1].send({ type: 'leave' });
         assert.equal((await peers[1].next()).type, 'left');
         for (const i of [0, 2, 3]) assert.equal((await peers[i].next()).type, 'peer.left');
@@ -118,14 +118,36 @@ test('the first participant invites only current conversation members', async t 
         }
         const starter = await connect(base, users[0].token);
         starter.send({ type: 'join', conversationId: group.id });
-        assert.equal((await starter.next()).type, 'joined');
+        const joined = await starter.next();
+        assert.equal(joined.type, 'joined');
         for (const { socket } of channels) {
             const pong = once(socket, 'pong', { signal: AbortSignal.timeout(5000) });
             socket.ping(); await pong;
         }
         assert.deepEqual(channels[0].events, []);
-        assert.deepEqual(channels[1].events, [{ version: 1, type: 'call.invite', conversationId: group.id }]);
+        assert.deepEqual(channels[1].events, [{ version: 1, type: 'call.invite', conversationId: group.id, callId: joined.id }]);
         assert.deepEqual(channels[2].events, []);
+        starter.send({ type: 'leave' });
+        assert.equal((await starter.next()).type, 'left');
+        const invited = await connect(base, users[1].token);
+        invited.send({ type: 'join', conversationId: group.id, callId: joined.id });
+        assert.deepEqual(await invited.next(), { type: 'error', code: 'NOT_FOUND' });
+        invited.client.terminate();
         starter.client.terminate(); channels.forEach(({ socket }) => socket.terminate());
+    });
+});
+
+test('ICE configuration requires a session and returns only configured relay settings', async t => {
+    const relay = { urls: ['turn:turn.example.test:3478'], username: 'fixture', credential: 'fixture-password' };
+    await withServer({ ...testSettings(t), callTurn: relay }, async (call, base) => {
+        const user = await call('POST', '/account/register', 201, null, testUser(1, 'User'));
+        await call('GET', '/calls/ice', 401);
+        const response = await fetch(base + '/calls/ice', { headers: { Authorization: 'Bearer ' + user.token } });
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+        const data = await response.json();
+        assert.deepEqual(data.iceServers[1], relay);
+        await call('POST', '/account/logout', 200, user.token, {});
+        await call('GET', '/calls/ice', 401, user.token);
     });
 });

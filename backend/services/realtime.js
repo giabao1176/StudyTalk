@@ -77,8 +77,8 @@ function attachRealtime(server, db, authenticate, heartbeatMs = HEARTBEAT_MS) {
         return closeHttp(callback);
     };
 
-    function notify(userId, type, conversationId) {
-        const message = JSON.stringify({ version: 1, type, conversationId });
+    function notify(userId, type, conversationId, callId) {
+        const message = JSON.stringify({ version: 1, type, conversationId, ...(callId ? { callId } : {}) });
         for (const device of accounts.get(userId) || []) {
             if (!active(device)) continue;
             const { client } = device;
@@ -114,10 +114,10 @@ function attachRealtime(server, db, authenticate, heartbeatMs = HEARTBEAT_MS) {
         }
     };
     // An invitation reveals only a conversation ID to its current members.
-    publish.call = function (conversationId, callerId) {
+    publish.call = function (conversationId, callerId, callId) {
         try {
             for (const row of members.all(conversationId)) {
-                if (row.user_id !== callerId) notify(row.user_id, 'call.invite', conversationId);
+                if (row.user_id !== callerId) notify(row.user_id, 'call.invite', conversationId, callId);
             }
         } catch {
             for (const client of ws.clients) client.terminate();

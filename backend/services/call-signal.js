@@ -69,13 +69,15 @@ function attachCallSignal(server, db, authenticate, heartbeatMs = 20000, invite 
                 try { data = JSON.parse(raw.toString()); } catch { return client.close(1008, 'Invalid message'); }
                 if (!data || typeof data !== 'object' || Array.isArray(data)) return client.close(1008, 'Invalid message');
                 try {
-                    if (data.type === 'join' && Object.keys(data).length === 2 && uuid.test(data.conversationId || '')) {
+                    if (data.type === 'join' && (Object.keys(data).length === 2 || Object.keys(data).length === 3)
+                        && Object.keys(data).every(key => ['type', 'conversationId', 'callId'].includes(key))
+                        && uuid.test(data.conversationId || '') && (data.callId === undefined || uuid.test(data.callId))) {
                         if (d.call) throw new CallError('USER_BUSY');
-                        const call = registry.join(data.conversationId, d.userId);
+                        const call = registry.join(data.conversationId, d.userId, data.callId);
                         d.call = call;
                         send(d, { type: 'joined', ...call, selfId: d.userId });
                         broadcast(call, { type: 'peer.joined', userId: d.userId, callId: call.id }, d.userId);
-                        if (call.participantIds.length === 1) invite(call.conversationId, d.userId);
+                        if (call.participantIds.length === 1) invite(call.conversationId, d.userId, call.id);
                     } else if (data.type === 'leave' && Object.keys(data).length === 1 && d.call) {
                         leave(d); send(d, { type: 'left' });
                     } else if (data.type === 'signal' && Object.keys(data).length === 4 && d.call
@@ -84,7 +86,7 @@ function attachCallSignal(server, db, authenticate, heartbeatMs = 20000, invite 
                         const call = registry.touch(d.call.conversationId, d.call.id, d.userId);
                         const target = sockets.get(data.to);
                         if (!call.participantIds.includes(data.to) || data.to === d.userId || !target || target.call?.id !== call.id
-                            || !member.get(call.conversationId, data.to)) throw new CallError('NOT_FOUND');
+                            || !member.get(call.conversationId, data.to)) throw new CallError('PEER_UNAVAILABLE');
                         send(target, { type: 'signal', from: d.userId, callId: call.id, kind: data.kind, payload: data.payload });
                     } else throw new CallError('INVALID_INPUT');
                 } catch (e) {
