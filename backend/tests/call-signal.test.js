@@ -101,3 +101,31 @@ test('only one signalling socket per account and malformed frames are rejected',
         assert.equal((await closed)[0], 1008);
     });
 });
+
+test('the first participant invites only current conversation members', async t => {
+    await withServer(testSettings(t), async (call, base) => {
+        const users = [];
+        for (let i = 1; i <= 3; i++) users.push(await call('POST', '/account/register', 201, null, testUser(i, `User ${i}`)));
+        const group = await call('POST', '/conversations', 201, users[0].token,
+            { type: 'GROUP', name: 'Test', memberIds: [users[1].user.id] });
+        const channels = [];
+        for (const user of users) {
+            const socket = new WebSocket(base.replace('http:', 'ws:') + '/realtime', { headers: { Authorization: 'Bearer ' + user.token } });
+            const events = [];
+            socket.on('message', raw => events.push(JSON.parse(raw)));
+            await once(socket, 'open', { signal: AbortSignal.timeout(5000) });
+            channels.push({ socket, events });
+        }
+        const starter = await connect(base, users[0].token);
+        starter.send({ type: 'join', conversationId: group.id });
+        assert.equal((await starter.next()).type, 'joined');
+        for (const { socket } of channels) {
+            const pong = once(socket, 'pong', { signal: AbortSignal.timeout(5000) });
+            socket.ping(); await pong;
+        }
+        assert.deepEqual(channels[0].events, []);
+        assert.deepEqual(channels[1].events, [{ version: 1, type: 'call.invite', conversationId: group.id }]);
+        assert.deepEqual(channels[2].events, []);
+        starter.client.terminate(); channels.forEach(({ socket }) => socket.terminate());
+    });
+});

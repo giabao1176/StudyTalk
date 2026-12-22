@@ -113,6 +113,16 @@ function attachRealtime(server, db, authenticate, heartbeatMs = HEARTBEAT_MS) {
             for (const client of ws.clients) client.terminate();
         }
     };
+    // An invitation reveals only a conversation ID to its current members.
+    publish.call = function (conversationId, callerId) {
+        try {
+            for (const row of members.all(conversationId)) {
+                if (row.user_id !== callerId) notify(row.user_id, 'call.invite', conversationId);
+            }
+        } catch {
+            for (const client of ws.clients) client.terminate();
+        }
+    };
     return publish;
 }
 

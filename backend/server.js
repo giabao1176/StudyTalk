@@ -26,7 +26,7 @@ async function startServer({ host, port, databasePath, jwtSecret = randomBytes(3
         app.use('/api', healthRouter(createHealthCheck(db)));
         const server = http.createServer(app);
         const publish = attachRealtime(server, db, account.authenticate, heartbeatMs);
-        attachCallSignal(server, db, account.authenticate, heartbeatMs);
+        attachCallSignal(server, db, account.authenticate, heartbeatMs, publish.call);
         app.use('/api/contacts', requireUser(account.authenticate), contactsRouter(db, account.authenticate));
         app.use('/api/feed', feedRouter(db, account.authenticate, publish.feed));
         app.use('/api/conversations/direct', requireUser(account.authenticate), directRouter(db, account.authenticate));

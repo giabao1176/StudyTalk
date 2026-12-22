@@ -19,13 +19,13 @@ WebRTC cần trao đổi mô tả kết nối và thông tin mạng qua kênh t�
 
 - Đã có lớp thử nghiệm `backend/services/call-registry.js` quản lý người tham gia trong bộ nhớ, có giới hạn 4, kiểm tra thành viên do bên gọi cung cấp, hết hạn và kiểm tra bận. Kênh tín hiệu đã dùng kiểm tra thành viên từ SQLite; lớp quản lý trạng thái cuộc gọi vẫn chỉ lưu trong bộ nhớ.
 - Các kiểm thử `backend/tests/call-registry.test.js` xác minh giới hạn, quyền, thoát, hết hạn và người bị xóa. Không dùng kết quả này để khẳng định truyền âm thanh hoạt động.
-- Cần hoàn thiện: thông báo mời cuộc gọi khi ứng dụng mở, cấu hình STUN/TURN, kết nối WebRTC Android, quyền micro, quản lý âm thanh và giao diện theo thiết kế mới.
+- Cần hoàn thiện: Android nhận và hiển thị lời mời khi ứng dụng mở, cấu hình STUN/TURN, kết nối WebRTC Android, quyền micro, quản lý âm thanh và giao diện theo thiết kế mới.
 - Cần kiểm thử: gọi riêng hai thiết bị có âm thanh hai chiều; gọi nhóm bốn thiết bị; từ chối người thứ năm; người ngoài nhóm; thu hồi phiên và xóa thành viên; bận, thoát, ngắt mạng, từ chối micro, mạng khác nhau và kết thúc ứng dụng. Chỉ cập nhật báo cáo là đã làm sau khi có bằng chứng thực tế.
 - Trạng thái trong bộ nhớ mất khi backend khởi động lại và không chia sẻ giữa nhiều tiến trình; do đó cần thông báo ngắt cuộc gọi và chỉ dùng khi chạy một backend trong bản demo. Cần thiết kế lại trước khi triển khai nhiều máy chủ.
 
 ## Hợp đồng tín hiệu đang phát triển
 
-Server có WebSocket `GET /api/call-signal` riêng với header `Authorization: Bearer <token>`. Một tài khoản chỉ có một kết nối tín hiệu; kết nối thứ hai nhận HTTP 409. Chưa có mời cuộc gọi hoặc ứng dụng Android sử dụng kênh này. Không xem kết nối tín hiệu là cuộc gọi thành công.
+Server có WebSocket `GET /api/call-signal` riêng với header `Authorization: Bearer <token>`. Một tài khoản chỉ có một kết nối tín hiệu; kết nối thứ hai nhận HTTP 409. Khi người đầu tiên tham gia, server phát `call.invite` qua `/api/realtime` tới các thành viên khác đang trực tuyến; Android chưa xử lý lời mời này. Không xem kết nối tín hiệu là cuộc gọi thành công.
 
 Các thông điệp là JSON text, giới hạn frame 32 KiB và 100 thông điệp mỗi 10 giây cho mỗi kết nối:
 

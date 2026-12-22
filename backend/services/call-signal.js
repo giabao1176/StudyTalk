@@ -5,7 +5,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const limit = 32768;
 
 // Independent from the receive-only /realtime socket. This transports signalling only.
-function attachCallSignal(server, db, authenticate, heartbeatMs = 20000) {
+function attachCallSignal(server, db, authenticate, heartbeatMs = 20000, invite = () => {}) {
     const member = db.prepare('SELECT 1 FROM memberships WHERE conversation_id = ? AND user_id = ?');
     const registry = createCallRegistry({ isMember: (conversation, user) => !!member.get(conversation, user) });
     const sockets = new Map();
@@ -75,6 +75,7 @@ function attachCallSignal(server, db, authenticate, heartbeatMs = 20000) {
                         d.call = call;
                         send(d, { type: 'joined', ...call, selfId: d.userId });
                         broadcast(call, { type: 'peer.joined', userId: d.userId, callId: call.id }, d.userId);
+                        if (call.participantIds.length === 1) invite(call.conversationId, d.userId);
                     } else if (data.type === 'leave' && Object.keys(data).length === 1 && d.call) {
                         leave(d); send(d, { type: 'left' });
                     } else if (data.type === 'signal' && Object.keys(data).length === 4 && d.call
