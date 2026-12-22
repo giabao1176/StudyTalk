@@ -2,6 +2,8 @@
 
 ## Thử lại với máy ảo riêng
 
+Lần thử tiếp theo đã sửa trường hợp kết quả chọn tệp đến lúc hội thoại đang tải: ứng dụng giữ URI chờ lần tải kết thúc thay vì bỏ qua. URI chờ bị xóa khi rời hội thoại hoặc phiên bị chặn. `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest` chạy thành công. Tuy nhiên, kịch bản chọn TXT trên `emulator-5562` vẫn dừng tại `Timed out at sent attachment`; thay đổi này chưa chứng minh nguyên nhân của lần thử hoặc hoàn thành kiểm thử tệp hai thiết bị.
+
 Hai máy ảo API 30 mới `StudyTalk_Disposable_1` và `StudyTalk_Disposable_2` được tạo riêng để thử. Lệnh `node tools/verify-contacts.cjs emulator-5562 --disposable --two-devices emulator-5564` đã chạy thành công: hai tài khoản trên hai Android mở cùng hội thoại trực tiếp và trao đổi tin chữ. Backend và cơ sở dữ liệu dùng cho kịch bản là dữ liệu thử tạm thời.
 
 Lệnh `node tools/verify-contacts.cjs emulator-5562 --disposable --chat-file` sử dụng phiên bản kịch bản thử đang có ở máy, với hai tài khoản lần lượt trên một Android. Kịch bản dừng tại `Timed out at sent attachment`. Sau khi dừng, trình chọn hệ thống vẫn ở Downloads và hiển thị `studytalk-check.txt`; chưa xác nhận tệp đã được chọn, gửi, nhận hoặc mở. Chưa đủ căn cứ kết luận lỗi thuộc ứng dụng hay thao tác tự động. Chưa kiểm thử tệp giữa hai Android. Bản ứng dụng và APK kiểm thử đã được build thành công bằng `:app:assembleDebug :app:assembleDebugAndroidTest`.

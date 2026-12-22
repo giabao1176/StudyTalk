@@ -50,6 +50,7 @@ public final class ChatViewModel extends AndroidViewModel {
     String id, title, user, before;
     String draft = "";
     String pickerRoom;
+    private Uri selectedFile;
     ChatRepository.FileDraft retryFile;
     String search = "";
     boolean active, loading, rejected;
@@ -84,6 +85,7 @@ public final class ChatViewModel extends AndroidViewModel {
         user = title = before = newest = null;
         draft = "";
         pickerRoom = null;
+        selectedFile = null;
         retryFile = null;
         search = "";
         rooms = Collections.emptyList();
@@ -107,6 +109,7 @@ public final class ChatViewModel extends AndroidViewModel {
         user = title = before = newest = null;
         draft = "";
         pickerRoom = null;
+        selectedFile = null;
         retryFile = null;
         clearCachedFiles();
         search = "";
@@ -161,6 +164,12 @@ public final class ChatViewModel extends AndroidViewModel {
     private void finish(boolean sending) {
         if (!sending) loading = false;
         update();
+        if (!loading && timeline.sending == null && selectedFile != null) {
+            Uri pending = selectedFile;
+            selectedFile = null;
+            sendFile(pending);
+            if (loading) return;
+        }
         if (refreshAgain && !loading && timeline.sending == null) load(false);
     }
 
@@ -233,7 +242,19 @@ public final class ChatViewModel extends AndroidViewModel {
     }
 
     void sendFile(Uri uri) {
-        if (repo == null || user == null || loading || timeline.sending != null || retryFile != null || uri == null || !id.equals(pickerRoom)) return;
+        if (uri == null || repo == null || id == null || !id.equals(pickerRoom)) return;
+        // A realtime refresh may begin while the system picker is open. Keep the
+        // returned URI until that request finishes instead of silently dropping it.
+        if (loading || timeline.sending != null) {
+            selectedFile = uri;
+            return;
+        }
+        if (user == null || retryFile != null) {
+            pickerRoom = null;
+            notice = R.string.chat_error;
+            update();
+            return;
+        }
         pickerRoom = null;
         AtomicReference<ChatRepository.FileDraft> prepared = new AtomicReference<>();
         loading = true; notice = 0; update();
