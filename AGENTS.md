@@ -1,5 +1,7 @@
 # Quy tắc chung cho dự án StudyTalk
 
+> **Hạn chế và việc còn lại:** đọc [docs/han-che-va-viec-can-lam.md](docs/han-che-va-viec-can-lam.md) và cập nhật theo bằng chứng sau khi sửa hoặc kiểm thử; không coi kết quả API là minh chứng hai thiết bị.
+
 > **Tệp chat 22/12/2026:** có API và giao diện chọn/gửi/mở PNG, JPEG, WebP, PDF, TXT tối đa 4 MiB. Xem `docs/api-contract.md` và `docs/quy-uoc-co-so-du-lieu.md` để đồng bộ schema và giới hạn. Chưa có outbox bền vững, audio hoặc mốc đã đọc; không suy ra đã kiểm thử mọi thiết bị.
 
 > **Dữ liệu dùng chung:** mọi thành viên và AI đọc [docs/quy-uoc-co-so-du-lieu.md](docs/quy-uoc-co-so-du-lieu.md) trước khi thay schema, cache, đồng bộ hay API liên quan.
