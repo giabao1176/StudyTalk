@@ -6,6 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 const { startServer } = require('../../backend/server');
+const install = require('./install-debug-apks.cjs');
 const run = promisify(execFile);
 const [device, flag] = process.argv.slice(2);
 const adb = path.join(process.env.ANDROID_HOME || path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk'), 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
@@ -30,6 +31,7 @@ async function verify() {
         const alice = await api('POST', '/account/register', null, { phone: phoneA, password, displayName: 'Alice' });
         const bob = await api('POST', '/account/register', null, { phone: phoneB, password, displayName: 'Bob' });
         const direct = await api('POST', '/conversations/direct', alice.token, { peerUserId: bob.user.id });
+        await install(device);
         await run(adb, ['-s', device, 'shell', 'pm', 'clear', 'vn.edu.course.studytalk']);
         await run(adb, ['-s', device, 'shell', 'pm', 'grant', 'vn.edu.course.studytalk', 'android.permission.RECORD_AUDIO']);
         const result = await run(adb, ['-s', device, 'shell', 'am', 'instrument', '-w', '-e', 'scenario', 'call-smoke',

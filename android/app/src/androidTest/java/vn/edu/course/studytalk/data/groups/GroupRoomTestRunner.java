@@ -2,7 +2,9 @@ package vn.edu.course.studytalk.data.groups;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.content.Context;
 import android.database.Cursor;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Log;
 
@@ -12,6 +14,7 @@ import vn.edu.course.studytalk.ui.account.AccountRecheckTest;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
+import java.util.Locale;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -23,6 +26,7 @@ import okhttp3.Protocol;
 import okhttp3.ResponseBody;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
+import vn.edu.course.studytalk.R;
 
 // Runs the generated DAO against Android SQLite without touching the app's file.
 public final class GroupRoomTestRunner extends Instrumentation {
@@ -43,6 +47,7 @@ public final class GroupRoomTestRunner extends Instrumentation {
             try {
                 checkCache(db);
                 checkReconnectPages(db.groups());
+                checkLanguageResources(getTargetContext());
             } finally {
                 db.close();
             }
@@ -55,7 +60,9 @@ public final class GroupRoomTestRunner extends Instrumentation {
                 new ContactsDeviceFlow(this).runLive(options);
                 result.putString("stream", "PASS Room + UI " + options.getString("scenario"));
             } else if (options != null && ("call-smoke".equals(options.getString("scenario"))
-                    || "call-live-a".equals(options.getString("scenario")) || "call-live-b".equals(options.getString("scenario")))) {
+                    || "call-live-a".equals(options.getString("scenario")) || "call-live-b".equals(options.getString("scenario"))
+                    || options.getString("scenario", "").startsWith("call-permission-")
+                    || options.getString("scenario", "").startsWith("call-invite-"))) {
                 new CallDeviceFlow(this).run(options);
                 result.putString("stream", "PASS Room + UI " + options.getString("scenario"));
             } else if (options != null && "account-recheck".equals(options.getString("scenario"))) {
@@ -146,6 +153,25 @@ public final class GroupRoomTestRunner extends Instrumentation {
                 "SELECT userId FROM group_memberships WHERE accountId = ?", new Object[]{owner})) {
             return cursor.getCount();
         }
+    }
+
+    private static void checkLanguageResources(Context context) {
+        checkString(context, R.string.nav_feed, "Home");
+        checkString(context, R.string.chat_send, "Send message");
+        checkString(context, R.string.call_title, "Voice call");
+
+        Configuration vietnameseConfig = new Configuration(context.getResources().getConfiguration());
+        vietnameseConfig.setLocale(Locale.forLanguageTag("vi-VN"));
+        Context vietnamese = context.createConfigurationContext(vietnameseConfig);
+        checkString(vietnamese, R.string.nav_feed, "Trang chủ");
+        checkString(vietnamese, R.string.ac_login, "Đăng nhập");
+        checkString(vietnamese, R.string.chat_send, "Gửi tin nhắn");
+        checkString(vietnamese, R.string.groups_title, "Nhóm học tập");
+        checkString(vietnamese, R.string.call_title, "Cuộc gọi thoại");
+    }
+
+    private static void checkString(Context context, int id, String expected) {
+        check(expected.equals(context.getString(id)), "Wrong localized resource " + context.getResources().getResourceEntryName(id));
     }
 
     private static void check(boolean condition, String message) {
