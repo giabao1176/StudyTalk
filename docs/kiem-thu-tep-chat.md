@@ -1,5 +1,11 @@
 # Kiểm thử tệp chat ngày 22/12/2026
 
+## Thử lại với máy ảo riêng
+
+Hai máy ảo API 30 mới `StudyTalk_Disposable_1` và `StudyTalk_Disposable_2` được tạo riêng để thử. Lệnh `node tools/verify-contacts.cjs emulator-5562 --disposable --two-devices emulator-5564` đã chạy thành công: hai tài khoản trên hai Android mở cùng hội thoại trực tiếp và trao đổi tin chữ. Backend và cơ sở dữ liệu dùng cho kịch bản là dữ liệu thử tạm thời.
+
+Lệnh `node tools/verify-contacts.cjs emulator-5562 --disposable --chat-file` sử dụng phiên bản kịch bản thử đang có ở máy, với hai tài khoản lần lượt trên một Android. Kịch bản dừng tại `Timed out at sent attachment`. Sau khi dừng, trình chọn hệ thống vẫn ở Downloads và hiển thị `studytalk-check.txt`; chưa xác nhận tệp đã được chọn, gửi, nhận hoặc mở. Chưa đủ căn cứ kết luận lỗi thuộc ứng dụng hay thao tác tự động. Chưa kiểm thử tệp giữa hai Android. Bản ứng dụng và APK kiểm thử đã được build thành công bằng `:app:assembleDebug :app:assembleDebugAndroidTest`.
+
 ## Thử chọn tệp thật trên một Android
 
 Một kịch bản đang phát triển dùng emulator API 30 `-read-only`, tài khoản thử và backend SQLite riêng, đưa tệp TXT thử vào Downloads rồi mở trình chọn từ nút đính kèm trong chat. Trình chọn đã mở và hiển thị tệp; MediaStore nhận tên và loại `text/plain`. Lần thử tự động đầu chọn nhầm nút xem trước; các lần sau đã điều hướng tới Downloads nhưng chưa đưa được lựa chọn về màn hình chat trước thời gian chờ. Do đó chưa thể kết luận việc gửi, nhận hoặc mở tệp chat thành công, cũng chưa đủ chứng cứ xác định lỗi ở ứng dụng hay trong tự động hóa trình chọn. Kịch bản thử chưa hoàn tất; không sử dụng ảnh trình chọn để khẳng định tệp đã được gửi. Hai Android đồng thời chưa được thử ở lần này.
