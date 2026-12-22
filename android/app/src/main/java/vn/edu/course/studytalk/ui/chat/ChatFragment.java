@@ -28,6 +28,7 @@ import vn.edu.course.studytalk.ui.account.AccountViewModel;
 import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
+import vn.edu.course.studytalk.ui.call.CallActivity;
 
 public final class ChatFragment extends Fragment {
     private FragmentChatBinding binding;
@@ -59,6 +60,7 @@ public final class ChatFragment extends Fragment {
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), back);
         binding.chatBack.setOnClickListener(v -> back.handleOnBackPressed());
         binding.chatRefresh.setOnClickListener(v -> model.load(false));
+        binding.chatCall.setOnClickListener(v -> { if (model.id != null) CallActivity.open(requireContext(), model.id); });
         binding.chatOlder.setOnClickListener(v -> model.load(true));
         binding.chatNew.setOnClickListener(v -> ((MainActivity) requireActivity()).openContacts());
         binding.chatSearch.addTextChangedListener(new TextWatcher() {
@@ -132,6 +134,8 @@ public final class ChatFragment extends Fragment {
 
     private void render() {
         boolean inRoom = model.id != null;
+        binding.chatCall.setVisibility(inRoom ? View.VISIBLE : View.GONE);
+        binding.chatCall.setEnabled(model.active && model.user != null);
         binding.chatHomeControls.setVisibility(inRoom ? View.GONE : View.VISIBLE);
         binding.chatNew.setEnabled(model.active);
         binding.chatSearch.setEnabled(model.active);

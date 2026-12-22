@@ -10,6 +10,7 @@ const { promisify } = require('node:util');
 const { setTimeout: wait } = require('node:timers/promises');
 const { startServer } = require('../../backend/server');
 const { accountApi } = require('../../backend/account/server.cjs');
+const install = require('./install-debug-apks.cjs');
 
 const [admin, member, evidence] = process.argv.slice(2);
 const preview = member === '--preview';
@@ -88,6 +89,10 @@ async function verify() {
     }
     if (!(preview ? [admin] : [admin, member]).every(id => /^emulator-\d+$/.test(id)) || admin === member) {
         throw new Error('Specify two different disposable emulator IDs');
+    }
+    for (const device of preview ? [admin] : [admin, member]) {
+        await install(device);
+        await promisify(execFile)(adb, ['-s', device, 'shell', 'pm', 'clear', 'vn.edu.course.studytalk']);
     }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studytalk-groups-'));
     const options = {

@@ -60,6 +60,7 @@ Trong Android, nhóm tách theo tính năng như `auth`, `contacts`, `chat`, `gr
 - Dùng một kiểu điều hướng đã thống nhất, ưu tiên Fragment/Navigation; truyền ID qua màn hình, tránh truyền toàn bộ dữ liệu lớn. Fragment giải phóng binding khi view bị hủy.
 - Phân vai: View/Fragment hiển thị và chuyển thao tác; ViewModel giữ trạng thái màn hình; Repository điều phối dữ liệu; nguồn dữ liệu phụ trách API và lưu cục bộ. Không gọi mạng hoặc thao tác cơ sở dữ liệu chặn luồng giao diện.
 - Dùng RecyclerView/ListAdapter cho danh sách và làm mới nhất quán. Có trạng thái đang tải, rỗng, thành công và lỗi; nút bấm phải có xử lý rõ ràng.
+- Ngôn ngữ giao diện theo ngôn ngữ Android: tiếng Anh mặc định ở `res/values`, tiếng Việt ở `res/values-vi`; Android tự chọn tài nguyên. Không ép locale trong Java hoặc chỉ thêm chữ ở một bản. Khi đổi UI phải đồng bộ hai bộ khóa, giữ nguyên placeholder định dạng và tham khảo [docs/ngon-ngu.md](docs/ngon-ngu.md).
 - Các lựa chọn Retrofit/OkHttp, Room, LiveData, WorkManager và WebSocket chỉ trở thành bắt buộc khi nhóm chốt khung dự án. Không yêu cầu cài đồng thời công nghệ khác có cùng vai trò nếu chưa có lý do.
 
 ## 5. Quy chuẩn đặt tên và code
@@ -100,7 +101,7 @@ Giao diện chung lấy cảm hứng Auralis: đọc [docs/giao-dien/quy-uoc.md]
 ## 9. Kiểm thử và tiêu chí hoàn thành
 
 - Mỗi PR ghi chức năng, phạm vi, cách chạy, kết quả kiểm tra và hạn chế; nếu đổi UI đính kèm ảnh. Có unit test cho logic quan trọng và xử lý sai đầu vào; dùng fake cho phần cần tách mạng hoặc database.
-- Kiểm tra luồng phù hợp: hai tài khoản chat; thành viên ngoài nhóm bị từ chối; tìm theo số; ảnh/âm thanh/tệp; mất mạng và gửi lại không trùng; đổi ngôn ngữ, xoay màn hình; AI lỗi an toàn.
+- Kiểm tra luồng phù hợp: hai tài khoản chat; thành viên ngoài nhóm bị từ chối; tìm theo số; ảnh/âm thanh/tệp; mất mạng và gửi lại không trùng; chuỗi tiếng Anh/tiếng Việt theo locale; AI lỗi an toàn.
 - Chạy các task thực sự có trong dự án, ví dụ `./gradlew testDebugUnitTest`, `./gradlew lintDebug`, `./gradlew assembleDebug`; Windows dùng `gradlew.bat`. Chạy test back end theo README. Chỉ đánh dấu hoàn thành sau khi ghi kết quả thực tế.
 - Theo rubric, bài nộp gồm mã nguồn Android và back end có `.git`, báo cáo Word, ảnh màn hình, APK; tệp ZIP theo mẫu giảng viên, không chứa thư mục build, node_modules, keystore hay keystore.properties. Hạn và điều kiện chấm theo LMS.
 

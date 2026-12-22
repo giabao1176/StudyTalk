@@ -12,10 +12,11 @@ const { contactsRouter, directRouter } = require('./routes/contacts');
 const { requireUser } = require('./middleware/require-user');
 const { groupRouter } = require('./routes/groups');
 const { attachRealtime } = require('./services/realtime');
+const { attachCallSignal } = require('./services/call-signal');
 const { assistantRouter } = require('./routes/assistant');
 
 async function startServer({ host, port, databasePath, jwtSecret = randomBytes(32), heartbeatMs,
-    aiProvider = null, aiTimeoutMs = 20000 }) {
+    aiProvider = null, aiTimeoutMs = 20000, callTurn = null }) {
     const { db, account } = openDatabase(databasePath, jwtSecret);
     try {
         const app = express();
@@ -23,8 +24,15 @@ async function startServer({ host, port, databasePath, jwtSecret = randomBytes(3
         // Account expects the full /api/account/... path and parses its own request body.
         app.use(account.handler);
         app.use('/api', healthRouter(createHealthCheck(db)));
+        app.get('/api/calls/ice', requireUser(account.authenticate), (req, res) => {
+            res.set('Cache-Control', 'no-store');
+            const servers = [{ urls: ['stun:stun.l.google.com:19302'] }];
+            if (callTurn) servers.push(callTurn);
+            res.json({ iceServers: servers });
+        });
         const server = http.createServer(app);
         const publish = attachRealtime(server, db, account.authenticate, heartbeatMs);
+        attachCallSignal(server, db, account.authenticate, heartbeatMs, publish.call);
         app.use('/api/contacts', requireUser(account.authenticate), contactsRouter(db, account.authenticate));
         app.use('/api/feed', feedRouter(db, account.authenticate, publish.feed));
         app.use('/api/conversations/direct', requireUser(account.authenticate), directRouter(db, account.authenticate));

@@ -18,6 +18,8 @@ import vn.edu.course.studytalk.ui.contacts.ContactsFragment;
 import vn.edu.course.studytalk.ui.contacts.ContactsViewModel;
 import vn.edu.course.studytalk.ui.groups.GroupsFragment;
 import vn.edu.course.studytalk.ui.feed.FeedFragment;
+import vn.edu.course.studytalk.ui.call.CallActivity;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
@@ -39,6 +41,13 @@ public class MainActivity extends AppCompatActivity {
         realtime = models.get(GroupRealtimeViewModel.class);
         ContactsViewModel contacts = ContactsViewModel.from(this);
         realtime.onRejected(account::recheckSession);
+        realtime.call().observe(this, invitation -> {
+            if (invitation != null && account.session().getValue() == AccountViewModel.Session.VALID && !isFinishing()) {
+                new MaterialAlertDialogBuilder(this).setTitle(R.string.call_title).setMessage(R.string.call_invitation)
+                        .setNegativeButton(R.string.call_decline, (dialog, which) -> {})
+                        .setPositiveButton(R.string.call_join, (dialog, which) -> CallActivity.join(this, invitation.conversationId, invitation.callId)).show();
+            }
+        });
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);

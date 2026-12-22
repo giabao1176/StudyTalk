@@ -1,0 +1,64 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/study_background">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingHorizontal="@dimen/study_space_medium"
+        android:paddingTop="@dimen/study_space_medium">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/call_title" android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textColor="@color/study_text" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/call_subtitle" android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/study_secondary" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/call_progress" android:layout_width="match_parent" android:layout_height="4dp"
+        android:layout_marginTop="@dimen/study_space_small" android:indeterminate="true" />
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/GroupsCard" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/study_space_medium" android:layout_marginTop="@dimen/study_space_large">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center" android:padding="@dimen/study_space_large">
+            <TextView android:layout_width="72dp" android:layout_height="72dp" android:gravity="center"
+                android:background="@drawable/groups_badge" android:text="@string/call_avatar"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall" android:textColor="@color/study_text"
+                android:importantForAccessibility="no" />
+            <TextView android:id="@+id/call_status" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/study_space_medium"
+                android:gravity="center" android:text="@string/call_connecting"
+                android:textAppearance="?attr/textAppearanceTitleLarge" android:textColor="@color/study_text"
+                android:accessibilityLiveRegion="polite" />
+            <TextView android:id="@+id/call_participants" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/study_space_small"
+                android:gravity="center" android:text="@string/call_waiting"
+                android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="@color/study_secondary" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/study_space_medium" android:layout_marginTop="@dimen/study_space_large"
+        android:gravity="center" android:orientation="horizontal">
+        <com.google.android.material.button.MaterialButton android:id="@+id/call_mute"
+            style="@style/GroupsSecondary" android:layout_width="0dp" android:layout_height="56dp"
+            android:layout_weight="1" android:layout_marginEnd="@dimen/study_space_small"
+            android:text="@string/call_mute" android:contentDescription="@string/call_mute"
+            app:icon="@drawable/ic_call_mic" app:iconGravity="textStart" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/call_speaker"
+            style="@style/GroupsSecondary" android:layout_width="0dp" android:layout_height="56dp"
+            android:layout_weight="1" android:layout_marginStart="@dimen/study_space_small"
+            android:text="@string/call_speaker_on" android:contentDescription="@string/call_speaker_on"
+            app:icon="@drawable/ic_call_speaker" app:iconGravity="textStart" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton android:id="@+id/call_end"
+        android:layout_width="match_parent" android:layout_height="56dp"
+        android:layout_marginHorizontal="@dimen/study_space_medium" android:layout_marginTop="@dimen/study_space_large"
+        android:backgroundTint="@color/study_error" android:textColor="@color/study_on_primary"
+        android:text="@string/call_end" android:contentDescription="@string/call_end"
+        app:cornerRadius="@dimen/study_corner_control" app:icon="@drawable/ic_call_end"
+        app:iconTint="@color/study_on_primary" />
+</LinearLayout>

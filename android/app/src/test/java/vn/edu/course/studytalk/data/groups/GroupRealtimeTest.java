@@ -98,6 +98,18 @@ public class GroupRealtimeTest {
         assertTrue(syncs.isEmpty());
     }
 
+    @Test public void callInvitationsRequireValidIdAndCurrentSession() {
+        List<String> events = new ArrayList<>();
+        realtime.onCall((room, call) -> events.add(room + call));
+        FakeSocket socket = start();
+        socket.listener.onMessage(socket, "{\"version\":1,\"type\":\"call.invite\",\"conversationId\":\"" + id + "\",\"callId\":\"bad\"}");
+        socket.listener.onMessage(socket, "{\"version\":1,\"type\":\"call.invite\",\"conversationId\":\"" + id + "\",\"callId\":\"" + owner + "\"}");
+        realtime.setActive(false);
+        socket.sendEvent("call.invite", id);
+        assertEquals(Collections.singletonList(id + owner), events);
+        assertTrue(syncs.isEmpty());
+    }
+
     @Test public void cappedBackoffRestartsSnapshotAndResetsAfterSuccess() {
         FakeSocket socket = start();
         socket.open();

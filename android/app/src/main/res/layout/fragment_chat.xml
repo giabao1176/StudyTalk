@@ -27,6 +27,12 @@
             android:textColor="@color/study_text" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/chat_call"
+            style="@style/GroupsIcon"
+            android:contentDescription="@string/call_button"
+            app:icon="@drawable/ic_study_call" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/chat_refresh"
             style="@style/GroupsIcon"
             android:contentDescription="@string/chat_refresh"
