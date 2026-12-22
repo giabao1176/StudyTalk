@@ -71,6 +71,18 @@ public final class ChatViewModel extends AndroidViewModel {
         return code == 0 || code == 408 || code == 429 || code >= 500;
     }
 
+    static String attachmentSuffix(String mime) throws IOException {
+        if (mime == null) throw new IOException("Missing file type");
+        switch (mime) {
+            case "image/png": return ".png";
+            case "image/jpeg": return ".jpg";
+            case "image/webp": return ".webp";
+            case "application/pdf": return ".pdf";
+            case "text/plain": return ".txt";
+            default: throw new IOException("Unsupported file type");
+        }
+    }
+
     void session(boolean allowed, String argument) {
         if (active == allowed && state.getValue() != null) return;
         active = allowed;
@@ -291,7 +303,7 @@ public final class ChatViewModel extends AndroidViewModel {
             byte[] content = source.attachment(room, message);
             File dir = new File(getApplication().getCacheDir(), "chat-files");
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create cache");
-            File file = File.createTempFile("studytalk-", ".file", dir);
+            File file = File.createTempFile("studytalk-", attachmentSuffix(message.attachment.mime), dir);
             try (FileOutputStream stream = new FileOutputStream(file)) { stream.write(content); }
             return new OpenedFile(FileProvider.getUriForFile(getApplication(), getApplication().getPackageName() + ".feedfiles", file), message.attachment.mime);
         }, openedFile::setValue, false);

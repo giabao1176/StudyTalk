@@ -2,6 +2,10 @@
 
 ## Thử lại với máy ảo riêng
 
+Trong một lần thử có can thiệp bằng thao tác trên máy ảo, đã chọn TXT ở Downloads; kịch bản sau đó xác nhận tin tệp đã gửi và tài khoản Bob nhận được khi đăng nhập lần lượt trên cùng máy `emulator-5562`. Khi mở tệp, Android đã mở HTML Viewer nhưng màn hình vẫn đang tải đến khi kịch bản hết thời gian chờ; chưa xác nhận đọc được nội dung. Quan sát thêm cho thấy kịch bản tự động đôi lúc nhấn nhầm mục Downloads trong nền khi ngăn thư mục còn đang chuyển động. Đã điều chỉnh thử kịch bản local để chờ ngăn và chọn thẻ, nhưng các lần chạy tự động sau đó vẫn hết thời gian chờ ở bước gửi. Chưa xác nhận luồng tệp trên hai máy.
+
+Đã sửa tệp tải về được lưu với phần mở rộng phù hợp loại nội dung thay vì đuôi `.file`; điều này cho phép FileProvider xác định loại tệp phù hợp khi ứng dụng khác truy vấn. Unit test kiểm tra năm loại hỗ trợ và từ chối loại không hỗ trợ. `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` thành công sau sửa. Chưa có kết quả mở tệp thực tế sau sửa, nên chưa khẳng định thay đổi này giải quyết việc HTML Viewer tải lâu.
+
 Lần thử tiếp theo đã sửa trường hợp kết quả chọn tệp đến lúc hội thoại đang tải: ứng dụng giữ URI chờ lần tải kết thúc thay vì bỏ qua. URI chờ bị xóa khi rời hội thoại hoặc phiên bị chặn. `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest` chạy thành công. Tuy nhiên, kịch bản chọn TXT trên `emulator-5562` vẫn dừng tại `Timed out at sent attachment`; thay đổi này chưa chứng minh nguyên nhân của lần thử hoặc hoàn thành kiểm thử tệp hai thiết bị.
 
 Hai máy ảo API 30 mới `StudyTalk_Disposable_1` và `StudyTalk_Disposable_2` được tạo riêng để thử. Lệnh `node tools/verify-contacts.cjs emulator-5562 --disposable --two-devices emulator-5564` đã chạy thành công: hai tài khoản trên hai Android mở cùng hội thoại trực tiếp và trao đổi tin chữ. Backend và cơ sở dữ liệu dùng cho kịch bản là dữ liệu thử tạm thời.
