@@ -10,4 +10,4 @@ Mốc kiểm tra 22/12/2026, mã nhánh `gia-huy` sau phần nền tín hiệu g
 | Tệp chat | Có mã chọn, gửi và mở các định dạng được hỗ trợ. | Chưa có minh chứng thành công trên hai Android; xem [kiem-thu-tep-chat.md](kiem-thu-tep-chat.md). |
 | Tin chờ, trạng thái đọc, đổi mật khẩu, âm thanh chat | Các hạn chế đã được ghi nhận. | Cần triển khai và kiểm thử theo [han-che-va-viec-can-lam.md](han-che-va-viec-can-lam.md); không đồng nhất âm thanh chat với gọi thoại. |
 
-Kiểm thử backend sau khi thêm tín hiệu: `npm.cmd test` đạt 87/87. Các bài kiểm thử này không xác nhận gọi nghe được hay thay thế kiểm thử hai thiết bị. Không sử dụng dữ liệu thật hoặc khóa từ máy cá nhân làm dữ liệu kiểm thử.
+Kiểm thử backend sau khi thêm tín hiệu: `npm.cmd test` đạt 88/88. Các bài kiểm thử này không xác nhận gọi nghe được hay thay thế kiểm thử hai thiết bị. Không sử dụng dữ liệu thật hoặc khóa từ máy cá nhân làm dữ liệu kiểm thử.
