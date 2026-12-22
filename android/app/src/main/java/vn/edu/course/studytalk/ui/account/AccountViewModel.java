@@ -129,6 +129,12 @@ public final class AccountViewModel extends AndroidViewModel {
             if (name.isEmpty() || name.length() > 60) return R.string.ac_bad_name;
             args.put("displayName", name);
         }
+        if (action.equals("password")) {
+            if (phone.length() < 8 || phone.length() > 128 || password.length() < 8 || password.length() > 128
+                    || phone.equals(password)) return R.string.ac_password_invalid;
+            args.put("currentPassword", phone);
+            args.put("newPassword", password);
+        }
         Response<AccountRepository.Result> response = repo.request(action, args);
         if (response == null) {
             pending.user = null;
@@ -143,6 +149,8 @@ public final class AccountViewModel extends AndroidViewModel {
         if (!response.isSuccessful()) {
             if (action.equals("restore")) pending.retry = true;
             if (action.equals("logout")) return R.string.ac_local;
+            if (action.equals("password") && response.code() == 403) return R.string.ac_password_wrong;
+            if (action.equals("password") && response.code() == 409) return R.string.ac_password_conflict;
             if (response.code() == 409) return R.string.ac_duplicate;
             if (response.code() == 429) return R.string.ac_limit;
             return R.string.ac_server;
@@ -152,7 +160,7 @@ public final class AccountViewModel extends AndroidViewModel {
         if (data == null || data.user == null) throw new java.io.IOException();
         if (auth) repo.store.save(data.token);
         pending.user = data.user;
-        return action.equals("edit") ? R.string.ac_saved : 0;
+        return action.equals("edit") ? R.string.ac_saved : action.equals("password") ? R.string.ac_password_changed : 0;
     }
 
     @Override protected void onCleared() { worker.shutdown(); }

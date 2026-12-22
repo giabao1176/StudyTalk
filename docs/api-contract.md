@@ -8,6 +8,12 @@
 
 Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản tích hợp trên `main` dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi chạy toàn bộ, chỉ khởi động **một server tích hợp duy nhất** theo [../backend/README.md](../backend/README.md) (`npm.cmd start`, không chạy riêng `account/server.cjs`). Lưu ý module Account gốc trả `{}` khi lỗi, trong khi các router Express trả `{"error":{"code":"..."}}` — Android phải kiểm tra mã trạng thái HTTP trước khi đọc body.
 
+## Đổi mật khẩu trên nhánh gia-huy
+
+`POST /api/account/password` yêu cầu header `Authorization: Bearer <JWT>` và JSON `{"currentPassword":"...","newPassword":"..."}`. Hai mật khẩu dài 8–128 ký tự và phải khác nhau. Thành công trả 200 cùng `user`; phiên gửi yêu cầu được giữ, các phiên khác của tài khoản bị thu hồi. Socket của phiên bị thu hồi sẽ bị đóng khi kiểm tra phiên tiếp theo. Server kiểm tra mật khẩu hiện tại, cập nhật có điều kiện trong giao dịch và giới hạn 10 lần yêu cầu mỗi tài khoản trong một phút bằng bộ nhớ tiến trình. Khởi động lại server sẽ đặt lại giới hạn này; đây không phải cơ chế giới hạn phân tán. Không ghi mật khẩu hoặc token vào log.
+
+Mã lỗi: 400 dữ liệu không hợp lệ; 401 phiên không hợp lệ; 403 mật khẩu hiện tại sai; 409 mật khẩu đã thay đổi trong lúc xử lý; 429 vượt giới hạn; lỗi khác dùng xử lý lỗi chung. Chức năng này không cung cấp khôi phục mật khẩu hoặc OTP. Chỉ coi có trên `main` sau khi PR được merge.
+
 
 ## Phiên trên Android · cập nhật 8.4
 

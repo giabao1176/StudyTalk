@@ -40,6 +40,31 @@ test('expired token', async t=>{
   const a = await call('POST','register',201,user);
   await call('GET','me',401,undefined,a.token);
 });
+test('password change checks the current password and revokes other sessions', async t=>{
+  const call = await setup(t);
+  const account = {...user, phone:'0000000002'};
+  const first = await call('POST','register',201,account);
+  const second = await call('POST','login',200,account);
+  const newPassword = require('node:crypto').randomBytes(16).toString('hex');
+  await call('POST','password',401,{currentPassword:account.password,newPassword},'invalid');
+  await call('POST','password',400,{currentPassword:account.password,newPassword:'short'},first.token);
+  await call('POST','password',400,{currentPassword:account.password,newPassword:account.password},first.token);
+  await call('POST','password',403,{currentPassword:'incorrect-password',newPassword},first.token);
+  await call('GET','me',200,undefined,second.token);
+  await call('POST','password',200,{currentPassword:account.password,newPassword},first.token);
+  await call('GET','me',200,undefined,first.token);
+  await call('GET','me',401,undefined,second.token);
+  await call('POST','login',401,account);
+  await call('POST','login',200,{...account,password:newPassword});
+});
+test('password change rate limit applies per authenticated account', async t=>{
+  const call = await setup(t);
+  const account = {...user, phone:'0000000003'};
+  const session = await call('POST','register',201,account);
+  const request = {currentPassword:'incorrect-password',newPassword:'a-new-password'};
+  for (let i = 0; i < 10; i++) await call('POST','password',403,request,session.token);
+  await call('POST','password',429,request,session.token);
+});
 test('emulator health probe requires no credentials', async t=>{
   const call = await setup(t);
   assert.deepEqual(await call('GET','health',200),{service:'StudyTalk',ok:true});
