@@ -5,7 +5,7 @@ Mốc tham chiếu: `main` commit `5dbe475`, ngày 22/12/2026. Tài liệu này 
 | Ưu tiên | Nội dung | Trạng thái và việc cần làm |
 | --- | --- | --- |
 | Cao | Tệp trong chat trên hai Android | Đã có mã chọn, gửi, tải và mở PNG, JPEG, WebP, PDF, TXT tối đa 4 MiB. Chưa hoàn tất thao tác thực tế trên hai Android: lần thử bị timeout ở đăng nhập trong môi trường thử; chưa xác định nguyên nhân. Xem [nhật ký](kiem-thu-tep-chat.md). Cần kiểm tra mạng, chạy hai tài khoản cùng backend, thử chọn/gửi/nhận/mở tệp thực tế và lưu ảnh đúng lần chạy. |
-| Cao | Gửi lại tệp và tin nhắn | Chưa có hàng đợi bền vững. Chọn lại tệp sau khi mất phản hồi có thể tạo tin trùng nếu server đã lưu; cần giữ mã gửi ổn định, thiết kế outbox theo tài khoản và kiểm thử mất mạng, đóng app, đổi tài khoản, thu hồi quyền. |
+| Cao | Gửi lại tệp và tin nhắn | Có nút thử lại tệp sau lỗi tạm thời bằng cùng mã trong bộ nhớ màn hình; trạng thái không tồn tại sau khi rời phòng hoặc kết thúc tiến trình. Chưa có hàng đợi bền vững; bỏ tệp và chọn lại có thể tạo tin trùng nếu server đã lưu. Cần thiết kế outbox theo tài khoản và kiểm thử mất mạng, đóng app, đổi tài khoản, thu hồi quyền. |
 | Cao | Trạng thái đọc | Chưa có mốc đã đọc và số tin chưa đọc; cần thống nhất API, schema, migration, quyền và kiểm thử nhiều thiết bị trước khi hiển thị. |
 | Cao | Đổi mật khẩu | Chưa triển khai; cần xử lý mật khẩu hiện tại, phiên, lỗi và kiểm thử đầy đủ. Không đồng nhất với khôi phục mật khẩu hoặc OTP. |
 | Trung bình | Âm thanh trong chat | Chưa có luồng gửi, nhận và phát âm thanh hoàn chỉnh; cần thiết kế lưu trữ, quyền và kiểm thử thiết bị. |

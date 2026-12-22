@@ -1,5 +1,9 @@
 # Kiểm thử tệp chat ngày 22/12/2026
 
+## Gửi lại tệp trong bộ nhớ
+
+Android bổ sung nút gửi lại cùng mã yêu cầu sau lỗi tạm thời, hoặc bỏ tệp đang chờ. Unit test kiểm tra phân loại lỗi có thể thử lại và việc chỉ tin của đúng tài khoản, đúng mã mới xác nhận tệp chờ. `gradlew.bat testDebugUnitTest lintDebug assembleDebug --offline --max-workers=1` thành công sau thay đổi. Chưa kiểm thử nút này bằng thao tác chọn tệp, ngắt mạng và gửi lại thực tế trên Android; bản chờ không bền vững khi rời phòng hoặc đóng ứng dụng.
+
 ## Thử lại kết nối trên một Android
 
 Ngày 22/12/2026 lúc khoảng 12:22, chạy lại `node tools/verify-contacts.cjs emulator-5554 --disposable --chat` từ thư mục `android`, dùng một emulator API 30 ở chế độ `-read-only` và backend/SQLite thử riêng tại cổng 8080. Kịch bản kết thúc với `PASS contacts, direct navigation, back, and account isolation, and two-way text messages`: trên cùng một Android, hai tài khoản thử lần lượt đăng nhập và gửi/nhận tin văn bản trong cùng DIRECT. APK debug sử dụng có SHA-256 `ac9fb07dde737f509299e30444bd1905f12a907aacb87f02c924477d68a11ed1`. Kết quả này cho thấy ứng dụng kết nối được ở môi trường thử lần này, nhưng không xác định nguyên nhân timeout cũ, không phải hai Android đồng thời và không xác nhận chọn, gửi hoặc mở tệp trong chat.
