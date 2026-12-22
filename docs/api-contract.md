@@ -150,3 +150,7 @@ Kịch bản nghiệm thu sau khi có Chat gồm hai nhóm trùng tên nhưng kh
 - `GET /api/conversations/{id}/messages?includeAttachments=1` trả lịch sử gồm văn bản và tệp. Nếu không có tham số này, client cũ tiếp tục chỉ nhận văn bản. Tệp có metadata `attachment` gồm `id`, `filename`, `mime`, `size`. Phân trang dùng cùng `before` và `limit`.
 - `GET /api/conversations/{id}/messages/{messageId}/attachment` tải nội dung sau khi kiểm tra phiên và quyền thành viên hiện tại. Người ngoài hoặc thành viên đã bị xóa nhận 404.
 - Sau khi giao dịch thành công server phát `chat.message` không chứa nội dung. Danh sách hội thoại xem trước tin mới nhất, với tệp dùng ký hiệu kẹp giấy và tên tệp. Android giữ bản tệp và mã yêu cầu trong bộ nhớ khi lỗi kết nối tạm thời; nút gửi lại dùng cùng mã, và lịch sử có tin tương ứng sẽ xóa trạng thái chờ. Người dùng có thể bỏ tệp chờ. Bản chờ mất khi rời hội thoại, đổi phiên hoặc kết thúc tiến trình; đây không phải outbox bền vững. Nếu bỏ tệp rồi chọn lại sau khi server đã lưu nhưng mất phản hồi, vẫn có thể tạo tin trùng.
+
+## Gọi thoại thử nghiệm 22/12/2026
+
+Kênh `GET /api/call-signal` và sự kiện `call.invite` đã được bổ sung cùng màn hình Android. `GET /api/calls/ice` yêu cầu phiên và trả cấu hình STUN/TURN; `join` có thể kèm `callId` để từ chối lời mời cũ. Tài liệu hợp đồng và giới hạn: [goi-thoai.md](goi-thoai.md). Đã có thử nghiệm gói âm thanh trên hai và bốn máy ảo; chưa xác nhận lời nói nghe rõ hay mọi thao tác gọi.
