@@ -1,0 +1,13 @@
+# Rà soát chức năng StudyTalk
+
+Mốc kiểm tra 22/12/2026, mã nhánh `gia-huy` sau phần nền tín hiệu gọi thoại. Đây là kết quả đọc mã và kiểm thử được nêu riêng; không đồng nghĩa mọi chức năng đã được nghiệm thu.
+
+| Nội dung | Kết quả rà soát | Việc còn lại |
+| --- | --- | --- |
+| Gọi thoại | Server có quản lý người tham gia và kênh tín hiệu; tối đa bốn người. | Chưa có Android WebRTC, micro, loa, mời cuộc gọi và kiểm thử âm thanh thực tế. Chưa thể gọi; xem [goi-thoai.md](goi-thoai.md). |
+| Dữ liệu mẫu Android | Các lớp `SampleContactRepository`, `SampleConversationRepository` và `PlaceholderFragment` vẫn có trong source. Lần tìm tham chiếu tại `src/main/java` không thấy chúng được nối vào các màn hình chính; `PlaceholderFragment` chỉ tham chiếu lớp dữ liệu mẫu của chính nó. | Không kết luận mọi màn hình không có dữ liệu mẫu chỉ từ tìm kiếm tên lớp; cần kiểm tra luồng thực tế. Không tự xóa mã cũ khi chưa rà test và phần việc khác. |
+| Trợ lý AI | `MockAiProvider` chỉ được chọn khi `AI_PROVIDER=mock` và `NODE_ENV=test`; cấu hình mẫu mặc định tắt AI. Android có nhãn phân biệt câu trả lời mô phỏng. | Muốn dùng nhà cung cấp thật cần cấu hình riêng và xác nhận chi phí; không đưa khóa vào Git. Không coi bài kiểm thử mock là cuộc gọi AI thật. |
+| Tệp chat | Có mã chọn, gửi và mở các định dạng được hỗ trợ. | Chưa có minh chứng thành công trên hai Android; xem [kiem-thu-tep-chat.md](kiem-thu-tep-chat.md). |
+| Tin chờ, trạng thái đọc, đổi mật khẩu, âm thanh chat | Các hạn chế đã được ghi nhận. | Cần triển khai và kiểm thử theo [han-che-va-viec-can-lam.md](han-che-va-viec-can-lam.md); không đồng nhất âm thanh chat với gọi thoại. |
+
+Kiểm thử backend sau khi thêm tín hiệu: `npm.cmd test` đạt 87/87. Các bài kiểm thử này không xác nhận gọi nghe được hay thay thế kiểm thử hai thiết bị. Không sử dụng dữ liệu thật hoặc khóa từ máy cá nhân làm dữ liệu kiểm thử.
