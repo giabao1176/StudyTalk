@@ -6,6 +6,10 @@
 
 > Nhánh `gia-huy` bổ sung `chat_read_receipts` trên backend cho mốc đọc theo cặp hội thoại và thành viên. Khi nâng cấp database cũ, backend sao lưu `.before-read-receipts-*` trước khi tạo bảng; không commit file backup hoặc database. Các thiết bị dùng chung mốc khi kết nối cùng backend, Git chỉ đồng bộ mã và schema. Xem [hợp đồng API](api-contract.md); chưa coi thay đổi này có trên `main` trước khi merge PR.
 
+> Công việc đang phát triển trên `gia-huy`: Room `studytalk-chat-outbox.db` lưu yêu cầu chờ theo tài khoản, hội thoại và mã gửi; bản sao tệp nằm trong thư mục riêng `files/chat-outbox`. Đây mới là lớp lưu trữ, chưa nối màn chat hay bộ gửi nền, nên chưa coi gửi lại sau khi đóng ứng dụng đã hoạt động. Không commit database hoặc bản sao tệp. Phải bảo đảm chỉ phiên đúng tài khoản được gửi, giữ nguyên mã yêu cầu, xử lý tệp mồ côi và quyền hội thoại khi nối chức năng.
+
+> Lớp lưu trữ đã được thử bằng Room trên `emulator-5562`: dữ liệu và tệp thử còn sau khi đóng/mở database, thao tác trên một tài khoản không xóa dữ liệu tài khoản khác. Android unit test, lint và build APK đã thành công. Đây chưa phải kiểm thử gửi lại sau khi ứng dụng hoặc máy khởi động lại.
+
 Áp dụng cho bốn thành viên và AI hỗ trợ. Mốc đối chiếu `main` **7cc3363**, ngày 20/12/2026; mã/PR mới có thể thay đổi. Đọc cùng [phân công](phan-cong.md), [hợp đồng API](api-contract.md), [hướng dẫn tích hợp](tich-hop-contacts-chat.md) và `AGENTS.md`. Trước khi sửa phải kiểm tra lại nguồn thực tế, không coi mốc lịch sử là trạng thái hiện tại.
 
 ## 1. Thống nhất: mã, cấu trúc và dữ liệu là ba việc khác nhau

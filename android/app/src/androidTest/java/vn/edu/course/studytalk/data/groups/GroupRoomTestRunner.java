@@ -10,6 +10,7 @@ import android.util.Log;
 
 import androidx.room.Room;
 import vn.edu.course.studytalk.ui.account.AccountRecheckTest;
+import vn.edu.course.studytalk.data.chat.OutboxRoomCheck;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -51,7 +52,8 @@ public final class GroupRoomTestRunner extends Instrumentation {
             } finally {
                 db.close();
             }
-            result.putString("stream", "PASS Room: isolation, upsert, rollback, removal, cascade and reconnect pages");
+            OutboxRoomCheck.run(getTargetContext());
+            result.putString("stream", "PASS Room: group cache and outbox isolation and persistence");
             if (options != null && "contacts-direct".equals(options.getString("scenario"))) {
                 new ContactsDeviceFlow(this).run(options);
                 result.putString("stream", "PASS Room + UI contacts-direct");
