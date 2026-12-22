@@ -38,6 +38,8 @@ public final class ChatViewModel extends AndroidViewModel {
     private String newest;
     private boolean refreshAgain;
     private boolean firstPage;
+    private String readPending, readLast;
+    private boolean readInFlight;
 
     final MutableLiveData<ChatViewModel> state = new MutableLiveData<>();
     final MutableLiveData<OpenedFile> openedFile = new MutableLiveData<>();
@@ -98,6 +100,8 @@ public final class ChatViewModel extends AndroidViewModel {
         draft = "";
         pickerRoom = null;
         selectedFile = null;
+        readPending = readLast = null;
+        readInFlight = false;
         retryFile = null;
         search = "";
         rooms = Collections.emptyList();
@@ -122,6 +126,8 @@ public final class ChatViewModel extends AndroidViewModel {
         draft = "";
         pickerRoom = null;
         selectedFile = null;
+        readPending = readLast = null;
+        readInFlight = false;
         retryFile = null;
         clearCachedFiles();
         search = "";
@@ -293,6 +299,40 @@ public final class ChatViewModel extends AndroidViewModel {
 
     void discardFile() {
         if (!loading) { retryFile = null; update(); }
+    }
+
+    // Called only for a message visible while the chat screen is resumed.
+    void markVisible(String messageId) {
+        if (repo == null || id == null || user == null || messageId == null || messageId.equals(readLast)) return;
+        readPending = messageId;
+        flushRead();
+    }
+
+    private void flushRead() {
+        if (readInFlight || readPending == null || repo == null || id == null) return;
+        String requested = readPending, room = id;
+        readPending = null;
+        ChatRepository source = repo;
+        readInFlight = true;
+        worker.execute(() -> {
+            try {
+                source.markRead(room, requested);
+                main.post(() -> {
+                    if (repo != source) return;
+                    readInFlight = false;
+                    readLast = requested;
+                    flushRead();
+                });
+            } catch (IOException | RuntimeException error) {
+                int code = error instanceof Failure ? ((Failure) error).status : 0;
+                main.post(() -> {
+                    if (repo != source) return;
+                    readInFlight = false;
+                    if (code == 401 || code == 403 || code == 404) block(code == 401);
+                    // Other failures retry on a later screen refresh or scroll.
+                });
+            }
+        });
     }
 
     void openFile(Message message) {

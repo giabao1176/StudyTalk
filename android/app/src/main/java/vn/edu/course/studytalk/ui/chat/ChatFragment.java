@@ -18,6 +18,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.lifecycle.Lifecycle;
 
 import java.util.List;
 
@@ -51,6 +53,11 @@ public final class ChatFragment extends Fragment {
         adapter = new ChatAdapter(model);
         binding.chatList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.chatList.setAdapter(adapter);
+        binding.chatList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override public void onScrollStateChanged(@NonNull RecyclerView view, int state) {
+                if (state == RecyclerView.SCROLL_STATE_IDLE) markVisibleMessage();
+            }
+        });
         back = new OnBackPressedCallback(false) {
             @Override public void handleOnBackPressed() {
                 if (argument != null) getParentFragmentManager().popBackStack();
@@ -172,7 +179,27 @@ public final class ChatFragment extends Fragment {
         if (rows.isEmpty()) adapter.submitList(null);
         else adapter.submitList(rows, () -> {
             if (binding != null && inRoom && appended && (bottom || model.timeline.sending != null)) binding.chatList.scrollToPosition(rows.size() - 1);
+            if (binding != null) binding.chatList.post(this::markVisibleMessage);
         });
+    }
+
+    private void markVisibleMessage() {
+        if (binding == null || adapter == null || model.id == null ||
+                !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
+        LinearLayoutManager layout = (LinearLayoutManager) binding.chatList.getLayoutManager();
+        if (layout == null) return;
+        int first = layout.findFirstVisibleItemPosition();
+        int last = layout.findLastVisibleItemPosition();
+        if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) return;
+        for (int position = last; position >= first; position--) {
+            String id = adapter.messageIdAt(position);
+            if (id != null) { model.markVisible(id); return; }
+        }
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (binding != null) binding.chatList.post(this::markVisibleMessage);
     }
 
     @Override public void onDestroyView() {

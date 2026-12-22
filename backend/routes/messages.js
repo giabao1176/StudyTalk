@@ -33,6 +33,10 @@ function messageRouter(db, publish, authenticate) {
     });
 
     const path = '/conversations/:id/messages';
+    router.post('/conversations/:id/read', express.json({ limit: '2kb' }), requireUser(authenticate), (req, res) => {
+        check(!Object.keys(req.query).length && req.body && Object.keys(req.body).length === 1);
+        res.json(service.markRead(req.auth.userId, uuid(req.params.id), uuid(req.body.messageId)));
+    });
     router.get(path, (req, res) => {
         const before = req.query.before === undefined ? null : uuid(req.query.before);
         check(req.query.includeAttachments === undefined || req.query.includeAttachments === '1');

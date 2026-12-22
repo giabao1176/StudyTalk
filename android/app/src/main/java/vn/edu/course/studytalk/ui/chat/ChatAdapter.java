@@ -34,6 +34,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         final String room;
         final Draft retry;
         Message attachment;
+        Message message;
 
         Row(String key, String body, String meta, boolean mine, String room, Draft retry) {
             this.key = key;
@@ -71,6 +72,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
             String kind = context.getString("GROUP".equals(room.type) ? R.string.chat_group : R.string.chat_direct);
             String preview = room.lastMessage == null ? kind : context.getString(R.string.chat_preview,
                     kind, room.lastMessage.replace('\n', ' '), clock.format(Instant.parse(room.lastMessageAt)));
+            if (room.unreadCount > 0) preview += " · " + context.getString(R.string.chat_unread_count, room.unreadCount);
             result.add(new Row(room.id, room.name, preview, false, room.id, null));
         }
         for (Message m : model.timeline.sent.values()) {
@@ -80,6 +82,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
                     : context.getString(R.string.chat_received, m.senderName, time);
             Row row = new Row(m.senderId + m.clientMessageId,
                     m.attachment == null ? m.body : context.getString(R.string.chat_file_open, m.attachment.filename), meta, mine, null, null);
+            row.message = m;
             if (m.attachment != null) row.attachment = m;
             result.add(row);
         }
@@ -91,6 +94,12 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         if (draft != null) result.add(new Row(model.user + draft.clientMessageId, draft.body,
                 context.getString(R.string.chat_sending), true, null, null));
         return result;
+    }
+
+    String messageIdAt(int position) {
+        if (position < 0 || position >= getItemCount()) return null;
+        Message message = getItem(position).message;
+        return message == null ? null : message.id;
     }
 
     static final class Holder extends RecyclerView.ViewHolder {

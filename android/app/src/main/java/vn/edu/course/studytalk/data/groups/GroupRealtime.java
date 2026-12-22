@@ -218,7 +218,7 @@ public final class GroupRealtime {
                     return;
                 }
                 boolean removed = "group.invalidated".equals(event.type);
-                if (removed || "chat.message".equals(event.type)) {
+                if (removed || "chat.message".equals(event.type) || "chat.read".equals(event.type)) {
                     main.execute(() -> {
                         if (generation == ticket && chatObserver != null) {
                             chatObserver.accept(event.conversationId, removed);

@@ -15,6 +15,14 @@ Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nh�
 Mã lỗi: 400 dữ liệu không hợp lệ; 401 phiên không hợp lệ; 403 mật khẩu hiện tại sai; 409 mật khẩu đã thay đổi trong lúc xử lý; 429 vượt giới hạn; lỗi khác dùng xử lý lỗi chung. Chức năng này không cung cấp khôi phục mật khẩu hoặc OTP. Chỉ coi có trên `main` sau khi PR được merge.
 
 
+## Mốc đọc và số chưa đọc trên nhánh gia-huy
+
+`GET /api/chat` trả thêm `unreadCount` cho từng hội thoại. Số này đếm tin hiển thị do người khác gửi sau mốc đọc của thành viên; tin tự gửi không được tính. Nếu thành viên chưa có mốc, lịch sử hiện có được tính là chưa đọc. Khi bị xóa khỏi nhóm, mốc đọc bị xóa; nếu được thêm lại, lịch sử hiện có được tính lại.
+
+`POST /api/conversations/{id}/read` yêu cầu phiên hợp lệ và JSON `{"messageId":"<UUID>"}` của tin hiển thị trong hội thoại. Trả 200 với `messageId` là mốc hiện tại. Mốc chỉ tiến theo thứ tự thời gian và UUID; gửi lại mốc cũ không làm lùi. Không phải thành viên trả 404; tin không thuộc hội thoại hoặc không hiển thị trả 400. Sau khi mốc thực sự thay đổi, server phát `chat.read` chỉ gồm phiên bản, loại và ID hội thoại cho thành viên hiện tại; không kèm danh tính hoặc nội dung. Android gửi mốc của tin cuối đang hiển thị khi màn chat ở trạng thái hoạt động; tính năng không chứng minh người dùng đã đọc toàn bộ chữ. Khi mất mạng, mốc sẽ được thử lại khi giao diện làm mới hoặc cuộn lại; chưa có hàng đợi mốc đọc bền vững.
+
+Bảng `chat_read_receipts` dùng khóa ngoại tới membership và bị xóa theo membership. Database cũ được sao lưu trước khi thêm bảng. Backend đã kiểm thử phân quyền, thứ tự tiến, restart, xóa thành viên và realtime; chưa xác nhận giao diện trên hai Android. Chỉ coi tính năng có trên `main` sau khi PR được merge.
+
 ## Phiên trên Android · cập nhật 8.4
 
 HTTP 401 của API cần phiên, HTTP 401 khi nâng cấp WebSocket hoặc mã đóng 4401 khóa ngay Groups và AI. Android dừng socket và gọi `GET /api/account/me`. Nếu không kết nối được, khóa vẫn có hiệu lực sau khi xoay màn hình hoặc mở lại. Người dùng có thể thử lại từ Tài khoản. Phản hồi hợp lệ từ server hoặc đăng nhập thành công mở lại quyền. Nếu chính Account trả 401 cho phiên, ứng dụng bỏ token. HTTP 403 của một thao tác nhóm không thu hồi phiên. Khi chỉ mất mạng, Room vẫn cho đọc cache theo tài khoản nếu JWT cục bộ còn hạn và chưa bị từ chối.

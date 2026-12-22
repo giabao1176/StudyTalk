@@ -56,6 +56,17 @@ function checkChatAttachments(db) {
     verifyForeignKey(db, 'chat_attachment_content', 'attachment_id', 'attachments');
 }
 
+function checkReadReceipts(db) {
+    db.prepare('SELECT conversation_id, user_id, message_id FROM chat_read_receipts');
+    const keys = db.prepare('PRAGMA foreign_key_list(chat_read_receipts)').all();
+    const conversation = keys.find(k => k.from === 'conversation_id' && k.table === 'memberships'
+        && k.to === 'conversation_id' && k.on_delete === 'CASCADE');
+    const member = keys.find(k => k.from === 'user_id' && k.table === 'memberships'
+        && k.to === 'user_id' && k.on_delete === 'CASCADE');
+    if (!conversation || !member || conversation.id !== member.id) throw new Error('Invalid read receipt membership key');
+    verifyForeignKey(db, 'chat_read_receipts', 'message_id', 'messages');
+}
+
 function openDatabase(databasePath, jwtSecret) {
     mkdirSync(path.dirname(databasePath), { recursive: true });
     const db = new DatabaseSync(databasePath);
@@ -79,6 +90,7 @@ function openDatabase(databasePath, jwtSecret) {
             !tables.includes('feed_posts') && !tables.includes('feed_replies');
         const needsFeedAttachments = !empty && !accountOnly && !tables.includes('feed_attachments');
         const needsChatAttachments = !empty && !accountOnly && !tables.includes('chat_attachment_content');
+        const needsReadReceipts = !empty && !accountOnly && !tables.includes('chat_read_receipts');
 
         if (accountOnly) {
             // VACUUM INTO includes committed WAL data, and never overwrites a previous backup.
@@ -108,6 +120,14 @@ function openDatabase(databasePath, jwtSecret) {
             checkFeedTables(db);
             checkFeedAttachments(db);
             db.prepare('VACUUM INTO ?').run(databasePath + '.before-chat-attachments-' + randomUUID() + '.sqlite');
+        } else if (needsReadReceipts) {
+            checkTables(db);
+            checkAiTable(db);
+            checkContactsTables(db);
+            checkFeedTables(db);
+            checkFeedAttachments(db);
+            checkChatAttachments(db);
+            db.prepare('VACUUM INTO ?').run(databasePath + '.before-read-receipts-' + randomUUID() + '.sqlite');
         }
 
         db.exec('BEGIN IMMEDIATE');
@@ -137,6 +157,10 @@ function openDatabase(databasePath, jwtSecret) {
             db.exec(readFileSync(path.join(__dirname, 'chat-attachments.sql'), 'utf8'));
         }
         checkChatAttachments(db);
+        if (empty || accountOnly || needsReadReceipts) {
+            db.exec(readFileSync(path.join(__dirname, 'read-receipts.sql'), 'utf8'));
+        }
+        checkReadReceipts(db);
         db.exec('COMMIT');
         return { db, account };
     } catch (error) {

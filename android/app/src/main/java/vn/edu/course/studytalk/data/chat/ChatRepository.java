@@ -33,6 +33,7 @@ import vn.edu.course.studytalk.ui.account.SessionStore;
 public final class ChatRepository {
     public static final class Room {
         public String id, name, type, lastMessage, lastMessageAt;
+        public long unreadCount;
     }
 
     public static final class Message {
@@ -59,6 +60,8 @@ public final class ChatRepository {
         List<Room> items;
         String nextCursor;
     }
+    static final class ReadRequest { final String messageId; ReadRequest(String messageId) { this.messageId = messageId; } }
+    static final class ReadResult { String messageId; }
 
     public static final class Page {
         public Room conversation;
@@ -84,6 +87,9 @@ public final class ChatRepository {
 
         @POST("api/conversations/{id}/files")
         Call<Message> sendFile(@Header("Authorization") String auth, @Path("id") String id, @Body FileDraft draft);
+
+        @POST("api/conversations/{id}/read")
+        Call<ReadResult> markRead(@Header("Authorization") String auth, @Path("id") String id, @Body ReadRequest body);
 
         @Streaming @GET("api/conversations/{id}/messages/{messageId}/attachment")
         Call<ResponseBody> attachment(@Header("Authorization") String auth, @Path("id") String id, @Path("messageId") String messageId);
@@ -162,6 +168,7 @@ public final class ChatRepository {
         if (room == null || !uuid(room.id) || room.name == null ||
                 !("GROUP".equals(room.type) || "DIRECT".equals(room.type))) throw new Failure(502);
         if ((room.lastMessage == null) != (room.lastMessageAt == null)) throw new Failure(502);
+        if (room.unreadCount < 0) throw new Failure(502);
         if (room.lastMessageAt != null) {
             try { Instant.parse(room.lastMessageAt); } catch (RuntimeException invalid) { throw new Failure(502); }
         }
@@ -223,6 +230,12 @@ public final class ChatRepository {
         if (!userId.equals(message.senderId) || !draft.clientMessageId.equals(message.clientMessageId)
                 || message.attachment == null) throw new Failure(502);
         return message;
+    }
+
+    public void markRead(String room, String messageId) throws IOException {
+        if (!uuid(room) || !uuid(messageId)) throw new Failure(400);
+        ReadResult result = execute(api.markRead(authorization(), room, new ReadRequest(messageId)));
+        if (!uuid(result.messageId)) throw new Failure(502);
     }
 
     public byte[] attachment(String room, Message message) throws IOException {

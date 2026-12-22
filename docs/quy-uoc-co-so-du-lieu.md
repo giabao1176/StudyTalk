@@ -4,6 +4,8 @@
 
 > Tệp bảng tin dùng `feed_attachments` trong SQLite backend, không dùng bảng tệp tin nhắn `attachments`; xem quy trình backup `.before-feed-attachments-*` và giới hạn trong tài liệu bảng tin. Room cục bộ không tự đồng bộ tệp.
 
+> Nhánh `gia-huy` bổ sung `chat_read_receipts` trên backend cho mốc đọc theo cặp hội thoại và thành viên. Khi nâng cấp database cũ, backend sao lưu `.before-read-receipts-*` trước khi tạo bảng; không commit file backup hoặc database. Các thiết bị dùng chung mốc khi kết nối cùng backend, Git chỉ đồng bộ mã và schema. Xem [hợp đồng API](api-contract.md); chưa coi thay đổi này có trên `main` trước khi merge PR.
+
 Áp dụng cho bốn thành viên và AI hỗ trợ. Mốc đối chiếu `main` **7cc3363**, ngày 20/12/2026; mã/PR mới có thể thay đổi. Đọc cùng [phân công](phan-cong.md), [hợp đồng API](api-contract.md), [hướng dẫn tích hợp](tich-hop-contacts-chat.md) và `AGENTS.md`. Trước khi sửa phải kiểm tra lại nguồn thực tế, không coi mốc lịch sử là trạng thái hiện tại.
 
 ## 1. Thống nhất: mã, cấu trúc và dữ liệu là ba việc khác nhau
