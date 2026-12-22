@@ -1,5 +1,11 @@
 # Kiểm thử tệp chat ngày 22/12/2026
 
+## Thử lại kết nối trên một Android
+
+Ngày 22/12/2026 lúc khoảng 12:22, chạy lại `node tools/verify-contacts.cjs emulator-5554 --disposable --chat` từ thư mục `android`, dùng một emulator API 30 ở chế độ `-read-only` và backend/SQLite thử riêng tại cổng 8080. Kịch bản kết thúc với `PASS contacts, direct navigation, back, and account isolation, and two-way text messages`: trên cùng một Android, hai tài khoản thử lần lượt đăng nhập và gửi/nhận tin văn bản trong cùng DIRECT. APK debug sử dụng có SHA-256 `ac9fb07dde737f509299e30444bd1905f12a907aacb87f02c924477d68a11ed1`. Kết quả này cho thấy ứng dụng kết nối được ở môi trường thử lần này, nhưng không xác định nguyên nhân timeout cũ, không phải hai Android đồng thời và không xác nhận chọn, gửi hoặc mở tệp trong chat.
+
+Đã khởi động đồng thời hai emulator `-read-only`, nhưng bộ nhớ vật lý trống giảm còn khoảng 340 MB; emulator thứ hai được dừng trước khi thực hiện kịch bản để giảm tải máy. Chưa có kết quả hai Android trong lần thử này.
+
 Đã thử chuẩn bị hai máy ảo Android API 30, hai tài khoản thử và một backend/SQLite riêng. Cả hai máy đã được ADB nhận và APK debug được cài cập nhật. Để giữ dữ liệu của người dùng, thao tác thử được thực hiện trong người dùng Android phụ và không xóa dữ liệu ứng dụng của người dùng chính.
 
 Đăng nhập từ ứng dụng trong người dùng Android phụ không hoàn tất: kết nối tới backend thử bị hết thời gian chờ. Máy chủ thử phản hồi khi kiểm tra từ máy tính và từ tiến trình shell có quyền root của máy ảo, nhưng kết nối từ UID ứng dụng thử bị timeout. Điều này chưa đủ để kết luận nguyên nhân cụ thể hoặc khẳng định lỗi trong mã chat. Do đó chưa thể chọn, gửi, nhận hay mở tệp thực tế trên hai thiết bị và không có ảnh minh chứng thành công cho những bước này. Bộ test API đã kiểm tra các trường hợp tệp; kết quả đó không thay thế kiểm thử giao diện.
