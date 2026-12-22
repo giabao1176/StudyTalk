@@ -78,6 +78,8 @@ public final class ChatFragment extends Fragment {
             }
         });
         binding.chatSend.setOnClickListener(v -> model.send(null));
+        binding.chatRetryFile.setOnClickListener(v -> model.retryFile());
+        binding.chatDiscardFile.setOnClickListener(v -> model.discardFile());
         binding.chatAttach.setOnClickListener(v -> {
             model.pickerRoom = model.id;
             picker.launch(new String[]{"image/png", "image/jpeg", "image/webp", "application/pdf", "text/plain"});
@@ -142,7 +144,10 @@ public final class ChatFragment extends Fragment {
         binding.chatOlder.setVisibility(model.before == null ? View.GONE : View.VISIBLE);
         binding.chatOlder.setEnabled(!model.loading && model.timeline.sending == null);
         binding.chatComposer.setVisibility(model.user == null ? View.GONE : View.VISIBLE);
-        binding.chatAttach.setEnabled(model.user != null && !model.loading && model.timeline.sending == null);
+        binding.chatAttach.setEnabled(model.user != null && !model.loading && model.timeline.sending == null && model.retryFile == null);
+        binding.chatFileRetryControls.setVisibility(model.retryFile == null ? View.GONE : View.VISIBLE);
+        binding.chatRetryFile.setEnabled(!model.loading && model.timeline.sending == null);
+        binding.chatDiscardFile.setEnabled(!model.loading);
         if (!model.draft.contentEquals(binding.chatInput.getText())) {
             binding.chatInput.setText(model.draft);
             binding.chatInput.setSelection(model.draft.length());

@@ -14,4 +14,6 @@
     <string name="chat_attach">Send an image or file</string>
     <string name="chat_file_open">Open file: %1$s</string>
     <string name="chat_file_no_app">No suitable app is available to open this file.</string>
+    <string name="chat_retry_file">Retry file</string>
+    <string name="chat_discard_file">Discard file</string>
 </resources>

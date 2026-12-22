@@ -14,4 +14,6 @@
     <string name="chat_attach">Gửi ảnh hoặc tệp</string>
     <string name="chat_file_open">Mở tệp: %1$s</string>
     <string name="chat_file_no_app">Không có ứng dụng phù hợp để mở tệp này.</string>
+    <string name="chat_retry_file">Gửi lại tệp</string>
+    <string name="chat_discard_file">Bỏ tệp</string>
 </resources>

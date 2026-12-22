@@ -81,6 +81,18 @@
         android:minHeight="48dp"
         android:text="@string/chat_older" />
 
+    <LinearLayout
+        android:id="@+id/chat_file_retry_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:visibility="gone">
+        <Button android:id="@+id/chat_retry_file" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/chat_retry_file" />
+        <Button android:id="@+id/chat_discard_file" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/chat_discard_file" />
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/chat_list"
         android:layout_width="match_parent"

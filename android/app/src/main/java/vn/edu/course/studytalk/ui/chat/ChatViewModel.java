@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.concurrent.atomic.AtomicReference;
 
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.chat.ChatRepository;
@@ -49,6 +50,7 @@ public final class ChatViewModel extends AndroidViewModel {
     String id, title, user, before;
     String draft = "";
     String pickerRoom;
+    ChatRepository.FileDraft retryFile;
     String search = "";
     boolean active, loading, rejected;
     int notice;
@@ -57,6 +59,15 @@ public final class ChatViewModel extends AndroidViewModel {
 
     static boolean shouldRefreshForMessage(String currentRoom, String eventRoom) {
         return eventRoom != null && (currentRoom == null || currentRoom.equals(eventRoom));
+    }
+
+    static boolean acknowledgesFile(ChatRepository.FileDraft pending, Message item, String actor) {
+        return pending != null && item != null && actor != null && actor.equals(item.senderId)
+                && pending.clientMessageId.equals(item.clientMessageId);
+    }
+
+    static boolean retryableFileFailure(int code) {
+        return code == 0 || code == 408 || code == 429 || code >= 500;
     }
 
     void session(boolean allowed, String argument) {
@@ -73,6 +84,7 @@ public final class ChatViewModel extends AndroidViewModel {
         user = title = before = newest = null;
         draft = "";
         pickerRoom = null;
+        retryFile = null;
         search = "";
         rooms = Collections.emptyList();
         timeline = new Timeline();
@@ -95,6 +107,7 @@ public final class ChatViewModel extends AndroidViewModel {
         user = title = before = newest = null;
         draft = "";
         pickerRoom = null;
+        retryFile = null;
         clearCachedFiles();
         search = "";
         rooms = Collections.emptyList();
@@ -115,6 +128,10 @@ public final class ChatViewModel extends AndroidViewModel {
     private interface Request<T> { T run(ChatRepository source) throws IOException; }
 
     private <T> void request(Request<T> task, Consumer<T> result, boolean sending) {
+        request(task, result, sending, code -> {});
+    }
+
+    private <T> void request(Request<T> task, Consumer<T> result, boolean sending, Consumer<Integer> failed) {
         ChatRepository source = repo;
         worker.execute(() -> {
             try {
@@ -133,6 +150,7 @@ public final class ChatViewModel extends AndroidViewModel {
                         return;
                     }
                     if (sending) timeline.fail();
+                    failed.accept(code);
                     notice = code == 409 ? R.string.chat_conflict : R.string.chat_error;
                     finish(sending);
                 });
@@ -167,7 +185,10 @@ public final class ChatViewModel extends AndroidViewModel {
         request(source -> catchUp(key -> source.history(room, key), cursor, stop), page -> {
             user = page.userId;
             title = page.conversation.name;
-            for (Message item : page.items) timeline.accept(item, user);
+            for (Message item : page.items) {
+                timeline.accept(item, user);
+                if (acknowledgesFile(retryFile, item, user)) retryFile = null;
+            }
             if (older || firstPage) before = page.nextCursor;
             firstPage = false;
             if (!older && !page.items.isEmpty()) newest = page.items.get(0).id;
@@ -212,14 +233,33 @@ public final class ChatViewModel extends AndroidViewModel {
     }
 
     void sendFile(Uri uri) {
-        if (repo == null || user == null || loading || timeline.sending != null || uri == null || !id.equals(pickerRoom)) return;
+        if (repo == null || user == null || loading || timeline.sending != null || retryFile != null || uri == null || !id.equals(pickerRoom)) return;
         pickerRoom = null;
+        AtomicReference<ChatRepository.FileDraft> prepared = new AtomicReference<>();
         loading = true; notice = 0; update();
         String room = id, actor = user;
         request(source -> {
             ChatRepository.FileDraft file = new ChatRepository.FileDraft(FeedAttachment.read(getApplication().getContentResolver(), uri));
+            prepared.set(file);
             return source.sendFile(room, actor, file);
-        }, message -> timeline.accept(message, actor), false);
+        }, message -> timeline.accept(message, actor), false, code -> {
+            if (retryableFileFailure(code)) retryFile = prepared.get();
+        });
+    }
+
+    void retryFile() {
+        if (repo == null || user == null || loading || timeline.sending != null || retryFile == null) return;
+        ChatRepository.FileDraft pending = retryFile;
+        String room = id, actor = user;
+        loading = true; notice = 0; update();
+        request(source -> source.sendFile(room, actor, pending), message -> {
+            retryFile = null;
+            timeline.accept(message, actor);
+        }, false, code -> { if (!retryableFileFailure(code)) retryFile = null; });
+    }
+
+    void discardFile() {
+        if (!loading) { retryFile = null; update(); }
     }
 
     void openFile(Message message) {
