@@ -30,7 +30,7 @@ StudyTalk/
   AGENTS.md                       Quy tắc làm việc của nhóm và AI
   android/                        Dự án mở trong Android Studio
     app/src/main/java/vn/edu/course/studytalk/
-      ui/MainActivity.java         Màn hình chứa điều hướng 4 tab
+      ui/MainActivity.java         Điều hướng Loop gồm Trang chủ, Chat, AI, Nhóm, Hồ sơ
       ui/common/                   Màn hình và ViewModel minh họa dùng chung
       ui/account/                  A: tài khoản
       ui/contacts/                 B: danh bạ và danh sách hội thoại

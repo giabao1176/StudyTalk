@@ -98,7 +98,11 @@ Mục tiêu của tài liệu này là chấm dứt tình trạng **mỗi nhánh
 
 ## 2. Bộ quy chuẩn đồng nhất bắt buộc cho cả 4 nhánh
 
-### 2.1. Quy chuẩn Giao diện Auralis & Luồng Trang chủ / Điều hướng
+### 2.1. Giao diện và điều hướng
+
+Trên `thanh-nam`, áp dụng [Loop 4.0](giao-dien/quy-uoc.md) theo lựa chọn của Nam ngày 23/12/2026. Dùng Emerald sáng và tối toàn ứng dụng, giữ AI ở giữa thanh nổi và mở Danh bạ từ Chat. Cần review trên PR trước khi áp dụng cho `main`.
+
+#### Mốc Auralis trước Loop 4.0
 
 1. **Thống nhất bảng màu vào `Theme.StudyTalk` & Chế độ Sáng toàn ứng dụng:**
    - Toàn bộ token màu lấy từ `res/values/study_design.xml` (`study_background=#F7F7F5`, `study_panel=#F3F2EF`, `study_card=#FCFCFB`, `study_border=#E7E7E4`, `study_primary=#111111`, `study_on_primary=#FFFFFF`, `study_text=#111111`, `study_secondary=#616161`, `study_error=#BA1A1A`) cần được ánh xạ đầy đủ vào `Theme.StudyTalk` (`values/themes.xml`), gồm cả `colorSurfaceContainer*`, `colorSurfaceVariant`, `colorOnSurfaceVariant`, `colorOutlineVariant`, `colorSecondaryContainer` (`#F3F2EF` / `#111111`) và `colorError` để xóa hoàn toàn màu tím mặc định trên `BottomNavigationView` và `MaterialAlertDialogBuilder`.

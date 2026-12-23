@@ -1,6 +1,6 @@
 # Thống nhất giao diện StudyTalk
 
-Thư mục này dùng để nhóm cùng quyết định phong cách giao diện trước khi các bạn phát triển từng màn hình. Không có thiết kế cuối cùng nào đã được duyệt.
+Nam đã chọn [Loop 4.0](quy-uoc.md) cho nhánh tích hợp ngày 23/12/2026. Nhóm sẽ review thay đổi so với Auralis qua PR vào `main`. Các bản thiết kế cũ được giữ để đối chiếu.
 
 ## Các tài liệu
 
