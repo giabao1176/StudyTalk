@@ -20,8 +20,10 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
 
 import java.util.List;
+import java.util.Collections;
 
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.groups.GroupRealtime;
@@ -31,6 +33,9 @@ import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
 import vn.edu.course.studytalk.ui.call.CallActivity;
+import vn.edu.course.studytalk.data.chat.OutboxDatabase;
+import vn.edu.course.studytalk.data.chat.OutboxItem;
+import vn.edu.course.studytalk.data.chat.OutboxScheduler;
 
 public final class ChatFragment extends Fragment {
     private FragmentChatBinding binding;
@@ -38,6 +43,8 @@ public final class ChatFragment extends Fragment {
     private ChatAdapter adapter;
     private OnBackPressedCallback back;
     private boolean disconnected;
+    private LiveData<List<OutboxItem>> outboxSource;
+    private String observedAccount, observedRoom;
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null && model != null) model.sendFile(uri); });
 
@@ -140,6 +147,7 @@ public final class ChatFragment extends Fragment {
     }
 
     private void render() {
+        observeOutbox();
         boolean inRoom = model.id != null;
         binding.chatCall.setVisibility(inRoom ? View.VISIBLE : View.GONE);
         binding.chatCall.setEnabled(model.active && model.user != null);
@@ -183,6 +191,28 @@ public final class ChatFragment extends Fragment {
         });
     }
 
+    private void observeOutbox() {
+        String account = model.user, room = model.id;
+        if (java.util.Objects.equals(account, observedAccount) && java.util.Objects.equals(room, observedRoom)) return;
+        if (outboxSource != null) outboxSource.removeObservers(getViewLifecycleOwner());
+        outboxSource = null;
+        observedAccount = account;
+        observedRoom = room;
+        model.outboxItems = Collections.emptyList();
+        if (account == null || room == null) return;
+        outboxSource = OutboxDatabase.get(requireContext()).outbox().observe(account, room);
+        outboxSource.observe(getViewLifecycleOwner(), items -> {
+            if (!account.equals(model.user) || !room.equals(model.id)) return;
+            boolean removed = model.outboxItems.stream().anyMatch(previous -> items.stream().noneMatch(
+                    current -> current.clientMessageId.equals(previous.clientMessageId)));
+            model.outboxItems = items;
+            render();
+            if (removed) model.load(false);
+        });
+        try { OutboxScheduler.schedule(requireContext(), account); }
+        catch (RuntimeException ignored) { /* queued entries remain on disk */ }
+    }
+
     private void markVisibleMessage() {
         if (binding == null || adapter == null || model.id == null ||
                 !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
@@ -204,6 +234,9 @@ public final class ChatFragment extends Fragment {
 
     @Override public void onDestroyView() {
         binding.chatList.setAdapter(null);
+        if (outboxSource != null) outboxSource.removeObservers(getViewLifecycleOwner());
+        outboxSource = null;
+        observedAccount = observedRoom = null;
         adapter = null;
         binding = null;
         super.onDestroyView();

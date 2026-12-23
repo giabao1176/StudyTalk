@@ -5,7 +5,6 @@ import android.util.AtomicFile;
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.UUID;
@@ -13,6 +12,7 @@ import vn.edu.course.studytalk.data.feed.FeedRepository;
 
 /** Worker-thread storage. Files are private to the app; only a generated basename enters Room. */
 public final class OutboxStore {
+    private static final Object FILE_LOCK = new Object();
     private final OutboxDao dao;
     private final File directory;
 
@@ -36,6 +36,11 @@ public final class OutboxStore {
 
     public OutboxItem enqueueFile(String account, String room, String id,
                                   FeedRepository.AttachmentPayload payload) throws IOException {
+        synchronized (FILE_LOCK) { return enqueueFileLocked(account, room, id, payload); }
+    }
+
+    private OutboxItem enqueueFileLocked(String account, String room, String id,
+                                         FeedRepository.AttachmentPayload payload) throws IOException {
         validateId(account); validateId(room); validateId(id);
         if (payload == null || payload.filename == null || payload.filename.isEmpty() ||
                 payload.filename.codePointCount(0, payload.filename.length()) > 120 ||
@@ -67,6 +72,10 @@ public final class OutboxStore {
     }
 
     public FeedRepository.AttachmentPayload readFile(OutboxItem item) throws IOException {
+        synchronized (FILE_LOCK) { return readFileLocked(item); }
+    }
+
+    private FeedRepository.AttachmentPayload readFileLocked(OutboxItem item) throws IOException {
         if (item == null) throw new IOException("Missing queued attachment");
         validateId(item.accountId); validateId(item.conversationId); validateId(item.clientMessageId);
         item = dao.find(item.accountId, item.conversationId, item.clientMessageId);
@@ -75,7 +84,7 @@ public final class OutboxStore {
         }
         validateId(item.localFile);
         File file = new File(directory, item.localFile);
-        try (FileInputStream input = new FileInputStream(file); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+        try (java.io.FileInputStream input = new AtomicFile(file).openRead(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count, total = 0;
             while ((count = input.read(buffer)) != -1) {
@@ -90,12 +99,41 @@ public final class OutboxStore {
     }
 
     public void remove(OutboxItem item) throws IOException {
+        removeState(item, "QUEUED");
+        removeState(item, "FAILED");
+    }
+
+    public void complete(OutboxItem item) throws IOException {
+        removeState(item, "SENDING");
+    }
+
+    private void removeState(OutboxItem item, String expected) throws IOException {
+        synchronized (FILE_LOCK) { removeStateLocked(item, expected); }
+    }
+
+    private void removeStateLocked(OutboxItem item, String expected) throws IOException {
         validateId(item.accountId); validateId(item.conversationId); validateId(item.clientMessageId);
         OutboxItem stored = dao.find(item.accountId, item.conversationId, item.clientMessageId);
         if (stored == null) return;
         if (stored.localFile != null) validateId(stored.localFile);
-        if (dao.delete(item.accountId, item.conversationId, item.clientMessageId) == 1 && stored.localFile != null) {
+        if (dao.deleteIfState(item.accountId, item.conversationId, item.clientMessageId, expected) == 1 && stored.localFile != null) {
             new AtomicFile(new File(directory, stored.localFile)).delete();
+        }
+    }
+
+    /** Only generated names in this dedicated directory are eligible for cleanup. */
+    public void cleanupOrphans() {
+        synchronized (FILE_LOCK) {
+            java.util.Set<String> referenced = new java.util.HashSet<>(dao.localFiles());
+            File[] files = directory.listFiles();
+            if (files == null) return;
+            for (File file : files) {
+                String name = file.getName();
+                String base = name.endsWith(".bak") || name.endsWith(".new")
+                        ? name.substring(0, name.length() - 4) : name;
+                try { validateId(base); } catch (IOException invalid) { continue; }
+                if (!referenced.contains(base) && file.isFile()) file.delete();
+            }
         }
     }
 

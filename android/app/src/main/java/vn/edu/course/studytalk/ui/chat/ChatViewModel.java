@@ -20,7 +20,6 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
-import java.util.concurrent.atomic.AtomicReference;
 
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.chat.ChatRepository;
@@ -29,6 +28,10 @@ import vn.edu.course.studytalk.data.chat.ChatRepository.Failure;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Message;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Page;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Room;
+import vn.edu.course.studytalk.data.chat.OutboxDatabase;
+import vn.edu.course.studytalk.data.chat.OutboxItem;
+import vn.edu.course.studytalk.data.chat.OutboxScheduler;
+import vn.edu.course.studytalk.data.chat.OutboxStore;
 import vn.edu.course.studytalk.ui.feed.FeedAttachment;
 
 public final class ChatViewModel extends AndroidViewModel {
@@ -48,6 +51,7 @@ public final class ChatViewModel extends AndroidViewModel {
         OpenedFile(Uri uri, String mime) { this.uri = uri; this.mime = mime; }
     }
     List<Room> rooms = Collections.emptyList();
+    List<OutboxItem> outboxItems = Collections.emptyList();
     Timeline timeline = new Timeline();
     String id, title, user, before;
     String draft = "";
@@ -105,6 +109,7 @@ public final class ChatViewModel extends AndroidViewModel {
         retryFile = null;
         search = "";
         rooms = Collections.emptyList();
+        outboxItems = Collections.emptyList();
         timeline = new Timeline();
         firstPage = true;
         loading = refreshAgain = rejected = false;
@@ -132,6 +137,7 @@ public final class ChatViewModel extends AndroidViewModel {
         clearCachedFiles();
         search = "";
         rooms = Collections.emptyList();
+        outboxItems = Collections.emptyList();
         timeline = new Timeline();
         loading = refreshAgain = false;
         rejected = unauthorized;
@@ -255,7 +261,12 @@ public final class ChatViewModel extends AndroidViewModel {
         Draft pending = timeline.sending;
         notice = 0;
         update();
-        request(source -> source.send(room, actor, pending), message -> timeline.accept(message, actor), true);
+        request(source -> {
+            OutboxStore store = new OutboxStore(getApplication(), OutboxDatabase.get(getApplication()).outbox());
+            store.enqueueText(actor, room, pending.clientMessageId, pending.body);
+            try { OutboxScheduler.schedule(getApplication(), actor); } catch (RuntimeException ignored) { /* retained for later scheduling */ }
+            return pending;
+        }, queued -> timeline.sending = null, true);
         return true;
     }
 
@@ -274,16 +285,15 @@ public final class ChatViewModel extends AndroidViewModel {
             return;
         }
         pickerRoom = null;
-        AtomicReference<ChatRepository.FileDraft> prepared = new AtomicReference<>();
         loading = true; notice = 0; update();
         String room = id, actor = user;
         request(source -> {
             ChatRepository.FileDraft file = new ChatRepository.FileDraft(FeedAttachment.read(getApplication().getContentResolver(), uri));
-            prepared.set(file);
-            return source.sendFile(room, actor, file);
-        }, message -> timeline.accept(message, actor), false, code -> {
-            if (retryableFileFailure(code)) retryFile = prepared.get();
-        });
+            OutboxStore store = new OutboxStore(getApplication(), OutboxDatabase.get(getApplication()).outbox());
+            store.enqueueFile(actor, room, file.clientMessageId, file.attachment);
+            try { OutboxScheduler.schedule(getApplication(), actor); } catch (RuntimeException ignored) { /* retained for later scheduling */ }
+            return file;
+        }, queued -> { }, false);
     }
 
     void retryFile() {
@@ -299,6 +309,23 @@ public final class ChatViewModel extends AndroidViewModel {
 
     void discardFile() {
         if (!loading) { retryFile = null; update(); }
+    }
+
+    void retryOutbox(OutboxItem item) {
+        if (item == null || user == null || !user.equals(item.accountId) || !item.conversationId.equals(id)) return;
+        worker.execute(() -> {
+            if (OutboxDatabase.get(getApplication()).outbox().retry(item.accountId, item.conversationId, item.clientMessageId) == 1) {
+                OutboxScheduler.schedule(getApplication(), item.accountId);
+            }
+        });
+    }
+
+    void discardOutbox(OutboxItem item) {
+        if (item == null || user == null || !user.equals(item.accountId) || !item.conversationId.equals(id)) return;
+        worker.execute(() -> {
+            try { new OutboxStore(getApplication(), OutboxDatabase.get(getApplication()).outbox()).remove(item); }
+            catch (IOException ignored) { main.post(() -> { notice = R.string.chat_error; update(); }); }
+        });
     }
 
     // Called only for a message visible while the chat screen is resumed.

@@ -43,17 +43,19 @@ public final class ChatRepository {
 
     public static final class Attachment { public String id, filename, mime; public long size; }
     public static final class FileDraft {
-        public final String clientMessageId = UUID.randomUUID().toString();
+        public final String clientMessageId;
         public final FeedRepository.AttachmentPayload attachment;
-        public FileDraft(FeedRepository.AttachmentPayload attachment) { this.attachment = attachment; }
+        public FileDraft(FeedRepository.AttachmentPayload attachment) { this(UUID.randomUUID().toString(), attachment); }
+        public FileDraft(String id, FeedRepository.AttachmentPayload attachment) { this.clientMessageId = id; this.attachment = attachment; }
     }
 
     public static final class Draft {
-        public final String clientMessageId = UUID.randomUUID().toString();
+        public final String clientMessageId;
         public final String type = "TEXT";
         public final String body;
 
-        public Draft(String body) { this.body = body; }
+        public Draft(String body) { this(UUID.randomUUID().toString(), body); }
+        public Draft(String id, String body) { this.clientMessageId = id; this.body = body; }
     }
 
     static final class Rooms {

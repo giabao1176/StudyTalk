@@ -25,6 +25,7 @@ import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Draft;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Message;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Room;
+import vn.edu.course.studytalk.data.chat.OutboxItem;
 import vn.edu.course.studytalk.databinding.ItemMessageBinding;
 
 final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder> {
@@ -35,6 +36,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         final Draft retry;
         Message attachment;
         Message message;
+        OutboxItem queued;
 
         Row(String key, String body, String meta, boolean mine, String room, Draft retry) {
             this.key = key;
@@ -86,13 +88,33 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
             if (m.attachment != null) row.attachment = m;
             result.add(row);
         }
+        for (OutboxItem pending : model.outboxItems) {
+            boolean acknowledged = false;
+            for (Message sent : model.timeline.sent.values()) {
+                if (pending.accountId.equals(sent.senderId) && pending.clientMessageId.equals(sent.clientMessageId)) {
+                    acknowledged = true;
+                    break;
+                }
+            }
+            if (acknowledged) continue;
+            int status = "FAILED".equals(pending.state) ? R.string.chat_failed :
+                    "SENDING".equals(pending.state) ? R.string.chat_sending : R.string.chat_queued;
+            String body = "FILE".equals(pending.type) ? context.getString(R.string.chat_queued_file, pending.body) : pending.body;
+            Row row = new Row(pending.accountId + pending.clientMessageId, body, context.getString(status), true, null, null);
+            row.queued = pending;
+            result.add(row);
+        }
         for (Draft draft : model.timeline.failed.values()) {
-            result.add(new Row(model.user + draft.clientMessageId, draft.body,
+            String key = model.user + draft.clientMessageId;
+            if (result.stream().noneMatch(row -> row.key.equals(key))) result.add(new Row(key, draft.body,
                     context.getString(R.string.chat_failed), true, null, draft));
         }
         Draft draft = model.timeline.sending;
-        if (draft != null) result.add(new Row(model.user + draft.clientMessageId, draft.body,
-                context.getString(R.string.chat_sending), true, null, null));
+        if (draft != null) {
+            String key = model.user + draft.clientMessageId;
+            if (result.stream().noneMatch(row -> row.key.equals(key))) result.add(new Row(key, draft.body,
+                    context.getString(R.string.chat_sending), true, null, null));
+        }
         return result;
     }
 
@@ -136,7 +158,11 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         view.messageMeta.setEllipsize(row.room == null ? null : TextUtils.TruncateAt.END);
         view.messageBody.setTextColor(context.getColor(row.mine ? R.color.study_on_primary : R.color.study_text));
         view.messageMeta.setTextColor(context.getColor(row.mine ? R.color.study_on_primary : R.color.study_secondary));
-        view.retry.setVisibility(row.retry == null ? View.GONE : View.VISIBLE);
-        view.retry.setOnClickListener(v -> model.send(row.retry));
+        boolean canRetry = row.queued != null && "FAILED".equals(row.queued.state);
+        view.retry.setVisibility(row.retry != null || canRetry ? View.VISIBLE : View.GONE);
+        view.retry.setOnClickListener(v -> { if (row.queued != null) model.retryOutbox(row.queued); else model.send(row.retry); });
+        boolean canDiscard = row.queued != null && !"SENDING".equals(row.queued.state);
+        view.discard.setVisibility(canDiscard ? View.VISIBLE : View.GONE);
+        view.discard.setOnClickListener(v -> model.discardOutbox(row.queued));
     }
 }

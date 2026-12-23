@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import retrofit2.Response;
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.chat.OutboxScheduler;
 
 public final class AccountViewModel extends AndroidViewModel {
     public enum Session {
@@ -111,6 +112,10 @@ public final class AccountViewModel extends AndroidViewModel {
                 Session next = repo.store.rejected() ? Session.REJECTED
                         : user != null ? Session.VALID : retry ? Session.OFFLINE : Session.SIGNED_OUT;
                 if (next != session.getValue()) session.setValue(next);
+                if (user != null && (action.equals("restore") || action.equals("login") || action.equals("register"))) {
+                    try { OutboxScheduler.schedule(getApplication(), user.id); }
+                    catch (RuntimeException ignored) { /* queued entries remain on disk */ }
+                }
                 message.setValue(notice);
             });
         });
