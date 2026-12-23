@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/study_glass_search" />
+    <corners android:radius="@dimen/loop_field" />
+</shape>

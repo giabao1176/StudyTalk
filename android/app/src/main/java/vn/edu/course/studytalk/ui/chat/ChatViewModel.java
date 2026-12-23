@@ -1,16 +1,16 @@
 package vn.edu.course.studytalk.ui.chat;
 
 import android.app.Application;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.net.Uri;
-import androidx.core.content.FileProvider;
-import java.io.File;
-import java.io.FileOutputStream;
 
+import androidx.core.content.FileProvider;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,12 +22,12 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 import vn.edu.course.studytalk.R;
-import vn.edu.course.studytalk.data.chat.ChatRepository;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Draft;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Failure;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Message;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Page;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Room;
+import vn.edu.course.studytalk.data.chat.ChatRepository;
 import vn.edu.course.studytalk.data.chat.OutboxDatabase;
 import vn.edu.course.studytalk.data.chat.OutboxItem;
 import vn.edu.course.studytalk.data.chat.OutboxScheduler;
@@ -53,12 +53,30 @@ public final class ChatViewModel extends AndroidViewModel {
     List<Room> rooms = Collections.emptyList();
     List<OutboxItem> outboxItems = Collections.emptyList();
     Timeline timeline = new Timeline();
-    String id, title, user, before;
+    String id, title, user, before, peer;
+    boolean groupRoom;
     String draft = "";
     String pickerRoom;
     private Uri selectedFile;
     ChatRepository.FileDraft retryFile;
     String search = "";
+    int roomFilter;
+
+    vn.edu.course.studytalk.ui.common.ImagePreviews.Source preview(Message message) {
+        ChatRepository source = repo;
+        String room = id;
+        return () -> {
+            if (source == null || room == null) throw new IOException("Closed room");
+            return source.attachment(room, message);
+        };
+    }
+
+    void previewDenied(IOException error) {
+        if (repo == null || !(error instanceof Failure)) return;
+        int status = ((Failure) error).status;
+        if (status == 401) block(true);
+        else if (status == 403 || status == 404) load(false);
+    }
     boolean active, loading, rejected;
     int notice;
 
@@ -100,7 +118,8 @@ public final class ChatViewModel extends AndroidViewModel {
         if (!active) clearCachedFiles();
         repo = active ? new ChatRepository(getApplication()) : null;
         id = conversation;
-        user = title = before = newest = null;
+        groupRoom = false;
+        peer = user = title = before = newest = null;
         draft = "";
         pickerRoom = null;
         selectedFile = null;
@@ -127,7 +146,8 @@ public final class ChatViewModel extends AndroidViewModel {
     private void block(boolean unauthorized) {
         repo.close();
         repo = null;
-        user = title = before = newest = null;
+        groupRoom = false;
+        peer = user = title = before = newest = null;
         draft = "";
         pickerRoom = null;
         selectedFile = null;
@@ -217,7 +237,9 @@ public final class ChatViewModel extends AndroidViewModel {
         String stop = older || firstPage ? null : newest == null ? "" : newest;
         request(source -> catchUp(key -> source.history(room, key), cursor, stop), page -> {
             user = page.userId;
+            peer = page.conversation.peerUserId;
             title = page.conversation.name;
+            groupRoom = "GROUP".equals(page.conversation.type);
             for (Message item : page.items) {
                 timeline.accept(item, user);
                 if (acknowledgesFile(retryFile, item, user)) retryFile = null;

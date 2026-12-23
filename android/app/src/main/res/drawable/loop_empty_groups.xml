@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp" android:height="72dp"
+    android:viewportWidth="72" android:viewportHeight="72">
+    <path android:fillColor="@color/study_panel"
+        android:pathData="M36 4a32 32 0 1 0 0 64a32 32 0 1 0 0 -64Z" />
+    <path android:fillColor="@color/study_accent"
+        android:pathData="M61 7q0 6 6 6q-6 0 -6 6q0 -6 -6 -6q6 0 6 -6Z" />
+    <group android:translateX="18" android:translateY="18"
+        android:scaleX="1.5" android:scaleY="1.5">
+        <path android:strokeColor="@color/study_primary_dark"
+            android:strokeWidth="1.65" android:strokeLineJoin="round" android:strokeLineCap="round"
+            android:pathData="M2 9L12 4L22 9L12 14Z M6 11V17Q12 22 18 17V11 M22 9V16" />
+    </group>
+</vector>

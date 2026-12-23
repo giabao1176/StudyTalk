@@ -3,11 +3,11 @@ package vn.edu.course.studytalk.data.groups;
 import android.app.Activity;
 import android.app.Application;
 import android.app.Dialog;
+import android.app.Instrumentation;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.app.Instrumentation;
-import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -27,8 +27,8 @@ import vn.edu.course.studytalk.ui.MainActivity;
 
 /** Opt-in only. Use fresh emulator profiles against a disposable local backend. */
 final class GroupDeviceFlow {
-    private final Instrumentation test;
-    private volatile MainActivity activity;
+    final Instrumentation test;
+    volatile MainActivity activity;
     private boolean capture;
 
     GroupDeviceFlow(Instrumentation test) {
@@ -42,6 +42,10 @@ final class GroupDeviceFlow {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity = (MainActivity) test.startActivitySync(intent);
         try {
+            if (scenario.equals("groups-chat")) {
+                new GroupChatDeviceFlow(this).run(args);
+                return;
+            }
             if (scenario.equals("preview")) {
                 checkLayout();
                 return;
@@ -55,7 +59,7 @@ final class GroupDeviceFlow {
                         && root().findViewById(R.id.primary_action).isEnabled());
                 click(R.id.nav_groups);
                 await("cold start hides Room", this::lockedGroups);
-                click(R.id.open_assistant);
+                click(R.id.nav_ai);
                 await("cold start locks AI", this::lockedAssistant);
                 return;
             }
@@ -131,23 +135,24 @@ final class GroupDeviceFlow {
                 await("two remaining members", () -> count(root(), R.id.member_name) == 2 && ready());
             } else if (scenario.equals("switch")) {
                 click(R.id.nav_account);
-                await("profile restored", () -> text(R.id.name_field, "Nam"));
-                click(R.id.secondary_action);
+                await("profile restored", () -> text(R.id.profile_name, "Nam"));
+                click(R.id.profile_settings);
+                click(R.id.settings_logout);
+                dialog(null);
                 signUpAndIn("Chi");
                 click(R.id.nav_groups);
                 await("isolated C", () -> visible(R.id.empty_groups) && !visible(R.id.group_name));
                 evidence("10-isolated");
                 signal("isolated");
-                await("revocation without manual refresh", () -> (text(R.id.groups_status, string(R.string.ac_expired))
-                        || text(R.id.groups_status, string(R.string.groups_login))) && !visible(R.id.group_name));
-                click(R.id.nav_account);
+                await("revocation without manual refresh", () -> visible(R.id.pass_field)
+                        && !visible(R.id.group_name) && !visible(R.id.bottom_navigation));
                 await("rejected session", () -> visible(R.id.pass_field));
             } else {
                 throw new AssertionError("Unknown scenario");
             }
         } finally {
             if (scenario.equals("invite") || scenario.equals("assistant") || scenario.equals("preview")
-                    || scenario.startsWith("reject-")) {
+                    || scenario.equals("groups-chat") || scenario.startsWith("reject-")) {
                 test.getUiAutomation().setRotation(android.app.UiAutomation.ROTATION_UNFREEZE);
             }
             test.runOnMainSync(activity::finish);
@@ -199,7 +204,7 @@ final class GroupDeviceFlow {
         await("lock after return", locked);
     }
 
-    private void signal(String step) {
+    void signal(String step) {
         Bundle result = new Bundle();
         result.putString("stream", "STEP " + step + "\n");
         test.sendStatus(1, result);
@@ -275,8 +280,10 @@ final class GroupDeviceFlow {
         click(R.id.back_to_groups);
         await("back to list", () -> visible(R.id.open_create_group) && ready());
         click(R.id.nav_account);
-        await("profile", () -> text(R.id.name_field, "Alex"));
-        click(R.id.secondary_action);
+        await("profile", () -> text(R.id.profile_name, "Alex"));
+        click(R.id.profile_settings);
+        click(R.id.settings_logout);
+        dialog(null);
         await("signed out", () -> visible(R.id.pass_field));
     }
 
@@ -290,7 +297,7 @@ final class GroupDeviceFlow {
         });
     }
 
-    private void showKeyboard(int id) {
+    void showKeyboard(int id) {
         test.runOnMainSync(() -> {
             View input = root().findViewById(id);
             input.requestFocus();
@@ -308,7 +315,7 @@ final class GroupDeviceFlow {
         });
     }
 
-    private void hideKeyboard(int id) {
+    void hideKeyboard(int id) {
         test.runOnMainSync(() -> activity.getSystemService(android.view.inputmethod.InputMethodManager.class)
                 .hideSoftInputFromWindow(root().findViewById(id).getWindowToken(), 0));
         await("IME dismissed", () -> !androidx.core.view.ViewCompat.getRootWindowInsets(root())
@@ -317,15 +324,15 @@ final class GroupDeviceFlow {
 
     private void openAssistant() {
         click(R.id.nav_groups);
-        click(R.id.open_assistant);
-        await("mock mode clearly labelled", () -> text(R.id.ai_notice, string(R.string.ai_demo))
+        click(R.id.nav_ai);
+        await("mock mode clearly labelled", () -> visible(R.id.ai_badge) && text(R.id.ai_badge, string(R.string.ai_mock))
                 && root().findViewById(R.id.ai_send).isEnabled());
     }
 
     private void checkAssistant() throws Exception {
         signUpAndIn("Lan");
         openAssistant();
-        await("empty AI history", () -> visible(R.id.ai_empty));
+        await("empty AI history", () -> visible(R.id.ai_welcome));
         boolean english = activity.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("en");
         String draft = english ? "Why do we have day and night?" : "Vì sao Trái Đất có ngày và đêm?";
         test.runOnMainSync(() -> set(R.id.ai_input, draft));
@@ -351,7 +358,8 @@ final class GroupDeviceFlow {
         click(R.id.ai_retry);
         await("working", () -> visible(R.id.ai_progress));
         await("answer on retry", () -> text(R.id.ai_question, draft) && visible(R.id.ai_copy));
-        await("mock answer labelled", () -> ((TextView) root().findViewById(R.id.ai_answer))
+        await("mock answer labelled", () -> visible(R.id.ai_badge)
+                && !((TextView) root().findViewById(R.id.ai_answer))
                 .getText().toString().startsWith("[MOCK]"));
         assertWrapped(R.id.ai_answer);
         evidence("ai-03-answer");
@@ -361,7 +369,8 @@ final class GroupDeviceFlow {
             android.content.ClipData clip = clipboard.getPrimaryClip();
             return clip != null && clip.getDescription().getExtras() != null
                     && clip.getDescription().getExtras().getBoolean("android.content.extra.IS_SENSITIVE")
-                    && text(R.id.ai_answer, clip.getItemAt(0).getText().toString());
+                    && clip.getItemAt(0).getText().toString().startsWith("[MOCK] ")
+                    && text(R.id.ai_answer, clip.getItemAt(0).getText().toString().substring("[MOCK] ".length()));
         });
         if (capture) SystemClock.sleep(6500); // Let the system clipboard preview close.
         for (int task : new int[]{R.id.ai_summarize, R.id.ai_quiz}) {
@@ -378,21 +387,22 @@ final class GroupDeviceFlow {
                         && text(R.id.ai_input, question));
                 evidence("ai-08-source-changed");
                 click(R.id.ai_retry);
-                await("reconfirmed mock, draft not sent", () -> text(R.id.ai_notice, string(R.string.ai_demo))
+                await("reconfirmed mock, draft not sent", () -> visible(R.id.ai_badge) && text(R.id.ai_badge, string(R.string.ai_mock))
                         && root().findViewById(R.id.ai_send).isEnabled() && text(R.id.ai_input, question)
                         && !visible(R.id.ai_retry) && count(root(), R.id.ai_answer) == 1);
                 click(R.id.ai_send);
             }
             await("mode saved", () -> text(R.id.ai_question, question) && !visible(R.id.ai_progress));
         }
-        click(R.id.ai_back);
-        click(R.id.open_assistant);
+        click(R.id.nav_groups);
+        click(R.id.nav_ai);
         await("history restored", () -> count(root(), R.id.ai_answer) == 3);
         test.runOnMainSync(() -> {
             View list = root().findViewById(R.id.ai_history_list);
             ((View) list.getParent().getParent()).scrollTo(0, list.getTop() - 120);
         });
         evidence("ai-04-history");
+        click(R.id.ai_history);
         click(R.id.ai_clear);
         await("confirmation", () -> form() != null && form().isShowing());
         test.runOnMainSync(() -> form().findViewById(android.R.id.button2).performClick());
@@ -402,26 +412,32 @@ final class GroupDeviceFlow {
         await("delete confirmation", () -> form() != null && form().isShowing());
         evidence("ai-05-confirm");
         dialog(null);
-        await("deleted", () -> visible(R.id.ai_empty) && !visible(R.id.ai_answer));
+        await("deleted", () -> visible(R.id.ai_welcome) && !visible(R.id.ai_answer));
+        click(R.id.ai_history);
         click(R.id.ai_refresh);
-        await("deleted on server", () -> visible(R.id.ai_empty) && !visible(R.id.ai_progress));
+        await("deleted on server", () -> visible(R.id.ai_welcome) && !visible(R.id.ai_progress));
         test.runOnMainSync(() -> set(R.id.ai_input, "Question from first session"));
         click(R.id.ai_send);
         await("waiting for provider", () -> visible(R.id.ai_progress));
         SystemClock.sleep(600);
         click(R.id.nav_account);
-        await("account profile", () -> text(R.id.name_field, "Lan"));
-        click(R.id.secondary_action);
+        await("account profile", () -> text(R.id.profile_name, "Lan"));
+        click(R.id.profile_settings);
+        click(R.id.settings_logout);
+        dialog(null);
         signUpAndIn("Minh");
         openAssistant();
-        await("new account sees no prior history", () -> visible(R.id.ai_empty)
+        await("new account sees no prior history", () -> visible(R.id.ai_welcome)
                 && text(R.id.ai_input, "") && !visible(R.id.ai_answer));
         SystemClock.sleep(1500);
+        click(R.id.ai_history);
         click(R.id.ai_refresh);
-        await("no late entries", () -> visible(R.id.ai_empty) && !visible(R.id.ai_answer));
+        await("no late entries", () -> visible(R.id.ai_welcome) && !visible(R.id.ai_answer));
         click(R.id.nav_account);
-        await("signed in as second user", () -> text(R.id.name_field, "Minh"));
-        click(R.id.secondary_action);
+        await("signed in as second user", () -> text(R.id.profile_name, "Minh"));
+        click(R.id.profile_settings);
+        click(R.id.settings_logout);
+        dialog(null);
         await("sign out", () -> visible(R.id.pass_field));
     }
 
@@ -439,8 +455,10 @@ final class GroupDeviceFlow {
         click(R.id.primary_action);
         await("community home after registration", () -> visible(R.id.feed_list));
         click(R.id.nav_account);
-        await("registration succeeded", () -> !visible(R.id.pass_field) && text(R.id.name_field, name));
-        click(R.id.secondary_action);
+        await("registration succeeded", () -> !visible(R.id.pass_field) && text(R.id.profile_name, name));
+        click(R.id.profile_settings);
+        click(R.id.settings_logout);
+        dialog(null);
         await("logged out", () -> visible(R.id.pass_field) && !visible(R.id.name_field));
         test.runOnMainSync(() -> {
             set(R.id.phone_field, phone);
@@ -449,7 +467,7 @@ final class GroupDeviceFlow {
         click(R.id.primary_action);
         await("community home after login", () -> visible(R.id.feed_list));
         click(R.id.nav_account);
-        await("login succeeded", () -> !visible(R.id.pass_field) && text(R.id.name_field, name));
+        await("login succeeded", () -> !visible(R.id.pass_field) && text(R.id.profile_name, name));
     }
 
     private void invite(String phone) throws Exception {
@@ -478,11 +496,11 @@ final class GroupDeviceFlow {
         await("closed lookup", () -> form() == null);
     }
 
-    private Dialog form() {
+    Dialog form() {
         return findDialog(activity.getSupportFragmentManager());
     }
 
-    private void search(String phone) {
+    void search(String phone) {
         await("lookup form", () -> form() != null && form().findViewById(R.id.lookup_phone) != null
                 && form().findViewById(R.id.lookup_account).isEnabled());
         test.runOnMainSync(() -> {
@@ -491,7 +509,7 @@ final class GroupDeviceFlow {
         });
     }
 
-    private boolean matched() {
+    boolean matched() {
         Dialog dialog = form();
         if (dialog == null || !dialog.isShowing()) return false;
         TextView name = dialog.findViewById(R.id.candidate_name);
@@ -500,7 +518,7 @@ final class GroupDeviceFlow {
                 && dialog.findViewById(android.R.id.button1).isEnabled();
     }
 
-    private void rotate(int rotation, int orientation) {
+    void rotate(int rotation, int orientation) {
         Application app = activity.getApplication();
         Application.ActivityLifecycleCallbacks listener = new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityResumed(Activity a) {
@@ -519,7 +537,8 @@ final class GroupDeviceFlow {
             if (!test.getUiAutomation().setRotation(rotation)) throw new AssertionError("Cannot rotate");
             await("rotation " + orientation, () -> activity != previous
                     && activity.getResources().getConfiguration().orientation == orientation
-                    && ((visible(R.id.group_name) && ready()) || visible(R.id.ai_input) || lockedGroups()));
+                    && ((visible(R.id.group_name) && ready()) || visible(R.id.ai_input)
+                    || visible(R.id.chat_input) || lockedGroups()));
         } finally {
             app.unregisterActivityLifecycleCallbacks(listener);
         }
@@ -539,7 +558,7 @@ final class GroupDeviceFlow {
         }
     }
 
-    private void await(String step, BooleanSupplier predicate) {
+    void await(String step, BooleanSupplier predicate) {
         await(step, predicate, 45);
     }
 
@@ -554,7 +573,7 @@ final class GroupDeviceFlow {
         throw new AssertionError("Timed out at " + step);
     }
 
-    private boolean ready() {
+    boolean ready() {
         return visible(R.id.retry_groups) && root().findViewById(R.id.retry_groups).isEnabled()
                 && !visible(R.id.groups_status);
     }
@@ -563,7 +582,7 @@ final class GroupDeviceFlow {
         return text(R.id.groups_status, string(R.string.groups_offline));
     }
 
-    private void click(int id) {
+    void click(int id) {
         await("enabled " + activity.getResources().getResourceEntryName(id),
                 () -> visible(id) && root().findViewById(id).isEnabled());
         test.runOnMainSync(() -> {
@@ -573,7 +592,7 @@ final class GroupDeviceFlow {
         });
     }
 
-    private void dialog(String value) {
+    void dialog(String value) {
         await("dialog", () -> findDialog(activity.getSupportFragmentManager()) != null);
         test.runOnMainSync(() -> {
             Dialog dialog = findDialog(activity.getSupportFragmentManager());
@@ -591,10 +610,10 @@ final class GroupDeviceFlow {
         return null;
     }
 
-    private View root() { return activity.getWindow().getDecorView(); }
-    private String string(int id) { return activity.getString(id); }
-    private void set(int id, String value) { ((TextView) root().findViewById(id)).setText(value); }
-    private boolean visible(int id) { return visibleView(root(), id) != null; }
+    View root() { return activity.getWindow().getDecorView(); }
+    String string(int id) { return activity.getString(id); }
+    void set(int id, String value) { ((TextView) root().findViewById(id)).setText(value); }
+    boolean visible(int id) { return visibleView(root(), id) != null; }
 
     private View visibleView(View view, int id) {
         if (!view.isShown()) return null;
@@ -609,12 +628,12 @@ final class GroupDeviceFlow {
         return null;
     }
 
-    private boolean text(int id, String value) {
+    boolean text(int id, String value) {
         TextView view = root().findViewById(id);
         return view != null && view.isShown() && value.contentEquals(view.getText());
     }
 
-    private int count(View view, int id) {
+    int count(View view, int id) {
         if (!view.isShown()) return 0;
         int total = view.getId() == id ? 1 : 0;
         if (view instanceof ViewGroup) {

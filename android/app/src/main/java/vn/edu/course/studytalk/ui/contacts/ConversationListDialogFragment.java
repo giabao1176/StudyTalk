@@ -14,12 +14,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import vn.edu.course.studytalk.ui.common.GlassDialog;
 
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.contacts.DirectConversation;
 import vn.edu.course.studytalk.databinding.DialogConversationsBinding;
 import vn.edu.course.studytalk.databinding.ItemDirectConversationBinding;
+import vn.edu.course.studytalk.ui.common.StudyAvatar;
 
 /** Lists real Room-cached 1-to-1 DIRECT conversations. */
 public final class ConversationListDialogFragment extends DialogFragment {
@@ -42,7 +43,8 @@ public final class ConversationListDialogFragment extends DialogFragment {
         });
         model.getState().observe(this, current -> renderEmpty(binding, model));
 
-        return new MaterialAlertDialogBuilder(requireContext())
+        return new GlassDialog(requireContext())
+                .setIcon(R.drawable.ic_study_people)
                 .setTitle(R.string.conversations_title)
                 .setView(binding.getRoot())
                 .setPositiveButton(android.R.string.ok, null)
@@ -80,8 +82,10 @@ public final class ConversationListDialogFragment extends DialogFragment {
 
         @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
             DirectConversation conversation = getItem(position);
-            holder.binding.directInitial.setText(ContactFilter.initialOf(conversation.peerDisplayName));
+            StudyAvatar.bind(holder.binding.directInitial, conversation.peerDisplayName);
             holder.binding.directPeer.setText(conversation.peerDisplayName);
+            holder.binding.directPeer.setContentDescription(holder.itemView.getResources()
+                    .getString(R.string.conversation_with, conversation.peerDisplayName));
             holder.binding.directPhone.setText(conversation.peerPhone);
             holder.itemView.setOnClickListener(view -> {
                 androidx.fragment.app.Fragment parent = getParentFragment();

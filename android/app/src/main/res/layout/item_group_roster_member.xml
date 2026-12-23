@@ -1,17 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
-    android:paddingVertical="@dimen/study_space_small"
-    android:orientation="horizontal">
-
+    android:minHeight="56dp"
+    android:paddingVertical="4dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="4dp"
+    android:foreground="?attr/selectableItemBackground">
     <TextView
         android:id="@+id/member_initial"
-        android:layout_width="48dp"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/study_avatar"
+        android:layout_height="@dimen/study_avatar"
         android:layout_marginEnd="12dp"
         android:background="@drawable/groups_badge"
         android:gravity="center"
@@ -19,18 +20,23 @@
         android:minHeight="48dp"
         android:textAppearance="?attr/textAppearanceTitleMedium"
         android:textColor="?attr/colorOnSurface" />
-
     <TextView
         android:id="@+id/member_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
+        android:textAppearance="@style/StudyStrong" />
+    <TextView
+        android:id="@+id/member_role"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/StudyRole"
+        android:layout_marginStart="@dimen/study_space_small"
+        android:text="@string/study_role_admin" />
     <com.google.android.material.button.MaterialButton
         android:id="@+id/member_action"
         style="@style/GroupsIcon"
         android:tooltipText="@string/groups_remove"
         app:icon="@drawable/ic_study_delete"
-        app:iconTint="?attr/colorError" />
+        app:iconTint="@color/study_secondary" />
 </LinearLayout>

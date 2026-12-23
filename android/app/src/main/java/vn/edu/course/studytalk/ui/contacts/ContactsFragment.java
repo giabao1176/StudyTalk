@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import vn.edu.course.studytalk.ui.common.GlassDialog;
 
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +26,7 @@ import vn.edu.course.studytalk.databinding.FragmentContactsBinding;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
 import vn.edu.course.studytalk.ui.contacts.ContactsViewModel.Status;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
+import vn.edu.course.studytalk.ui.groups.GroupsInsets;
 
 public final class ContactsFragment extends Fragment {
     private FragmentContactsBinding binding;
@@ -34,11 +36,13 @@ public final class ContactsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentContactsBinding.inflate(inflater, container, false);
+        binding.contactsBack.setOnClickListener(v -> getParentFragmentManager().popBackStack());
         return binding.getRoot();
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
+        GroupsInsets.apply(view);
         ContactsViewModel model = ContactsViewModel.from(requireActivity());
         ContactAdapter adapter = new ContactAdapter(
                 contact -> model.openDirectConversation(contact.userId),
@@ -58,7 +62,19 @@ public final class ContactsFragment extends Fragment {
             renderContactList(model, adapter);
         }));
         binding.buttonSearch.setOnClickListener(v -> model.search());
-        binding.buttonAdd.setOnClickListener(v -> model.addCandidate());
+        binding.phoneInput.setOnEditorActionListener((field, action, event) ->
+                action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH && binding.buttonSearch.performClick());
+        binding.buttonAdd.setOnClickListener(v -> {
+            ContactsViewModel.State stateNow = model.getState().getValue();
+            if (stateNow == null || stateNow.found == null || stateNow.alreadyAdded) return;
+            if (getChildFragmentManager().findFragmentByTag("save_contact") == null) {
+                ConfirmContact dialog = new ConfirmContact();
+                Bundle args = new Bundle();
+                args.putString("candidate", stateNow.found.userId);
+                dialog.setArguments(args);
+                dialog.showNow(getChildFragmentManager(), "save_contact");
+            }
+        });
         binding.buttonRetry.setOnClickListener(v -> model.refresh());
         binding.buttonConversations.setOnClickListener(v -> {
             if (getChildFragmentManager().findFragmentByTag("conversations") != null) return;
@@ -113,6 +129,7 @@ public final class ContactsFragment extends Fragment {
                 binding.searchResult.setText(getString(
                         R.string.contact_item_format, current.found.displayName, current.found.phone));
             }
+            binding.buttonAdd.setVisibility(current.found != null && !current.alreadyAdded ? View.VISIBLE : View.GONE);
             binding.buttonAdd.setEnabled(interactive && current.found != null && !current.alreadyAdded);
             renderContactList(model, adapter);
         });
@@ -149,9 +166,32 @@ public final class ContactsFragment extends Fragment {
         };
     }
 
+    public static final class ConfirmContact extends androidx.fragment.app.DialogFragment {
+        @NonNull @Override public android.app.Dialog onCreateDialog(@Nullable Bundle saved) {
+            ContactsViewModel model = ContactsViewModel.from(requireActivity());
+            String id = requireArguments().getString("candidate");
+            ContactsViewModel.State current = model.getState().getValue();
+            MaterialAlertDialogBuilder builder = new GlassDialog(requireContext())
+                    .setNegativeButton(android.R.string.cancel, null);
+            if (current == null || current.found == null || !current.found.userId.equals(id))
+                return builder.setMessage(R.string.contacts_error).create();
+            model.getState().observe(this, state -> {
+                if (!state.signedIn || state.found == null || !state.found.userId.equals(id))
+                    dismissAllowingStateLoss();
+            });
+            return builder.setTitle(R.string.study_add_confirm)
+                    .setMessage(getString(R.string.contact_item_format, current.found.displayName, current.found.phone))
+                    .setPositiveButton(R.string.contacts_add, (dialog, which) -> {
+                        ContactsViewModel.State latest = model.getState().getValue();
+                        if (latest != null && latest.found != null && latest.found.userId.equals(id))
+                            model.addCandidate();
+                    }).create();
+        }
+    }
+
     private void confirmRemove(ContactsViewModel model, SavedContact contact) {
         dismissActiveDialog();
-        activeDialog = new MaterialAlertDialogBuilder(requireContext())
+        activeDialog = new GlassDialog(requireContext())
                 .setTitle(R.string.contacts_remove_title)
                 .setMessage(getString(R.string.contacts_remove_confirm, contact.displayName))
                 .setNegativeButton(R.string.contacts_cancel, null)

@@ -1,31 +1,55 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/study_space_medium">
-
+    android:orientation="vertical">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical">
-
+        android:gravity="center_vertical"
+        android:id="@+id/chat_header"
+        android:minHeight="56dp"
+        android:paddingVertical="@dimen/study_space_xs"
+        android:paddingHorizontal="4dp"
+        android:background="@drawable/glass_toolbar">
         <com.google.android.material.button.MaterialButton
             android:id="@+id/chat_back"
             style="@style/GroupsIcon"
             android:contentDescription="@string/chat_back"
-            app:icon="@drawable/ic_ai_back" />
-
+            app:icon="@drawable/ic_ai_back"
+            android:tooltipText="@string/chat_back" />
         <TextView
-            android:id="@+id/chat_title"
+            android:id="@+id/chat_avatar"
+            android:layout_width="@dimen/study_avatar_compact"
+            android:layout_height="@dimen/study_avatar_compact"
+            style="@style/StudyAvatar"
+            android:layout_marginEnd="@dimen/study_space_small"
+            android:importantForAccessibility="yes" />
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceTitleLarge"
-            android:textColor="@color/study_text" />
-
+            android:orientation="vertical"
+            android:layout_weight="1">
+            <TextView
+                android:id="@+id/chat_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/GroupsTitle"
+                android:textColor="@color/study_text"
+                android:textSize="18sp"
+                android:letterSpacing="-0.025" />
+            <TextView
+                android:id="@+id/chat_kind"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/StudyCaption"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="12sp" />
+        </LinearLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/chat_call"
             style="@style/GroupsIcon"
@@ -36,120 +60,269 @@
             android:id="@+id/chat_refresh"
             style="@style/GroupsIcon"
             android:contentDescription="@string/chat_refresh"
-            app:icon="@drawable/ic_study_refresh" />
+            app:icon="@drawable/ic_study_refresh"
+            android:tooltipText="@string/chat_refresh" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chat_menu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            style="@style/GroupsIcon"
+            android:contentDescription="@string/emerald_menu"
+            app:icon="@drawable/ic_more"
+            android:tooltipText="@string/emerald_menu" />
     </LinearLayout>
-
     <LinearLayout
         android:id="@+id/chat_home_controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:layout_marginBottom="4dp"
+        android:layout_marginHorizontal="@dimen/study_space_medium"
+        android:layout_marginTop="0dp">
         <EditText
             android:id="@+id/chat_search"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:hint="@string/chat_search"
             android:inputType="text"
             android:maxLines="1"
+            android:minHeight="@dimen/study_touch"
+            android:saveEnabled="false"
+            android:background="@drawable/glass_search"
+            android:drawableStart="@drawable/ic_study_search"
+            android:drawablePadding="@dimen/study_space_small"
+            android:drawableTint="@color/study_secondary"
+            android:paddingHorizontal="@dimen/study_space_medium"
+            android:textSize="@dimen/loop_body"
+            android:imeOptions="actionSearch"
+            android:singleLine="true"
+            android:importantForAutofill="no" />
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chat_filters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:chipSpacingHorizontal="4dp"
+            app:chipSpacingVertical="0dp">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filter_all"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:text="@string/emerald_all"
+                android:checked="true"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/study_chip"
+                app:chipStrokeWidth="0dp"
+                app:chipCornerRadius="16dp"
+                android:textColor="@color/nav_item_color"
+                app:ensureMinTouchTargetSize="true"
+                android:textSize="@dimen/loop_caption"
+                app:textStartPadding="4dp"
+                app:textEndPadding="4dp"
+                app:chipMinHeight="32dp"
+                app:chipStartPadding="@dimen/study_space_small"
+                app:chipEndPadding="@dimen/study_space_small" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filter_direct"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:text="@string/emerald_direct"
+                android:checked="false"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/study_chip"
+                app:chipStrokeWidth="0dp"
+                app:chipCornerRadius="16dp"
+                android:textColor="@color/nav_item_color"
+                app:ensureMinTouchTargetSize="true"
+                android:textSize="@dimen/loop_caption"
+                app:textStartPadding="4dp"
+                app:textEndPadding="4dp"
+                app:chipMinHeight="32dp"
+                app:chipStartPadding="@dimen/study_space_small"
+                app:chipEndPadding="@dimen/study_space_small" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filter_groups"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:text="@string/emerald_groups"
+                android:checked="false"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/study_chip"
+                app:chipStrokeWidth="0dp"
+                app:chipCornerRadius="16dp"
+                android:textColor="@color/nav_item_color"
+                app:ensureMinTouchTargetSize="true"
+                android:textSize="@dimen/loop_caption"
+                app:textStartPadding="4dp"
+                app:textEndPadding="4dp"
+                app:chipMinHeight="32dp"
+                app:chipStartPadding="@dimen/study_space_small"
+                app:chipEndPadding="@dimen/study_space_small" />
+        </com.google.android.material.chip.ChipGroup>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/chat_feedback"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginHorizontal="12dp">
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/chat_progress"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:indeterminate="true" />
+        <TextView
+            android:id="@+id/chat_notice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:paddingVertical="@dimen/study_space_small"
+            android:gravity="center"
+            android:textColor="@color/study_secondary"
+            style="@style/GroupsNotice" />
+        <Button
+            android:id="@+id/chat_older"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:minHeight="48dp"
-            android:saveEnabled="false" />
+            android:text="@string/chat_older" />
+        <LinearLayout
+            android:id="@+id/chat_file_retry_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:visibility="gone"
+            style="?android:attr/buttonBarStyle">
+            <Button
+                android:id="@+id/chat_retry_file"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/chat_retry_file"
+                android:layout_weight="1"
+                android:paddingHorizontal="@dimen/study_space_xs"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:minHeight="48dp" />
+            <Button
+                android:id="@+id/chat_discard_file"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/chat_discard_file"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_weight="1"
+                android:paddingHorizontal="@dimen/study_space_xs"
+                android:minHeight="48dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout
+        android:id="@+id/chat_viewport"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:id="@+id/chat_swipe">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/chat_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingVertical="@dimen/study_space_small" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/chat_new"
             style="@style/GroupsIcon"
-            android:contentDescription="@string/chat_new"
-            app:icon="@drawable/ic_study_plus" />
-    </LinearLayout>
-
-    <ProgressBar
-        android:id="@+id/chat_progress"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:indeterminate="true" />
-
-    <TextView
-        android:id="@+id/chat_notice"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:accessibilityLiveRegion="polite"
-        android:paddingVertical="@dimen/study_space_small"
-        android:gravity="center"
-        android:textColor="@color/study_secondary" />
-
-    <Button
-        android:id="@+id/chat_older"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:minHeight="48dp"
-        android:text="@string/chat_older" />
-
-    <LinearLayout
-        android:id="@+id/chat_file_retry_controls"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:visibility="gone">
-        <Button android:id="@+id/chat_retry_file" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/chat_retry_file" />
-        <Button android:id="@+id/chat_discard_file" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/chat_discard_file" />
-    </LinearLayout>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/chat_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingVertical="@dimen/study_space_small" />
-
+            android:contentDescription="@string/loop_new_chat"
+            app:icon="@drawable/ic_loop_new_chat"
+            app:backgroundTint="@color/study_primary"
+            app:iconTint="@color/study_on_primary"
+            app:cornerRadius="@dimen/loop_field"
+            android:layout_gravity="bottom|end"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_margin="16dp"
+            android:elevation="3dp"
+            app:iconSize="24dp"
+            android:tooltipText="@string/loop_new_chat"
+            app:strokeColor="@color/loop_line"
+            app:strokeWidth="1dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:insetLeft="0dp"
+            android:insetRight="0dp" />
+    </FrameLayout>
     <LinearLayout
         android:id="@+id/chat_composer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingVertical="@dimen/study_space_small"
-        android:gravity="center_vertical">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/chat_attach"
-            style="@style/GroupsIcon"
-            android:contentDescription="@string/chat_attach"
-            app:icon="@drawable/ic_study_plus" />
-
-        <EditText
-            android:id="@+id/chat_input"
+        android:gravity="bottom"
+        android:paddingHorizontal="@dimen/study_space_control">
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@drawable/chat_in"
-            android:hint="@string/chat_input"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences|textMultiLine"
-            android:maxLines="3"
-            android:minHeight="48dp"
-            android:padding="12dp"
-            android:saveEnabled="false"
-            android:textColor="@color/study_text"
-            android:textColorHint="@color/study_secondary"
-            android:textSize="16sp" />
-
+            android:background="@drawable/study_compose"
+            android:elevation="@dimen/emerald_shadow"
+            android:id="@+id/chat_pill">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chat_attach"
+                style="@style/GroupsIcon"
+                android:contentDescription="@string/chat_attach"
+                app:icon="@drawable/ic_study_clip"
+                android:tooltipText="@string/chat_attach"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:iconTint="@color/study_secondary" />
+            <EditText
+                android:id="@+id/chat_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:hint="@string/chat_input"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="3"
+                android:minHeight="48dp"
+                android:saveEnabled="false"
+                android:textColor="@color/study_text"
+                android:textColorHint="@color/study_secondary"
+                android:textSize="@dimen/loop_name"
+                android:imeOptions="flagNoExtractUi|flagNoPersonalizedLearning"
+                android:paddingVertical="6dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="@dimen/study_space_medium"
+                app:layout_constraintStart_toEndOf="@id/chat_attach"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/chat_send"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginStart="@dimen/study_space_small"
             android:contentDescription="@string/chat_send"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:padding="0dp"
-            app:cornerRadius="26dp"
+            app:cornerRadius="24dp"
             app:icon="@drawable/ic_study_send"
             app:iconGravity="textStart"
             app:iconPadding="0dp"
-            app:iconTint="@color/study_on_primary" />
+            app:iconTint="@color/send_ink"
+            app:backgroundTint="@color/send_surface"
+            app:iconSize="22dp"
+            android:tooltipText="@string/chat_send"
+            app:strokeColor="@color/loop_line"
+            app:strokeWidth="1dp" />
     </LinearLayout>
 </LinearLayout>

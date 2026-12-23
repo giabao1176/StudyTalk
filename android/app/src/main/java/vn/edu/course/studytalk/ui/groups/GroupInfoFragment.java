@@ -46,6 +46,17 @@ public final class GroupInfoFragment extends Fragment {
                 RemoveGroupMemberDialogFragment.newInstance(groupId, member.userId)
                         .showNow(getChildFragmentManager(), "remove_member"));
         binding.memberList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            androidx.recyclerview.widget.DefaultItemAnimator animator =
+                    new androidx.recyclerview.widget.DefaultItemAnimator();
+            animator.setSupportsChangeAnimations(false);
+            animator.setAddDuration(180);
+            animator.setRemoveDuration(150);
+            animator.setMoveDuration(200);
+            binding.memberList.setItemAnimator(animator);
+        } else {
+            binding.memberList.setItemAnimator(null);
+        }
         binding.memberList.setAdapter(members);
         binding.backToGroups.setOnClickListener(button -> getParentFragmentManager().popBackStack());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),

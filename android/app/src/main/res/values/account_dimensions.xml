@@ -1,4 +1,4 @@
 <resources>
-    <dimen name="account_hero_height">152dp</dimen>
-    <dimen name="account_hero_bottom_margin">24dp</dimen>
+    <dimen name="account_hero_height">96dp</dimen>
+    <dimen name="account_hero_bottom_margin">16dp</dimen>
 </resources>

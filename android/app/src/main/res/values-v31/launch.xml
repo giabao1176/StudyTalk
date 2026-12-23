@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.StudyTalk.Launch" parent="Theme.StudyTalk">
+        <item name="android:windowSplashScreenBackground">@color/loop_splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/loop_splash</item>
+        <item name="android:windowSplashScreenAnimationDuration">520</item>
+    </style>
+</resources>

@@ -1,10 +1,10 @@
 <resources>
-    <string name="contacts_title">Danh bạ &amp; Chat riêng</string>
-    <string name="contacts_subtitle">Tìm tài khoản StudyTalk theo số điện thoại để lưu liên hệ và mở hội thoại 1–1.</string>
+    <string name="contacts_title">Danh bạ</string>
+    <string name="contacts_subtitle">Tìm tài khoản Loop theo số điện thoại để lưu liên hệ và mở hội thoại 1–1.</string>
     <string name="contacts_phone_hint">Số điện thoại</string>
     <string name="contacts_search">Tìm kiếm</string>
     <string name="contacts_add">Thêm liên hệ</string>
-    <string name="contacts_search_hint">Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng 0.</string>
+    <string name="contacts_search_hint">Dùng số có 10 chữ số đã đăng ký Loop.</string>
     <string name="contacts_invalid_phone">Hãy nhập 10 chữ số, bắt đầu bằng 0.</string>
     <string name="contacts_not_found">Không tìm thấy tài khoản nào với số điện thoại này.</string>
     <string name="contacts_found">Đã tìm thấy tài khoản. Bạn có thể lưu liên hệ này.</string>
@@ -12,7 +12,7 @@
     <string name="contacts_already_added">Tài khoản này đã có trong danh bạ của bạn.</string>
     <string name="contacts_removed">Đã xóa liên hệ khỏi danh bạ.</string>
     <string name="contacts_list_title">Danh bạ đã lưu</string>
-    <string name="contacts_filter_hint">Lọc theo tên hoặc số điện thoại</string>
+    <string name="contacts_filter_hint">Tên hoặc số điện thoại</string>
     <string name="contacts_no_matches">Không tìm thấy liên hệ phù hợp.</string>
     <string name="contacts_empty">Chưa có liên hệ nào. Tìm theo số điện thoại để thêm bạn mới.</string>
     <string name="contact_item_format">%1$s · %2$s</string>
@@ -29,7 +29,7 @@
     <string name="contacts_error">Không thể cập nhật danh bạ. Hãy thử lại.</string>
     <string name="contacts_retry">Làm mới</string>
     <string name="conversations_title">Hội thoại riêng</string>
-    <string name="conversations_subtitle">Danh sách hội thoại 1–1 đồng bộ từ máy chủ. Nhấn vào một dòng để mở hội thoại.</string>
+    <string name="conversations_subtitle">Chọn một người để tiếp tục trò chuyện.</string>
     <string name="conversations_empty">Chưa có hội thoại riêng nào. Nhấn vào một liên hệ để tạo hoặc mở.</string>
     <string name="conversation_with">Chat riêng · %1$s</string>
     <string name="conversation_direct_detail">Người nhận: %1$s (%2$s)\nMã hội thoại (conversationId):\n%3$s\n\nĐã lưu trên máy chủ và sẵn sàng nối sang màn hình Trò chuyện khi phần gửi tin được tích hợp.</string>

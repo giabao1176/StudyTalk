@@ -68,6 +68,24 @@ test('existing database is backed up before adding read receipts', async t => {
     assert.equal(names.filter(n => n.includes('.before-read-receipts-')).length, 1);
 });
 
+test('upgrades profiles and read receipts together with one backup', async t => {
+    const settings = testSettings(t);
+    let user;
+    await withServer(settings, async call => { user = await register(call, 10); });
+    const old = new DatabaseSync(settings.databasePath);
+    old.exec('DROP TABLE chat_read_receipts; DROP TABLE profiles');
+    old.close();
+    await withServer(settings, async call => { await call('GET', '/chat', 200, user.token); });
+    const names = readdirSync(nodePath.dirname(settings.databasePath));
+    assert.equal(names.filter(n => n.includes('.before-read-receipts-')).length, 1);
+    assert.equal(names.filter(n => n.includes('.before-profiles-')).length, 0);
+    const upgraded = new DatabaseSync(settings.databasePath);
+    try {
+        assert.equal(upgraded.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name IN ('profiles', 'chat_read_receipts')").get().n, 2);
+        assert.equal(upgraded.prepare('SELECT count(*) n FROM account_users WHERE id=?').get(user.user.id).n, 1);
+    } finally { upgraded.close(); }
+});
+
 async function group(call, owner, memberIds = []) {
     const result = await call('POST', '/conversations', 201, owner.token, { type: 'GROUP', name: 'Chat', memberIds });
     return result.id;
@@ -143,7 +161,7 @@ test('DIRECT uses the peer name and cursor pages do not skip older text on a con
         } finally { db.close(); }
         const url = path(id);
         assert.deepEqual((await call('GET', '/chat', 200, b.token)).items,
-            [{ id, type: 'DIRECT', name: a.user.displayName, lastMessage: null, lastMessageAt: null, unreadCount: 0 }]);
+            [{ id, type: 'DIRECT', peerUserId: a.user.id, name: a.user.displayName, lastMessage: null, lastMessageAt: null, unreadCount: 0 }]);
         const first = await call('POST', url, 201, a.token, draft('first'));
         const second = await call('POST', url, 201, b.token, draft('second'));
         const summary = (await call('GET', '/chat', 200, b.token)).items.find(item => item.id === id);
@@ -151,6 +169,7 @@ test('DIRECT uses the peer name and cursor pages do not skip older text on a con
         assert.equal(summary.lastMessageAt, second.createdAt);
         const page = await call('GET', url + '?limit=1', 200, a.token);
         assert.equal(page.conversation.name, b.user.displayName);
+        assert.equal(page.conversation.peerUserId, b.user.id);
         assert.equal(page.nextCursor, second.id);
         await call('POST', url, 201, a.token, draft('third'));
         const older = await call('GET', url + '?before=' + page.nextCursor, 200, b.token);

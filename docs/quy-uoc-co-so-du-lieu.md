@@ -69,3 +69,12 @@ Kịch bản gửi/nhận hai chiều bằng hai tài khoản lần lượt trê
 # Tệp trong hội thoại — cập nhật 22/12/2026
 
 Backend dùng `messages` và `attachments` hiện có, cùng bảng mới `chat_attachment_content` chứa tên và nội dung BLOB, khóa ngoại tới `attachments`. Hai người dùng cùng truy cập một backend mới thấy chung dữ liệu; kéo Git không sao chép dữ liệu SQLite đang chạy. Khi nâng cấp tệp hiện có, `open.js` sao lưu `VACUUM INTO` trước rồi tạo bảng trong giao dịch. Không commit cơ sở dữ liệu hoặc tệp người dùng. Cần chạy backend phiên bản mới cùng Android mới và tự sao lưu trước khi nâng cấp dữ liệu quan trọng.
+
+
+## Loop UI 2.0 · Hồ sơ dùng chung Account
+
+Chỉ áp dụng ở StudyTalk-UI. Nâng cấp bằng backend cùng phiên bản trên bản sao thử. Không trỏ thử nghiệm vào database demo. `backend/database/profiles.sql` thêm quan hệ tùy chọn 1–1 với `account_users(id)` qua `profiles.user_id` (PK, FK, ON DELETE CASCADE). Tên và số đăng nhập vẫn ở Account. username có UNIQUE COLLATE NOCASE, giá trị trống là NULL. Các trường bio, status_text, school, major, class_name, birth_date có thể NULL. show_bio mặc định 1, show_study và show_birth mặc định 0. updated_at là mili giây Unix, tăng sau mỗi lần ghi. Truy vấn thông tin dùng LEFT JOIN cho tài khoản cũ chưa có hàng profiles. Chỉ mục feed_posts_by_author phục vụ danh sách bài công khai.
+
+open.js tạo bản sao bằng VACUUM INTO trước khi nâng cấp database cũ. Khi chỉ thiếu profiles, tên bản sao theo mẫu `<db>.before-profiles-<uuid>.sqlite`. Database thiếu nhiều mô-đun dùng bản sao của bước nâng cấp đầu tiên. DDL nằm trong giao dịch BEGIN IMMEDIATE, kiểm tra cấu trúc và khóa ngoại. Máy chủ lưu UUID ảnh tại avatar và cover. Tệp JPEG và bản thu nhỏ nằm trong thư mục riêng `<đường dẫn database>.media`. Không phục vụ tệp tĩnh và không đưa database, khóa phiên, ảnh hay bản sao vào Git. Thay ảnh ghi tệp mới trước COMMIT, dọn tệp cũ sau khi ghi thành công. Nếu tiến trình bị dừng giữa chừng có thể còn tệp rời.
+
+Khi sao lưu, dừng ghi trên bản cần sao lưu, chụp SQLite nhất quán cùng thư mục ảnh tương ứng. Khôi phục vào đường dẫn mới, kiểm tra integrity_check và foreign_key_check, chạy đúng phiên bản server rồi mới chuyển ứng dụng sang. Không chép đè một tệp SQLite vào nơi đang chạy WAL. Xem thêm [hợp đồng API](api-contract.md).

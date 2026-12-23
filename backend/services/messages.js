@@ -15,7 +15,10 @@ function page(items, limit) {
 }
 
 function messageService(db, publish) {
-    const rooms = `SELECT c.id, c.type, CASE WHEN c.type = 'GROUP' THEN c.name ELSE
+    const rooms = `SELECT c.id, c.type,
+        CASE WHEN c.type='DIRECT' THEN (SELECT peer.user_id FROM memberships peer
+            WHERE peer.conversation_id=c.id AND peer.user_id<>me.user_id LIMIT 1) END AS peerUserId,
+        CASE WHEN c.type = 'GROUP' THEN c.name ELSE
         (SELECT u.displayName FROM memberships peer JOIN account_users u ON u.id = peer.user_id
          WHERE peer.conversation_id = c.id AND peer.user_id <> me.user_id LIMIT 1) END AS name
         FROM memberships me JOIN conversations c ON me.conversation_id = c.id WHERE me.user_id = ?`;

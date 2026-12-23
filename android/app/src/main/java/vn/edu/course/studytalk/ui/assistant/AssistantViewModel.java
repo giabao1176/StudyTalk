@@ -25,6 +25,7 @@ import vn.edu.course.studytalk.data.assistant.AssistantRepository.Entry;
 import vn.edu.course.studytalk.data.assistant.AssistantRepository.Question;
 import vn.edu.course.studytalk.data.assistant.AssistantRepository.Page;
 import vn.edu.course.studytalk.data.assistant.RestAssistantRepository;
+import vn.edu.course.studytalk.data.assistant.PracticePreferences;
 
 public final class AssistantViewModel extends ViewModel {
     enum State {
@@ -32,7 +33,8 @@ public final class AssistantViewModel extends ViewModel {
         ASKING(R.string.ai_thinking), CLEARING(R.string.ai_clearing), INVALID(R.string.ai_invalid),
         OFFLINE(R.string.ai_offline), TIMEOUT(R.string.ai_timeout), LIMIT(R.string.ai_limit),
         ERROR(R.string.ai_error), EXPIRED(R.string.ac_expired), BUSY(R.string.ai_busy),
-        SOURCE_CHANGED(R.string.ai_source_changed);
+        SOURCE_CHANGED(R.string.ai_source_changed), READING(R.string.ai_reading_txt),
+        INVALID_DOCUMENT(R.string.ai_invalid_txt);
 
         final int message;
         State(int message) { this.message = message; }
@@ -54,6 +56,40 @@ public final class AssistantViewModel extends ViewModel {
     private Runnable retry;
     private Runnable rejected;
     private volatile int generation;
+    private String owner;
+    private boolean pickingText;
+    private PracticePreferences marks;
+
+    // Local preferences only. The server history remains the only source of questions and answers.
+    void bindOwner(Context context, String accountId) {
+        if (java.util.Objects.equals(owner, accountId)) return;
+        if (owner != null && signedIn()) session(false);
+        owner = accountId;
+        marks = null;
+        if (accountId == null) return;
+        Context app = context.getApplicationContext();
+        worker.execute(() -> {
+            PracticePreferences loaded = new PracticePreferences(app, accountId);
+            main.execute(() -> {
+                if (accountId.equals(owner)) {
+                    marks = loaded;
+                    state.setValue(state.getValue());
+                }
+            });
+        });
+    }
+
+    boolean hasMarks() { return marks != null && signedIn(); }
+
+    int mark(Entry row, String field) {
+        return hasMarks() ? marks.get(row, field) : -1;
+    }
+
+    void mark(Entry row, String field, int value) {
+        if (!hasMarks() || !rows.contains(row)) return;
+        marks.set(row, field, value);
+    }
+
 
     AssistantViewModel(Supplier<AssistantRepository> factory, Executor worker, Executor main) {
         this.factory = factory;
@@ -83,7 +119,7 @@ public final class AssistantViewModel extends ViewModel {
     boolean canRetry() { return retry != null && !busy(); }
     boolean busy() {
         State s = state.getValue();
-        return s == State.LOADING || s == State.ASKING || s == State.CLEARING;
+        return s == State.LOADING || s == State.ASKING || s == State.CLEARING || s == State.READING;
     }
 
     void session(boolean available) {
@@ -105,6 +141,54 @@ public final class AssistantViewModel extends ViewModel {
             retry = null;
             if (state.getValue() != State.READY) state.setValue(State.READY);
         }
+    }
+
+    // A tab can still be loading its history. Never replace a draft or an in-flight request.
+    boolean reviewDraft(String text) {
+        State current = state.getValue();
+        if (!signedIn() || !draft.isEmpty() || request != null || current == State.READING || current == State.CLEARING
+                || current == State.ASKING || text == null || text.trim().isEmpty()
+                || text.codePointCount(0, text.length()) > 4000) return false;
+        mode = "quiz";
+        draft = text;
+        return true;
+    }
+
+    boolean beginDocument() {
+        pickingText = signedIn() && owner != null && !busy();
+        return pickingText;
+    }
+
+    void document(Context context, android.net.Uri uri) {
+        if (!pickingText) return;
+        pickingText = false;
+        if (uri == null || !signedIn() || busy()) return;
+        android.content.ContentResolver resolver = context.getApplicationContext().getContentResolver();
+        String original = draft;
+        int ticket = ++generation;
+        state.setValue(State.READING);
+        worker.execute(() -> {
+            if (ticket != generation) return;
+            try {
+                if (!"content".equals(uri.getScheme()) || !"text/plain".equals(resolver.getType(uri))) {
+                    throw new IOException("TXT required");
+                }
+                vn.edu.course.studytalk.data.feed.FeedRepository.AttachmentPayload file =
+                        vn.edu.course.studytalk.ui.feed.FeedAttachment.read(resolver, uri);
+                if (!"text/plain".equals(file.mime)) throw new IOException("Document type changed");
+                String result = LessonText.combine(original, android.util.Base64.decode(file.data, android.util.Base64.NO_WRAP));
+                if (result == null) throw new IOException("Invalid text");
+                main.execute(() -> {
+                    if (ticket != generation) return;
+                    draft = result;
+                    request = null;
+                    retry = null;
+                    state.setValue(State.READY);
+                });
+            } catch (IOException | RuntimeException invalid) {
+                fail(ticket, State.INVALID_DOCUMENT, null);
+            }
+        });
     }
 
     void refresh() { load(null); }
@@ -151,10 +235,23 @@ public final class AssistantViewModel extends ViewModel {
         });
     }
 
+    void cancelQuestion() {
+        if (!signedIn() || state.getValue() != State.ASKING) return;
+        generation++;
+        repository.close();
+        repository = factory.get();
+        source = null;
+        // Leave ASKING before refresh, otherwise the normal busy check rejects the new load.
+        state.setValue(State.READY);
+        // The server may have committed before cancellation. Reconcile and keep the request ID.
+        refresh();
+    }
+
     void clearConfirmed() {
         submit(State.CLEARING, null, repo -> {
             repo.clear();
             return () -> {
+                if (marks != null) marks.clear();
                 rows = Collections.emptyList();
                 next = null;
                 olderPage = false;
@@ -219,6 +316,9 @@ public final class AssistantViewModel extends ViewModel {
 
     private void discard() {
         generation++;
+        pickingText = false;
+        owner = null;
+        marks = null;
         if (repository != null) repository.close();
         repository = null;
         source = null;

@@ -32,7 +32,7 @@ import vn.edu.course.studytalk.ui.account.SessionStore;
 /** One login per instance. Calls run on the chat worker. */
 public final class ChatRepository {
     public static final class Room {
-        public String id, name, type, lastMessage, lastMessageAt;
+        public String id, name, type, lastMessage, lastMessageAt, peerUserId;
         public long unreadCount;
     }
 

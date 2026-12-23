@@ -237,4 +237,30 @@ public class AssistantViewModelTest {
         @Override public void clear() { deleted = true; }
         @Override public void close() { closed = true; }
     }
+
+    @Test public void reviewIsOnlyADraftAndNeverOverwritesAnotherQuestion() {
+        org.junit.Assert.assertFalse(model.reviewDraft("  "));
+        org.junit.Assert.assertFalse(model.reviewDraft("x".repeat(4001)));
+        org.junit.Assert.assertTrue(model.reviewDraft("Room"));
+        org.junit.Assert.assertEquals("quiz", model.mode());
+        org.junit.Assert.assertEquals("Room", model.draft());
+        org.junit.Assert.assertTrue(tasks.isEmpty());
+        org.junit.Assert.assertFalse(model.reviewDraft("Other"));
+        org.junit.Assert.assertEquals("Room", model.draft());
+        model.session(false);
+        org.junit.Assert.assertTrue(model.draft().isEmpty());
+        org.junit.Assert.assertFalse(model.reviewDraft("Room"));
+    }
+
+    @Test public void cancelledRequestCannotOverwriteTheDraft() {
+        model.edit("Local question", "quiz");
+        model.send();
+        model.cancelQuestion();
+        org.junit.Assert.assertEquals(2, tasks.size());
+        tasks.remove().run();
+        tasks.remove().run();
+        org.junit.Assert.assertEquals("Local question", model.draft());
+        org.junit.Assert.assertTrue(model.rows().isEmpty());
+        org.junit.Assert.assertFalse(model.busy());
+    }
 }

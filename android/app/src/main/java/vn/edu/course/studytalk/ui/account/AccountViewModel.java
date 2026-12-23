@@ -53,6 +53,16 @@ public final class AccountViewModel extends AndroidViewModel {
     }
 
     // Consumers must still read SessionStore on a worker and authenticate with the server.
+    public void profileUpdated(String userId, String displayName) {
+        if (user != null && user.id.equals(userId)) user.displayName = displayName;
+    }
+
+    public String accountId() { return session.getValue().allowsData() && user != null ? user.id : null; }
+
+    public String displayName() {
+        return session.getValue() == Session.VALID && user != null ? user.displayName : null;
+    }
+
     public LiveData<Session> session() { return session; }
 
     // Worker results are published together on main, only after checking for a newer rejection.

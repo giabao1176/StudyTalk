@@ -1,208 +1,348 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/ai_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:theme="@style/Theme.StudyTalk.Groups"
-    android:fillViewport="true">
-
+    android:orientation="vertical"
+    android:theme="@style/Theme.StudyTalk.Groups">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:focusableInTouchMode="true"
-        android:padding="@dimen/study_space_medium">
-
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:id="@+id/ai_header"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="4dp"
+        android:background="@android:color/transparent"
+        android:paddingBottom="4dp">
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_nav_ai"
+            android:layout_marginHorizontal="8dp"
+            android:importantForAccessibility="no"
+            app:tint="@color/loop_accent" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/study_ai"
+            android:textAppearance="@style/LoopScreen"
+            android:textColor="?attr/colorOnSurface"
+            android:layout_weight="1"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ai_mock"
+            android:textAppearance="@style/LoopTime"
+            android:textColor="@color/study_primary_dark"
+            android:background="@drawable/loop_label"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:contentDescription="@string/ai_demo"
+            android:tooltipText="@string/ai_demo"
+            android:visibility="gone"
+            android:id="@+id/ai_badge" />
+        <ImageButton
+            android:id="@+id/ai_history"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_loop_history"
+            android:contentDescription="@string/ai_history"
+            app:tint="@color/study_text"
+            android:tooltipText="@string/ai_history" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone"
+        android:saveEnabled="false"
+        android:id="@+id/ai_library">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="12dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/ai_history"
+                    android:textAppearance="@style/LoopSection"
+                    android:textColor="@color/study_secondary" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ai_refresh"
+                    style="@style/GroupsIcon"
+                    android:contentDescription="@string/ai_refresh"
+                    android:tooltipText="@string/ai_refresh"
+                    app:icon="@drawable/ic_study_refresh" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ai_clear"
+                    style="@style/GroupsIcon"
+                    android:contentDescription="@string/ai_clear"
+                    android:tooltipText="@string/ai_clear"
+                    app:icon="@drawable/ic_study_delete" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/ai_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_empty"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                app:drawableTopCompat="@drawable/loop_empty_ai"
+                android:gravity="center"
+                android:padding="@dimen/study_space_medium"
+                android:drawablePadding="10dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/ai_topics" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/ai_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:focusableInTouchMode="true"
+            android:paddingHorizontal="@dimen/study_space_medium"
+            android:paddingBottom="4dp">
+            <TextView
+                android:id="@+id/ai_notice"
+                style="@style/GroupsNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="0dp"
+                android:textAppearance="@style/StudyCaption"
+                android:textColor="@color/study_accent"
+                android:textSize="12sp"
+                android:paddingVertical="2dp"
+                android:paddingHorizontal="12dp"
+                android:gravity="center"
+                android:padding="4dp"
+                android:background="@android:color/transparent" />
+            <LinearLayout
+                android:id="@+id/ai_welcome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:paddingTop="32dp"
+                android:paddingBottom="12dp">
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:src="@drawable/ic_nav_ai"
+                    android:background="@drawable/groups_badge"
+                    android:padding="12dp"
+                    android:importantForAccessibility="no" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/StudyStrong"
+                    android:text="@string/loop_ai_start"
+                    android:textSize="22sp"
+                    android:layout_marginTop="12dp"
+                    android:letterSpacing="-0.02"
+                    android:gravity="center"
+                    android:textAppearance="@style/LoopScreen"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/ai_modes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/ai_explain"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:saveEnabled="false"
+                    android:text="@string/ai_explain"
+                    app:ensureMinTouchTargetSize="true"
+                    app:checkedIconVisible="false"
+                    app:chipMinHeight="34dp"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/study_border"
+                    app:chipBackgroundColor="@color/study_chip"
+                    app:chipStrokeWidth="0dp"
+                    android:textColor="@color/nav_item_color"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="4dp"
+                    android:textSize="13sp" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/ai_summarize"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:saveEnabled="false"
+                    android:text="@string/ai_summarize"
+                    app:ensureMinTouchTargetSize="true"
+                    app:checkedIconVisible="false"
+                    app:chipMinHeight="34dp"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/study_border"
+                    app:chipBackgroundColor="@color/study_chip"
+                    app:chipStrokeWidth="0dp"
+                    android:textColor="@color/nav_item_color"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="4dp"
+                    android:textSize="13sp" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/ai_quiz"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:saveEnabled="false"
+                    android:text="@string/ai_quiz"
+                    app:ensureMinTouchTargetSize="true"
+                    app:checkedIconVisible="false"
+                    app:chipMinHeight="34dp"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/study_border"
+                    app:chipBackgroundColor="@color/study_chip"
+                    app:chipStrokeWidth="0dp"
+                    android:textColor="@color/nav_item_color"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="4dp"
+                    android:textSize="13sp" />
+            </com.google.android.material.chip.ChipGroup>
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/ai_back"
+                android:id="@+id/ai_suggestion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 style="@style/Widget.Material3.Button.TextButton"
+                android:minHeight="48dp"
+                android:gravity="start|center_vertical"
+                app:icon="@drawable/ic_study_spark"
+                android:textSize="14sp"
+                android:paddingHorizontal="12dp"
+                android:background="@drawable/glass_search"
+                app:backgroundTint="@null"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/study_primary_dark" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/ai_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/study_space_small"
+                android:indeterminate="true"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/ai_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/study_space_small"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurface" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ai_retry"
+                style="@style/GroupsSecondary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
-                android:text="@string/ai_back"
-                app:icon="@drawable/ic_ai_back" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_study_spark"
-                app:tint="?attr/colorPrimary" />
+                android:text="@string/ai_retry" />
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/ai_history_list"
+                android:layout_marginTop="12dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ai_older"
+                style="@style/GroupsSecondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/ai_older" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
-            android:text="@string/ai_title"
-            android:textAppearance="@style/GroupsTitle"
-            android:textColor="?attr/colorOnSurface" />
-
-        <TextView
-            android:id="@+id/ai_notice"
-            style="@style/GroupsNotice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/study_space_small"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/ai_modes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/ai_explain"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false"
-                android:text="@string/ai_explain"
-                app:ensureMinTouchTargetSize="true" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/ai_summarize"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false"
-                android:text="@string/ai_summarize"
-                app:ensureMinTouchTargetSize="true" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/ai_quiz"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false"
-                android:text="@string/ai_quiz"
-                app:ensureMinTouchTargetSize="true" />
-        </com.google.android.material.chip.ChipGroup>
-
+    </androidx.core.widget.NestedScrollView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp"
+        android:background="@drawable/glass_navigation"
+        android:gravity="center_vertical"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="8dp"
+        android:paddingVertical="4dp"
+        android:id="@+id/ai_composer"
+        android:elevation="3dp">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ai_document"
+            style="@style/GroupsIcon"
+            android:layout_width="@dimen/study_touch"
+            android:layout_height="@dimen/study_touch"
+            android:layout_gravity="bottom"
+            android:contentDescription="@string/ai_attach_note"
+            android:tooltipText="@string/ai_attach_note"
+            app:icon="@drawable/ic_study_clip" />
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/ai_box"
-            style="@style/GroupsField"
-            app:counterEnabled="true"
+            style="@style/StudySearch"
+            app:counterEnabled="false"
             app:counterMaxLength="4000"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
-            android:hint="@string/ai_hint_explain">
-
+            android:layout_marginTop="0dp"
+            android:hint="@string/ai_hint_explain"
+            android:layout_weight="1"
+            app:boxBackgroundColor="@color/study_editor"
+            app:boxBackgroundMode="none"
+            app:hintEnabled="false">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/ai_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="top|start"
+                android:gravity="center_vertical|start"
                 android:importantForAutofill="no"
-                android:imeOptions="flagNoPersonalizedLearning"
+                android:imeOptions="flagNoPersonalizedLearning|flagNoExtractUi"
                 android:inputType="textMultiLine|textCapSentences"
-                android:maxLines="7"
-                android:minLines="3"
+                android:maxLines="5"
+                android:minLines="1"
                 android:saveEnabled="false"
-                android:scrollbars="vertical" />
+                android:scrollbars="vertical"
+                android:textSize="16sp"
+                android:background="@android:color/transparent"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp" />
         </com.google.android.material.textfield.TextInputLayout>
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ai_send"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             app:icon="@drawable/ic_study_send"
-            app:iconGravity="textEnd"
-            android:text="@string/ai_send" />
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/ai_progress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
-            android:indeterminate="true"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/ai_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
-            android:accessibilityLiveRegion="polite"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurface" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/ai_retry"
-            style="@style/GroupsSecondary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/ai_retry" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_medium"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/ai_history"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="?attr/colorOnSurface" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ai_refresh"
-                style="@style/GroupsIcon"
-                android:contentDescription="@string/ai_refresh"
-                android:tooltipText="@string/ai_refresh"
-                app:icon="@drawable/ic_study_refresh" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ai_clear"
-                style="@style/GroupsIcon"
-                android:contentDescription="@string/ai_clear"
-                android:tooltipText="@string/ai_clear"
-                app:icon="@drawable/ic_study_delete" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/ai_empty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/ai_empty"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/ai_history_list"
-            android:layout_marginTop="@dimen/study_space_small"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/ai_older"
-            style="@style/GroupsSecondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/ai_older" />
+            app:iconGravity="textStart"
+            android:layout_marginStart="4dp"
+            android:contentDescription="@string/ai_send"
+            android:padding="0dp"
+            app:iconPadding="0dp"
+            app:cornerRadius="24dp"
+            app:iconTint="@color/send_ink"
+            app:backgroundTint="@color/send_surface"
+            android:layout_gravity="bottom"
+            app:iconSize="20dp" />
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</LinearLayout>

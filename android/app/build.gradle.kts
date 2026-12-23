@@ -30,6 +30,7 @@ dependencies {
     implementation("androidx.work:work-runtime:2.12.0")
     annotationProcessor("androidx.room:room-compiler:2.8.4")
     implementation(libs.appcompat)
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)

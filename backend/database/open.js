@@ -130,6 +130,12 @@ function openDatabase(databasePath, jwtSecret) {
             db.prepare('VACUUM INTO ?').run(databasePath + '.before-read-receipts-' + randomUUID() + '.sqlite');
         }
 
+        const needProfiles = !tables.includes('profiles');
+        if (needProfiles && !empty && !accountOnly && !needsAi && !needsContacts && !needsFeed
+                && !needsFeedAttachments && !needsChatAttachments && !needsReadReceipts) {
+            checkChatAttachments(db);
+            db.prepare('VACUUM INTO ?').run(databasePath + '.before-profiles-' + randomUUID() + '.sqlite');
+        }
         db.exec('BEGIN IMMEDIATE');
         const account = accountApi(db, jwtSecret);
         if (empty || accountOnly) {
@@ -161,6 +167,9 @@ function openDatabase(databasePath, jwtSecret) {
             db.exec(readFileSync(path.join(__dirname, 'read-receipts.sql'), 'utf8'));
         }
         checkReadReceipts(db);
+        if (needProfiles) db.exec(readFileSync(path.join(__dirname, 'profiles.sql'), 'utf8'));
+        db.prepare('SELECT user_id, username, bio, status_text, school, major, class_name, birth_date, show_bio, show_study, show_birth, avatar, cover, updated_at FROM profiles');
+        verifyForeignKey(db, 'profiles', 'user_id', 'account_users');
         db.exec('COMMIT');
         return { db, account };
     } catch (error) {

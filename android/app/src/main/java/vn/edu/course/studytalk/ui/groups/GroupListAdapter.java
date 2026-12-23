@@ -46,9 +46,10 @@ final class GroupListAdapter extends ListAdapter<GroupConversation, GroupListAda
         GroupConversation group = getItem(position);
         Resources resources = holder.itemView.getResources();
         holder.binding.groupName.setText(group.name);
+        vn.edu.course.studytalk.ui.profile.ProfileModel.membership(holder.binding.groupSelf, group.accountId);
         String count = resources.getQuantityString(R.plurals.groups_member_count, group.memberCount, group.memberCount);
-        holder.binding.groupMembers.setText(group.canManage()
-                ? resources.getString(R.string.groups_admin_name, count) : count);
+        holder.binding.groupMembers.setText(count);
+        holder.binding.groupRole.setText(group.canManage() ? R.string.study_role_admin : R.string.study_role_member);
         holder.itemView.setOnClickListener(view -> openGroup.accept(group.id));
     }
 

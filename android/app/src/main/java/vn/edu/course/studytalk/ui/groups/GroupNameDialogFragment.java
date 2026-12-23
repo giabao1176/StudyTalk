@@ -13,6 +13,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import vn.edu.course.studytalk.ui.common.GlassDialog;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.UUID;
@@ -43,7 +44,7 @@ public final class GroupNameDialogFragment extends DialogFragment {
             submittedName = state.getString("submitted");
             submitting = state.getBoolean("submitting") && model.isWriting();
         }
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(
+        MaterialAlertDialogBuilder builder = new GlassDialog(
                 new ContextThemeWrapper(requireContext(), R.style.Theme_StudyTalk_Groups));
         LayoutInflater inflater = getLayoutInflater().cloneInContext(builder.getContext());
         View form = inflater.inflate(id == null ? R.layout.dialog_create_group : R.layout.dialog_rename_group, null);
