@@ -154,3 +154,31 @@ Kịch bản nghiệm thu sau khi có Chat gồm hai nhóm trùng tên nhưng kh
 ## Gọi thoại thử nghiệm 22/12/2026
 
 Kênh `GET /api/call-signal` và sự kiện `call.invite` đã được bổ sung cùng màn hình Android. `GET /api/calls/ice` yêu cầu phiên và trả cấu hình STUN/TURN; `join` có thể kèm `callId` để từ chối lời mời cũ. Tài liệu hợp đồng và giới hạn: [goi-thoai.md](goi-thoai.md). Đã có thử nghiệm gói âm thanh trên hai và bốn máy ảo; chưa xác nhận lời nói nghe rõ hay mọi thao tác gọi.
+
+## Loop UI 2.0 · Hồ sơ và ảnh cá nhân
+
+Áp dụng cho mã tại StudyTalk-UI. Cần chạy cùng phiên bản backend và Android. Giữ cơ chế Bearer JWT của Account, kiểm tra phiên còn hiệu lực cho cả tải ảnh. `me` do máy chủ suy ra từ phiên. Một người đã đăng nhập có thể tra cứu hồ sơ cộng đồng theo ID. Phản hồi riêng tư dùng `Cache-Control: private, no-store`.
+
+| Phương thức và đường dẫn | Nội dung |
+| --- | --- |
+| GET /api/profiles/me | Hồ sơ cá nhân, quyền hiển thị, số danh bạ và nhóm của mình |
+| GET /api/profiles/:id | Hồ sơ theo ID Account, chỉ các trường được phép, kèm cờ contact đối với người khác |
+| PUT /api/profiles/me | JSON tối đa 8 KiB, bắt buộc displayName. Bỏ qua trường tùy chọn để giữ giá trị cũ, gửi chuỗi rỗng để xóa. Trả hồ sơ sau khi lưu |
+| GET /api/profiles/:id/avatar | JPEG 512 × 512. Thêm `?size=thumb` để lấy ảnh 128 × 128. Có thể dùng me |
+| GET /api/profiles/:id/cover | JPEG 1280 × 640. Có thể dùng me |
+| PUT /api/profiles/me/avatar hoặc /cover | Thân yêu cầu là byte JPEG, Content-Type image/jpeg, tối đa 2 MiB, mỗi chiều không quá 4096 px. Kiểm tra định dạng và giải mã ở máy chủ, xoay theo EXIF, cắt vừa khung rồi nén lại và bỏ metadata. Kiểm tra lại phiên trước khi thay ảnh |
+| DELETE /api/profiles/me/avatar hoặc /cover | Gỡ ảnh, trả hồ sơ mới. Android trở về chữ cái đầu hoặc bìa mặc định |
+
+Tên tối đa 60 đơn vị UTF-16. username từ 3 đến 24 ký tự theo `[A-Za-z][A-Za-z0-9_]{2,23}`, duy nhất khi so sánh không phân biệt hoa thường. Các giới hạn khác gồm bio 180, statusText 64, school 100, major 80, className 48. birthDate theo YYYY-MM-DD từ 1900-01-01 đến ngày hiện tại UTC. Từ chối chuỗi chỉ có khoảng trắng, ký tự điều khiển, trường lạ và kiểu sai. Không truyền userId, số điện thoại hoặc đường dẫn tệp trong yêu cầu sửa.
+
+Ví dụ thân PUT hồ sơ của chính người gửi
+
+```json
+{"displayName":"An Demo","username":"an_2026","school":"UIT","showStudy":true,"showBirth":false}
+```
+
+Phản hồi có id, displayName, username, mine, hasAvatar, hasCover, updatedAt (mili giây Unix, có thể null trước lần ghi đầu), postCount và posts chứa tối đa 20 bài cộng đồng gần nhất với id, body, createdAt. showBio điều khiển bio và statusText (mặc định bật), showStudy điều khiển school, major và className, showBirth điều khiển birthDate (hai cờ sau mặc định tắt). Chỉ chủ tài khoản nhận ba cờ, contacts và groups. Máy chủ loại trường ẩn khỏi phản hồi của người khác. Ảnh và tên là thông tin chung trong cộng đồng đã đăng nhập.
+
+Lỗi trả dạng `{"error":{"code":"..."}}` cho xử lý của router hồ sơ. Mã chính gồm 400 INVALID_PROFILE hoặc INVALID_IMAGE, 401 khi phiên không hợp lệ, 404 NOT_FOUND hoặc NO_IMAGE, 409 USERNAME_TAKEN, 413 PAYLOAD_TOO_LARGE, 415 JPEG_REQUIRED. Android xử lý lại phiên trên 401. Không ghi JWT ở URL hoặc log.
+
+Sự kiện sau COMMIT qua /api/realtime có version 1, type `profile.changed`, userId và updatedAt. Client loại bản ảnh cũ theo phiên bản và lấy lại bằng HTTP. Sự kiện không mang dữ liệu ảnh hay nội dung riêng tư. Bản tóm tắt phòng DIRECT có thêm peerUserId, phản hồi bảng tin có authorId để mở hồ sơ theo ID. Giữ nguyên đường dẫn gửi tin, phân quyền nhóm, tệp Chat, tệp bảng tin và API AI.

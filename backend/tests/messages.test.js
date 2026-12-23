@@ -131,7 +131,7 @@ test('DIRECT uses the peer name and cursor pages do not skip older text on a con
         } finally { db.close(); }
         const url = path(id);
         assert.deepEqual((await call('GET', '/chat', 200, b.token)).items,
-            [{ id, type: 'DIRECT', name: a.user.displayName, lastMessage: null, lastMessageAt: null }]);
+            [{ id, type: 'DIRECT', peerUserId: a.user.id, name: a.user.displayName, lastMessage: null, lastMessageAt: null }]);
         const first = await call('POST', url, 201, a.token, draft('first'));
         const second = await call('POST', url, 201, b.token, draft('second'));
         const summary = (await call('GET', '/chat', 200, b.token)).items.find(item => item.id === id);
@@ -139,6 +139,7 @@ test('DIRECT uses the peer name and cursor pages do not skip older text on a con
         assert.equal(summary.lastMessageAt, second.createdAt);
         const page = await call('GET', url + '?limit=1', 200, a.token);
         assert.equal(page.conversation.name, b.user.displayName);
+        assert.equal(page.conversation.peerUserId, b.user.id);
         assert.equal(page.nextCursor, second.id);
         await call('POST', url, 201, a.token, draft('third'));
         const older = await call('GET', url + '?before=' + page.nextCursor, 200, b.token);

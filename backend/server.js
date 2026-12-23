@@ -13,6 +13,7 @@ const { requireUser } = require('./middleware/require-user');
 const { groupRouter } = require('./routes/groups');
 const { attachRealtime } = require('./services/realtime');
 const { attachCallSignal } = require('./services/call-signal');
+const { profileRouter } = require('./routes/profiles');
 const { assistantRouter } = require('./routes/assistant');
 
 async function startServer({ host, port, databasePath, jwtSecret = randomBytes(32), heartbeatMs,
@@ -33,6 +34,7 @@ async function startServer({ host, port, databasePath, jwtSecret = randomBytes(3
         const server = http.createServer(app);
         const publish = attachRealtime(server, db, account.authenticate, heartbeatMs);
         attachCallSignal(server, db, account.authenticate, heartbeatMs, publish.call);
+        app.use('/api/profiles', profileRouter(db, account.authenticate, publish.profile, databasePath));
         app.use('/api/contacts', requireUser(account.authenticate), contactsRouter(db, account.authenticate));
         app.use('/api/feed', feedRouter(db, account.authenticate, publish.feed));
         app.use('/api/conversations/direct', requireUser(account.authenticate), directRouter(db, account.authenticate));
