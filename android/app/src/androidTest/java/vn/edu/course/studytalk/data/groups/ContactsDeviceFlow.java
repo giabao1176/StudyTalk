@@ -66,7 +66,7 @@ final class ContactsDeviceFlow {
             }
             await("socket connected", () -> new ViewModelProvider(activity)
                     .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
-            await("chat loaded", () -> enabled(chatId("chat_refresh")) && !visible(chatId("chat_progress")));
+            await("chat loaded", this::chatReady);
             if (alice) {
                 Bundle status = new Bundle();
                 status.putString("stream", "STEP direct-ready " + currentChatId() + "\n");
@@ -133,8 +133,7 @@ final class ContactsDeviceFlow {
             if (checkRealtime) {
                 await("realtime connected", () -> new ViewModelProvider(activity)
                         .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
-                await("initial chat load complete", () -> enabled(chatId("chat_refresh"))
-                        && !visible(chatId("chat_progress")));
+                await("initial chat load complete", this::chatReady);
                 SystemClock.sleep(500);
                 Bundle status = new Bundle();
                 status.putString("stream", "STEP direct-ready " + firstId + "\n");
@@ -227,12 +226,18 @@ final class ContactsDeviceFlow {
         return id;
     }
 
+    private boolean chatReady() {
+        // Loop only shows the refresh button on error. Its enabled state still tracks loading and access.
+        View refresh = root().findViewById(R.id.chat_refresh);
+        return currentChatId() != null && enabled(R.id.chat_input) && !visible(R.id.chat_progress)
+                && refresh != null && refresh.isEnabled() && !refresh.isShown();
+    }
+
     private void send(String value) {
         int input = chatId("chat_input");
-        int refresh = chatId("chat_refresh");
         int send = chatId("chat_send");
         int body = chatId("message_body");
-        await("chat input", () -> visible(input) && enabled(refresh));
+        await("chat input", this::chatReady);
         test.runOnMainSync(() -> ((TextView) root().findViewById(input)).setText(value));
         click(send);
         await("sent " + value, () -> hasText(root(), body, value));
