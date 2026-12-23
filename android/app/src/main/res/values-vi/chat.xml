@@ -1,19 +1,23 @@
 <resources>
     <string name="chat_open">Mở trò chuyện</string>
-    <string name="chat_login">Đăng nhập ở mục Tài khoản để trò chuyện.</string>
-    <string name="chat_title">Cuộc trò chuyện</string>
+    <string name="chat_login">Đăng nhập để tiếp tục trò chuyện.</string>
+    <string name="chat_title">Chat</string>
     <string name="chat_back">Quay lại</string>
     <string name="chat_refresh">Làm mới</string>
     <string name="chat_older">Xem tin cũ hơn</string>
     <string name="chat_empty">Chưa có tin nhắn. Hãy gửi lời chào!</string>
     <string name="chat_no_rooms">Chọn người trong danh bạ hoặc tham gia nhóm học để bắt đầu.</string>
-    <string name="chat_search">Tìm cuộc trò chuyện</string>
+    <string name="chat_search">Tìm kiếm</string>
     <string name="chat_no_matches">Không tìm thấy cuộc trò chuyện phù hợp.</string>
     <string name="chat_new">Bắt đầu trò chuyện từ danh bạ</string>
     <string name="chat_preview">%1$s · %2$s · %3$s</string>
+    <string name="chat_unread_count">%1$d chưa đọc</string>
     <string name="chat_input">Nhập tin nhắn</string>
     <string name="chat_send">Gửi tin nhắn</string>
     <string name="chat_sending">Đang gửi…</string>
+    <string name="chat_queued">Đang chờ gửi</string>
+    <string name="chat_queued_file">Tệp: %1$s</string>
+    <string name="chat_discard_pending">Xóa bản đang chờ</string>
     <string name="chat_failed">Gửi thất bại</string>
     <string name="chat_retry">Gửi lại</string>
     <string name="chat_sent">%1$s · Đã gửi</string>

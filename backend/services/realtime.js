@@ -101,9 +101,11 @@ function attachRealtime(server, db, authenticate, heartbeatMs = HEARTBEAT_MS) {
         }
     }
     // Feed posts are visible to all authenticated accounts; events never contain post content.
-    publish.feed = function (postId) {
+    publish.feed = postId => broadcast({ version: 1, type: 'feed.changed', postId });
+    publish.profile = (userId, updatedAt) => broadcast({ version: 1, type: 'profile.changed', userId, updatedAt });
+    function broadcast(event) {
         try {
-            const message = JSON.stringify({ version: 1, type: 'feed.changed', postId });
+            const message = JSON.stringify(event);
             for (const devices of accounts.values()) for (const device of devices) {
                 if (!active(device)) continue;
                 if (device.client.bufferedAmount > MAX_BUFFERED) device.client.terminate();

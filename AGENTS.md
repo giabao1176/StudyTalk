@@ -2,7 +2,7 @@
 
 > **Hạn chế và việc còn lại:** đọc [docs/han-che-va-viec-can-lam.md](docs/han-che-va-viec-can-lam.md) và cập nhật theo bằng chứng sau khi sửa hoặc kiểm thử; không coi kết quả API là minh chứng hai thiết bị.
 
-> **Tệp chat 22/12/2026:** có API và giao diện chọn/gửi/mở PNG, JPEG, WebP, PDF, TXT tối đa 4 MiB. Xem `docs/api-contract.md` và `docs/quy-uoc-co-so-du-lieu.md` để đồng bộ schema và giới hạn. Chưa có outbox bền vững, audio hoặc mốc đã đọc; không suy ra đã kiểm thử mọi thiết bị.
+> **Chat và giao diện 23/12/2026:** bản tích hợp đang trên nhánh cá nhân, chưa mặc định có trong `main`. Chat hỗ trợ PNG, JPEG, WebP, PDF và TXT tối đa 4 MiB, mốc đọc và hàng đợi Room với WorkManager. Kiểm thử Room và bố cục trên một máy ảo đã đạt; chưa xác nhận gửi lại sau mất mạng, đổi tài khoản hoặc tệp trên hai thiết bị. Không khẳng định có audio chat. Xem `docs/han-che-va-viec-can-lam.md`, `docs/api-contract.md` và `docs/quy-uoc-co-so-du-lieu.md`.
 
 > **Dữ liệu dùng chung:** mọi thành viên và AI đọc [docs/quy-uoc-co-so-du-lieu.md](docs/quy-uoc-co-so-du-lieu.md) trước khi thay schema, cache, đồng bộ hay API liên quan.
 
@@ -16,7 +16,7 @@
 
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 
-> **Tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
+> **Lịch sử tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
 
 > **Cập nhật trạng thái 18/12/2026:** các mốc ngày 15/12 trong tài liệu này là lịch sử. Nhánh `hieu-nhan` đã phát triển Chat văn bản, chưa tích hợp vào `main` tại thời điểm kiểm tra. Đọc [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md), giữ nguyên quyền và phần việc của các thành viên khi xử lý xung đột.
 
@@ -74,7 +74,7 @@ Trong Android, nhóm tách theo tính năng như `auth`, `contacts`, `chat`, `gr
 
 ## 6. Giao diện và cách trình bày thống nhất
 
-Giao diện chung lấy cảm hứng Auralis: đọc [docs/giao-dien/quy-uoc.md](docs/giao-dien/quy-uoc.md), [docs/dong-nhat-4-nhanh.md](docs/dong-nhat-4-nhanh.md) và dùng `android/app/src/main/res/values/study_design.xml`, `themes.xml`. Ánh xạ đầy đủ các token Material 3 từ `study_design.xml` vào `Theme.StudyTalk` để tránh ám màu tím mặc định trên thanh điều hướng và hộp thoại; thống nhất **chế độ Sáng toàn ứng dụng** (không bật Dark Mode lẻ trên từng Fragment khi `MainActivity` đang ở Light Mode). Chuẩn hóa mọi màn hình theo cùng bố cục: tiêu đề + thanh tiến trình `LinearProgressIndicator` + banner trạng thái/lỗi + thẻ `MaterialCardView` bo `24dp` viền `1dp #E7E7E4` + điều khiển bo `12dp` chạm tối thiểu `48dp` + vòng tròn Avatar chữ cái đầu `48dp` cho danh sách người/nhóm/hội thoại. Luồng mở app hướng người chưa đăng nhập về màn Đăng nhập và người có phiên hợp lệ về Trang chủ bảng tin cộng đồng; Trò chuyện là tab riêng. Điều chỉnh màn hình hiện có mà không ghi đè logic của thành viên khác.
+Giao diện tích hợp lấy từ Loop của Nam, dùng theme Material DayNight và Dock năm mục: Bảng tin, Chat, AI, Nhóm và Hồ sơ. Đọc [quy ước giao diện](docs/giao-dien/quy-uoc.md) và [bàn giao Loop](docs/loop-4/ARCHITECTURE.md); phần Auralis bên dưới tài liệu giao diện là mốc lịch sử. Giữ hỗ trợ tiếng Việt và tiếng Anh, tương phản sáng/tối, vùng chạm tối thiểu 48dp và các trạng thái tải/rỗng/lỗi. Các màn hình dùng thành phần và tài nguyên chung; không loại bỏ hành vi đã có khi thay bố cục. Chỉ coi giao diện mới đã có trên `main` sau khi PR được merge.
 
 - Màu: một màu chính, một màu phụ, màu nền, màu chữ và màu lỗi; khai báo bằng theme/colors, không để mỗi màn hình tự chọn màu.
 - Chữ và đơn vị: cùng họ chữ, cấp tiêu đề/nội dung/chú thích; kích thước chữ dùng `sp`, khoảng cách dùng `dp`. Gợi ý khoảng đệm màn hình 16dp, khoảng cách nội dung 8dp hoặc 16dp; chỉ thay đổi khi giao diện cần.

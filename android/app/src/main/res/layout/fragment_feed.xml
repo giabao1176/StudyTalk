@@ -1,33 +1,135 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:paddingHorizontal="16dp">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/feed_title" android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/feed_visibility" android:textColor="@color/study_secondary" />
-    <EditText android:id="@+id/feed_input" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:hint="@string/feed_hint" android:inputType="textCapSentences|textMultiLine"
-        android:minHeight="56dp" android:maxLines="3" android:importantForAutofill="no" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <Button android:id="@+id/feed_attach" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            style="@style/Widget.Material3.Button.TextButton" android:text="@string/feed_attach" />
-        <TextView android:id="@+id/feed_attachment_status" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:textColor="@color/study_secondary" />
-        <Button android:id="@+id/feed_remove_attachment" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            style="@style/Widget.Material3.Button.TextButton" android:text="@string/feed_remove_attachment" />
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusableInTouchMode="true">
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/feed_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/study_card"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="@dimen/study_space_small"
+            android:paddingHorizontal="@dimen/study_space_medium"
+            app:layout_scrollFlags="scroll|enterAlways">
+            <LinearLayout
+                android:id="@+id/feed_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginBottom="@dimen/study_space_xs"
+                android:minHeight="@dimen/study_touch">
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/study_logo"
+                    android:importantForAccessibility="no"
+                    android:layout_marginEnd="@dimen/study_space_xs" />
+                <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="28dp"
+                    android:layout_weight="1"
+                    android:scaleType="fitStart"
+                    android:src="@drawable/loop_wordmark"
+                    android:contentDescription="@string/app_name" />
+                <FrameLayout
+                    android:layout_width="@dimen/study_touch"
+                    android:layout_height="@dimen/study_touch"
+                    android:contentDescription="@string/loop_profile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:id="@+id/my_profile">
+                    <TextView
+                        android:id="@+id/feed_me"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        style="@style/StudyAvatar"
+                        android:contentDescription="@string/loop_profile"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:textSize="@dimen/loop_body" />
+                </FrameLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingBottom="0dp"
+                android:orientation="horizontal"
+                android:background="@drawable/glass_search">
+                <TextView
+                    android:id="@+id/compose_post"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:paddingVertical="8dp"
+                    android:text="@string/loop_thought"
+                    android:textColor="@color/study_secondary"
+                    android:textSize="@dimen/loop_body"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingHorizontal="16dp"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true" />
+                <ImageButton
+                    android:id="@+id/compose_image"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_study_image"
+                    android:contentDescription="@string/feed_attach"
+                    app:tint="@color/study_secondary"
+                    android:padding="@dimen/study_space_control" />
+            </LinearLayout>
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/feed_progress"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:indeterminate="true"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/feed_notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/study_secondary"
+                style="@style/GroupsNotice" />
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:id="@+id/feed_refresh">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/feed_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="@dimen/study_space_small" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        <Button
+            android:id="@+id/feed_older"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/feed_older"
+            style="@style/Widget.Material3.Button.TextButton" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <CheckBox android:id="@+id/feed_ai" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="@string/feed_ai" android:minHeight="48dp" />
-        <Button android:id="@+id/feed_publish" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/feed_publish" />
-        <Button android:id="@+id/feed_refresh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/feed_refresh" />
-    </LinearLayout>
-    <ProgressBar android:id="@+id/feed_progress" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true" />
-    <TextView android:id="@+id/feed_notice" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:accessibilityLiveRegion="polite" android:textColor="@color/study_secondary" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/feed_list" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1" />
-    <Button android:id="@+id/feed_older" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/feed_older" style="@style/Widget.Material3.Button.TextButton" />
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

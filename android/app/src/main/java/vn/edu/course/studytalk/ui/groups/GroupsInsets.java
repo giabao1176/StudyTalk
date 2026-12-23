@@ -1,11 +1,8 @@
 package vn.edu.course.studytalk.ui.groups;
 
-import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.view.View;
 import android.widget.EditText;
-
-import com.google.android.material.color.MaterialColors;
 
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -18,12 +15,6 @@ public final class GroupsInsets {
     private GroupsInsets() {}
 
     public static void apply(View scroll) {
-        // The shared Activity already paints the Auralis background in day mode.
-        if ((scroll.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES) {
-            scroll.setBackgroundColor(MaterialColors.getColor(scroll,
-                    com.google.android.material.R.attr.colorSurface));
-        }
         if (!(scroll instanceof NestedScrollView)) return;
         // BottomNavigationView may resize the fragment after the IME insets arrive.
         // Measuring earlier would reserve the keyboard height twice.
@@ -57,6 +48,11 @@ public final class GroupsInsets {
             send.getLocationInWindow(location);
             int throughButton = location[1] + send.getHeight() - top;
             if (throughButton <= space) rect.bottom = Math.max(rect.bottom, throughButton);
+        }
+        // Leave enough room below a filter for at least the first matching row.
+        if (field.getId() == R.id.member_query || field.getId() == R.id.contact_query) {
+            int preview = view.getResources().getDimensionPixelSize(R.dimen.study_search_preview);
+            if (space >= rect.height() + preview) rect.bottom += preview;
         }
         if (rect.height() > space) field.getFocusedRect(rect);
         field.requestRectangleOnScreen(rect, true);

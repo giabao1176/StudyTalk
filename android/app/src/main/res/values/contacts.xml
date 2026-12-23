@@ -1,10 +1,10 @@
 <resources>
-    <string name="contacts_title">Contacts &amp; Direct Chat</string>
-    <string name="contacts_subtitle">Find registered StudyTalk users by phone number to save contacts and open 1-to-1 chats.</string>
+    <string name="contacts_title">Contacts</string>
+    <string name="contacts_subtitle">Find registered Loop users by phone number to save contacts and open 1-to-1 chats.</string>
     <string name="contacts_phone_hint">Phone number</string>
     <string name="contacts_search">Search</string>
     <string name="contacts_add">Add contact</string>
-    <string name="contacts_search_hint">Enter a 10-digit phone number starting with 0.</string>
+    <string name="contacts_search_hint">Use the 10-digit number registered with Loop.</string>
     <string name="contacts_invalid_phone">Enter 10 digits starting with 0.</string>
     <string name="contacts_not_found">No registered user found for this phone number.</string>
     <string name="contacts_found">Account found. You can save this contact.</string>
@@ -12,7 +12,7 @@
     <string name="contacts_already_added">This account is already in your contacts.</string>
     <string name="contacts_removed">Contact removed.</string>
     <string name="contacts_list_title">Saved contacts</string>
-    <string name="contacts_filter_hint">Filter by name or phone</string>
+    <string name="contacts_filter_hint">Name or number</string>
     <string name="contacts_no_matches">No matching contacts found.</string>
     <string name="contacts_empty">No saved contacts yet. Search by phone number to add someone.</string>
     <string name="contact_item_format">%1$s · %2$s</string>
@@ -29,7 +29,7 @@
     <string name="contacts_error">Could not update contacts. Please try again.</string>
     <string name="contacts_retry">Refresh</string>
     <string name="conversations_title">Direct conversations</string>
-    <string name="conversations_subtitle">1-to-1 conversations synced from the server. Tap a conversation to open it.</string>
+    <string name="conversations_subtitle">Choose a contact to continue chatting.</string>
     <string name="conversations_empty">No direct conversations yet. Tap a saved contact to create or open one.</string>
     <string name="conversation_with">Direct chat · %1$s</string>
     <string name="conversation_direct_detail">Peer: %1$s (%2$s)\nConversation ID:\n%3$s\n\nSaved on the server and ready to open in the Chat tab once messaging is connected.</string>

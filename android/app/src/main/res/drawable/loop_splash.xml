@@ -1,0 +1,5 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/loop_splash_mark">
+    <target android:name="first" android:animation="@animator/loop_first" />
+    <target android:name="second" android:animation="@animator/loop_second" />
+</animated-vector>

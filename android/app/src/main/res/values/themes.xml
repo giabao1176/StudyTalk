@@ -1,27 +1,42 @@
 <resources>
-    <style name="Theme.StudyTalk" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.StudyTalk" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/study_primary</item>
         <item name="colorOnPrimary">@color/study_on_primary</item>
-        <item name="colorSecondary">@color/study_secondary</item>
+        <item name="colorPrimaryContainer">@color/study_panel</item>
+        <item name="colorOnPrimaryContainer">@color/study_ink</item>
+        <item name="colorSecondary">@color/study_accent</item>
+        <item name="colorOnSecondary">@color/study_on_primary</item>
+        <item name="colorSecondaryContainer">@color/study_panel</item>
+        <item name="colorOnSecondaryContainer">@color/study_primary</item>
+        <item name="colorTertiary">@color/study_accent</item>
         <item name="colorSurface">@color/study_background</item>
         <item name="colorOnSurface">@color/study_text</item>
         <item name="colorSurfaceContainer">@color/study_card</item>
+        <item name="colorSurfaceContainerLowest">@color/study_card</item>
         <item name="colorSurfaceContainerLow">@color/study_card</item>
-        <item name="colorSurfaceContainerHigh">@color/study_card</item>
+        <item name="colorSurfaceContainerHigh">@color/study_elevated</item>
+        <item name="colorSurfaceContainerHighest">@color/study_panel</item>
         <item name="colorSurfaceVariant">@color/study_panel</item>
         <item name="colorOnSurfaceVariant">@color/study_secondary</item>
-        <item name="colorSecondaryContainer">@color/study_panel</item>
-        <item name="colorOnSecondaryContainer">@color/study_primary</item>
         <item name="colorOutlineVariant">@color/study_border</item>
+        <item name="colorOutline">@color/study_outline</item>
         <item name="colorError">@color/study_error</item>
+        <item name="colorOnBackground">@color/study_text</item>
         <item name="android:colorBackground">@color/study_background</item>
-        <item name="android:statusBarColor">@color/study_background</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/study_background</item>
         <item name="android:fontFamily">sans</item>
+        <item name="android:textColorPrimary">@color/study_text</item>
+        <item name="android:textColorSecondary">@color/study_secondary</item>
+        <item name="android:textColorHint">@color/study_secondary</item>
         <item name="materialButtonStyle">@style/Widget.StudyTalk.Button</item>
+        <item name="textInputStyle">@style/GroupsField</item>
+        <item name="materialAlertDialogTheme">@style/StudyDialog</item>
     </style>
-    <style name="Widget.StudyTalk.Button" parent="Widget.Material3.Button">
-        <item name="cornerRadius">@dimen/study_corner_control</item>
-        <item name="android:minHeight">48dp</item>
+    <style name="StudyDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/study_card</item>
+        <item name="colorSurfaceContainerHigh">@color/study_elevated</item>
+        <item name="backgroundTint">@color/study_editor</item>
+        <item name="shapeAppearanceLargeComponent">@style/EmeraldDialogShape</item>
+        <item name="android:windowAnimationStyle">@style/EmeraldDialogMotion</item>
     </style>
 </resources>

@@ -30,7 +30,7 @@
     <string name="groups_creation_note">You will be the administrator. Open group details to add members by phone.</string>
     <string name="groups_add_member">Add member</string>
     <string name="groups_lookup_hint">Phone number</string>
-    <string name="groups_lookup_help">Enter the full phone number used to register with StudyTalk.</string>
+    <string name="groups_lookup_help">Enter the full phone number used to register with Loop.</string>
     <string name="groups_lookup_invalid">Enter 10 digits starting with 0.</string>
     <string name="groups_lookup_button">Find account</string>
     <string name="groups_lookup_empty">No eligible account found. This person may already be a member.</string>

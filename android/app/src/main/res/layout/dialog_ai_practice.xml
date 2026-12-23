@@ -1,0 +1,76 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/practice_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:paddingHorizontal="@dimen/study_space_large"
+    android:paddingVertical="@dimen/study_space_small">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/practice_stage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/StudyCaption"
+            android:textColor="@color/study_primary_dark" />
+        <TextView
+            android:id="@+id/practice_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="@dimen/study_space_small"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/StudyStrong"
+            android:textColor="?attr/colorOnSurface" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/practice_flip"
+            style="@style/GroupsSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/study_touch" />
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/practice_favorite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/study_touch"
+            android:text="@string/ai_favorite" />
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/practice_review"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/study_touch"
+            android:text="@string/ai_needs_review" />
+        <TextView
+            android:id="@+id/practice_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="@dimen/study_space_small"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/StudyBody"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/practice_a"
+            style="@style/GroupsSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/study_touch" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/practice_b"
+            style="@style/GroupsSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/study_touch" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/practice_c"
+            style="@style/GroupsSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/study_touch" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/practice_next"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/study_touch" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

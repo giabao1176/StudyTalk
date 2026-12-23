@@ -1,0 +1,10 @@
+<resources>
+    <string name="emerald_menu">Tùy chọn trò chuyện</string>
+    <string name="emerald_latest">Đến tin mới nhất</string>
+    <string name="emerald_preview">Chưa tải được ảnh. Chạm để thử lại.</string>
+    <string name="emerald_loading">Đang tải ảnh…</string>
+    <string name="emerald_all">Tất cả</string>
+    <string name="emerald_groups">Nhóm</string>
+    <string name="emerald_direct">Cá nhân</string>
+    <string name="emerald_file_meta">%1$s · %2$s</string>
+</resources>

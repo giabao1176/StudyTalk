@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="emerald_chat_title">17sp</dimen>
+    <dimen name="emerald_title">24sp</dimen>
+    <dimen name="emerald_photo">156dp</dimen>
+</resources>

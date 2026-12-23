@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import retrofit2.Response;
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.data.chat.OutboxScheduler;
 
 public final class AccountViewModel extends AndroidViewModel {
     public enum Session {
@@ -52,6 +53,16 @@ public final class AccountViewModel extends AndroidViewModel {
     }
 
     // Consumers must still read SessionStore on a worker and authenticate with the server.
+    public void profileUpdated(String userId, String displayName) {
+        if (user != null && user.id.equals(userId)) user.displayName = displayName;
+    }
+
+    public String accountId() { return session.getValue().allowsData() && user != null ? user.id : null; }
+
+    public String displayName() {
+        return session.getValue() == Session.VALID && user != null ? user.displayName : null;
+    }
+
     public LiveData<Session> session() { return session; }
 
     // Worker results are published together on main, only after checking for a newer rejection.
@@ -111,6 +122,10 @@ public final class AccountViewModel extends AndroidViewModel {
                 Session next = repo.store.rejected() ? Session.REJECTED
                         : user != null ? Session.VALID : retry ? Session.OFFLINE : Session.SIGNED_OUT;
                 if (next != session.getValue()) session.setValue(next);
+                if (user != null && (action.equals("restore") || action.equals("login") || action.equals("register"))) {
+                    try { OutboxScheduler.schedule(getApplication(), user.id); }
+                    catch (RuntimeException ignored) { /* queued entries remain on disk */ }
+                }
                 message.setValue(notice);
             });
         });
@@ -129,6 +144,12 @@ public final class AccountViewModel extends AndroidViewModel {
             if (name.isEmpty() || name.length() > 60) return R.string.ac_bad_name;
             args.put("displayName", name);
         }
+        if (action.equals("password")) {
+            if (phone.length() < 8 || phone.length() > 128 || password.length() < 8 || password.length() > 128
+                    || phone.equals(password)) return R.string.ac_password_invalid;
+            args.put("currentPassword", phone);
+            args.put("newPassword", password);
+        }
         Response<AccountRepository.Result> response = repo.request(action, args);
         if (response == null) {
             pending.user = null;
@@ -143,6 +164,8 @@ public final class AccountViewModel extends AndroidViewModel {
         if (!response.isSuccessful()) {
             if (action.equals("restore")) pending.retry = true;
             if (action.equals("logout")) return R.string.ac_local;
+            if (action.equals("password") && response.code() == 403) return R.string.ac_password_wrong;
+            if (action.equals("password") && response.code() == 409) return R.string.ac_password_conflict;
             if (response.code() == 409) return R.string.ac_duplicate;
             if (response.code() == 429) return R.string.ac_limit;
             return R.string.ac_server;
@@ -152,7 +175,7 @@ public final class AccountViewModel extends AndroidViewModel {
         if (data == null || data.user == null) throw new java.io.IOException();
         if (auth) repo.store.save(data.token);
         pending.user = data.user;
-        return action.equals("edit") ? R.string.ac_saved : 0;
+        return action.equals("edit") ? R.string.ac_saved : action.equals("password") ? R.string.ac_password_changed : 0;
     }
 
     @Override protected void onCleared() { worker.shutdown(); }

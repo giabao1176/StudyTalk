@@ -10,6 +10,7 @@ import android.util.Log;
 
 import androidx.room.Room;
 import vn.edu.course.studytalk.ui.account.AccountRecheckTest;
+import vn.edu.course.studytalk.data.chat.OutboxRoomCheck;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -51,7 +52,8 @@ public final class GroupRoomTestRunner extends Instrumentation {
             } finally {
                 db.close();
             }
-            result.putString("stream", "PASS Room: isolation, upsert, rollback, removal, cascade and reconnect pages");
+            OutboxRoomCheck.run(getTargetContext());
+            result.putString("stream", "PASS Room: group cache and outbox isolation and persistence");
             if (options != null && "contacts-direct".equals(options.getString("scenario"))) {
                 new ContactsDeviceFlow(this).run(options);
                 result.putString("stream", "PASS Room + UI contacts-direct");
@@ -65,6 +67,15 @@ public final class GroupRoomTestRunner extends Instrumentation {
                     || options.getString("scenario", "").startsWith("call-invite-"))) {
                 new CallDeviceFlow(this).run(options);
                 result.putString("stream", "PASS Room + UI " + options.getString("scenario"));
+            } else if (options != null && "profile-invalid".equals(options.getString("scenario"))) {
+                if (!"true".equals(options.getString("temporaryProfileDatabase"))) {
+                    throw new IllegalArgumentException("Use a disposable profile database");
+                }
+                vn.edu.course.studytalk.ui.profile.ProfileDeviceCheck.rejectInvalidPhoto(getTargetContext());
+                result.putString("stream", "PASS invalid JPEG rejected (400), profile and avatar unchanged");
+            } else if (options != null && "chat-layout".equals(options.getString("scenario"))) {
+                vn.edu.course.studytalk.ui.chat.ChatLayoutCheck.run(this);
+                result.putString("stream", "PASS Room + chat: 120 rows, dates, sender grouping, scrolling, long names");
             } else if (options != null && "account-recheck".equals(options.getString("scenario"))) {
                 AccountRecheckTest.run(this);
                 result.putString("stream", "PASS Account recheck: busy, coalescing, expiry and logout");

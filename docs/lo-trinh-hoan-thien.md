@@ -2,6 +2,8 @@
 
 > Trạng thái và hạn chế mới nhất tại mốc 22/12/2026: [Hạn chế và việc cần làm](han-che-va-viec-can-lam.md). Các mốc cũ bên dưới được giữ làm lịch sử.
 
+> Trên nhánh `gia-huy`, chức năng đổi mật khẩu đã được bổ sung sau các mốc bên dưới. Hợp đồng và phạm vi kiểm thử xem [api-contract.md](api-contract.md) và [han-che-va-viec-can-lam.md](han-che-va-viec-can-lam.md); chưa coi là đã tích hợp `main` hoặc đã thử trên hai thiết bị.
+
 Mốc rà soát: `main` tại `bc8e631`, ngày 20/12/2026, sau PR #14. Trò chuyện, bảng tin, realtime và tệp bảng tin đã được tích hợp ở mốc này; không suy ra đã hoàn thành mọi kiểm thử. Danh sách này là **kế hoạch thực hiện**, không phải cam kết đã hoàn thành. Mỗi bạn chịu trách nhiệm giao diện, xử lý Android, phần API/data liên quan, kiểm thử và giải thích phần mình làm; phối hợp khi chạm mã chung.
 
 **Định hướng mới:** Trang chủ là [bảng tin cộng đồng học tập](bang-tin-cong-dong.md); Trò chuyện là tab riêng. Theo yêu cầu của Gia Huy, **toàn bộ bảng tin là phần của Gia Huy**; không thay đổi nhiệm vụ hiện có của Hải, Nhân hoặc Nam và không yêu cầu họ thực hiện các hạng mục bảng tin.

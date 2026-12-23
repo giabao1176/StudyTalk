@@ -15,7 +15,10 @@ function page(items, limit) {
 }
 
 function messageService(db, publish) {
-    const rooms = `SELECT c.id, c.type, CASE WHEN c.type = 'GROUP' THEN c.name ELSE
+    const rooms = `SELECT c.id, c.type,
+        CASE WHEN c.type='DIRECT' THEN (SELECT peer.user_id FROM memberships peer
+            WHERE peer.conversation_id=c.id AND peer.user_id<>me.user_id LIMIT 1) END AS peerUserId,
+        CASE WHEN c.type = 'GROUP' THEN c.name ELSE
         (SELECT u.displayName FROM memberships peer JOIN account_users u ON u.id = peer.user_id
          WHERE peer.conversation_id = c.id AND peer.user_id <> me.user_id LIMIT 1) END AS name
         FROM memberships me JOIN conversations c ON me.conversation_id = c.id WHERE me.user_id = ?`;
@@ -29,7 +32,14 @@ function messageService(db, publish) {
         (SELECT m.created_at FROM messages m WHERE m.conversation_id = c.id AND (m.type = 'TEXT' OR
           (m.type IN ('IMAGE','FILE') AND EXISTS (SELECT 1 FROM attachments a JOIN chat_attachment_content f
            ON f.attachment_id = a.id WHERE a.message_id = m.id)))
-         ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS lastMessageAt
+         ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS lastMessageAt,
+        (SELECT count(*) FROM messages m
+         LEFT JOIN chat_read_receipts receipt ON receipt.conversation_id = c.id AND receipt.user_id = me.user_id
+         LEFT JOIN messages seen ON seen.id = receipt.message_id
+         WHERE m.conversation_id = c.id AND m.sender_id <> me.user_id
+          AND (m.type = 'TEXT' OR (m.type IN ('IMAGE','FILE') AND EXISTS
+            (SELECT 1 FROM attachments a JOIN chat_attachment_content f ON f.attachment_id = a.id WHERE a.message_id = m.id)))
+          AND (seen.id IS NULL OR (m.created_at,m.id) > (seen.created_at,seen.id))) AS unreadCount
         FROM memberships me JOIN conversations c`) + ' AND c.id > ? ORDER BY c.id LIMIT ?');
     const find = db.prepare(rooms + ' AND c.id = ?');
     const select = `SELECT m.id, m.sender_id AS senderId, u.displayName AS senderName,
@@ -118,6 +128,27 @@ function messageService(db, publish) {
         return file;
     }
 
+    function markRead(actor, id, messageId) {
+        const result = transaction('BEGIN IMMEDIATE', () => {
+            room(actor, id);
+            const target = db.prepare(`SELECT m.id,m.created_at FROM messages m WHERE m.conversation_id=? AND m.id=?
+                AND (m.type='TEXT' OR (m.type IN ('IMAGE','FILE') AND EXISTS
+                    (SELECT 1 FROM attachments a JOIN chat_attachment_content f ON f.attachment_id=a.id WHERE a.message_id=m.id)))`).get(id, messageId);
+            if (!target) throw new ChatError(400, 'INVALID_MESSAGE');
+            const existing = db.prepare(`SELECT m.id,m.created_at FROM chat_read_receipts r
+                JOIN messages m ON m.id=r.message_id WHERE r.conversation_id=? AND r.user_id=?`).get(id, actor);
+            if (existing && (existing.created_at > target.created_at ||
+                    (existing.created_at === target.created_at && existing.id >= target.id))) {
+                return { messageId: existing.id, changed: false };
+            }
+            db.prepare(`INSERT INTO chat_read_receipts(conversation_id,user_id,message_id) VALUES(?,?,?)
+                ON CONFLICT(conversation_id,user_id) DO UPDATE SET message_id=excluded.message_id`).run(id, actor, messageId);
+            return { messageId, changed: true };
+        });
+        if (result.changed) publish('chat.read', id);
+        return { messageId: result.messageId };
+    }
+
     function send(actor, id, key, body) {
         const result = transaction('BEGIN IMMEDIATE', () => {
             room(actor, id);
@@ -136,7 +167,7 @@ function messageService(db, publish) {
         return result;
     }
 
-    return { read, send, sendFile, download, list: (actor, after, limit) => page(list.all(actor, after, limit + 1), limit) };
+    return { read, send, sendFile, download, markRead, list: (actor, after, limit) => page(list.all(actor, after, limit + 1), limit) };
 }
 
 module.exports = { messageService, ChatError };

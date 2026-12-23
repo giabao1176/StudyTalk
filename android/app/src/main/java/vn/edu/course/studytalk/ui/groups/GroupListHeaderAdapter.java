@@ -14,15 +14,21 @@ final class GroupListHeaderAdapter extends RecyclerView.Adapter<GroupListHeaderA
     private final Runnable openCreateGroup;
     private final Runnable retry;
     private final Runnable openAssistant;
+    private final java.util.function.Consumer<String> search;
     private boolean empty;
+    private String query = "";
     private boolean canCreate;
     private GroupsViewModel.Status status = GroupsViewModel.Status.LOADING;
 
-    GroupListHeaderAdapter(Runnable openCreateGroup, Runnable retry, Runnable openAssistant) {
+    GroupListHeaderAdapter(Runnable openCreateGroup, Runnable retry, Runnable openAssistant,
+                           java.util.function.Consumer<String> search) {
         this.openAssistant = openAssistant;
+        this.search = search;
         this.openCreateGroup = openCreateGroup;
         this.retry = retry;
     }
+
+    void filter(String value) { query = value; }
 
     void update(GroupsViewModel model, boolean empty) {
         this.empty = empty;
@@ -37,8 +43,13 @@ final class GroupListHeaderAdapter extends RecyclerView.Adapter<GroupListHeaderA
         ItemGroupsHeaderBinding binding = ItemGroupsHeaderBinding.inflate(
                 LayoutInflater.from(parent.getContext()), parent, false);
         binding.openCreateGroup.setOnClickListener(view -> openCreateGroup.run());
+        binding.openPersonalAi.setOnClickListener(view -> openAssistant.run());
         binding.retryGroups.setOnClickListener(view -> retry.run());
-        binding.openAssistant.setOnClickListener(view -> openAssistant.run());
+        binding.searchGroups.setText(query);
+        binding.searchGroups.addTextChangedListener((GroupTextWatcher) text -> {
+            query = text.toString();
+            search.accept(query);
+        });
         return new HeaderHolder(binding);
     }
 
@@ -47,6 +58,7 @@ final class GroupListHeaderAdapter extends RecyclerView.Adapter<GroupListHeaderA
         boolean loading = status == GroupsViewModel.Status.LOADING;
         boolean ready = status == GroupsViewModel.Status.READY;
         holder.binding.openCreateGroup.setEnabled(canCreate);
+        holder.binding.retryGroups.setVisibility(ready || loading ? View.GONE : View.VISIBLE);
         holder.binding.retryGroups.setEnabled(!loading && status != GroupsViewModel.Status.SIGN_IN
                 && status != GroupsViewModel.Status.EXPIRED);
         holder.binding.groupsProgress.setVisibility(loading ? View.VISIBLE : View.GONE);

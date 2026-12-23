@@ -12,8 +12,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.function.Consumer;
 
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.profile.ProfileModel;
 import vn.edu.course.studytalk.data.groups.GroupMembership;
 import vn.edu.course.studytalk.databinding.ItemGroupRosterMemberBinding;
+import vn.edu.course.studytalk.ui.common.StudyAvatar;
 
 final class GroupRosterAdapter extends ListAdapter<GroupMembership, GroupRosterAdapter.Holder> {
     private final Consumer<GroupMembership> remove;
@@ -48,11 +50,14 @@ final class GroupRosterAdapter extends ListAdapter<GroupMembership, GroupRosterA
     @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
         GroupMembership member = getItem(position);
         boolean admin = "ADMIN".equals(member.role);
-        holder.binding.memberName.setText(admin ? holder.itemView.getResources().getString(
-                R.string.groups_admin_name, member.displayName) : member.displayName);
+        holder.binding.memberName.setText(member.displayName);
+        holder.binding.memberRole.setVisibility(admin ? View.VISIBLE : View.GONE);
+        holder.binding.memberRole.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        holder.binding.memberName.setContentDescription(admin ? holder.itemView.getResources()
+                .getString(R.string.groups_admin_name, member.displayName) : null);
         holder.binding.memberAction.setVisibility(canManage && !admin ? View.VISIBLE : View.GONE);
-        String name = member.displayName.trim();
-        holder.binding.memberInitial.setText(name.isEmpty() ? "" : name.substring(0, name.offsetByCodePoints(0, 1)));
+        ProfileModel.avatar(holder.binding.memberInitial, member.userId, member.displayName);
+        ProfileModel.link(holder.binding.memberName, member.userId);
         holder.binding.memberAction.setContentDescription(holder.itemView.getResources()
                 .getString(R.string.groups_remove_named, member.displayName));
         holder.binding.memberAction.setOnClickListener(view -> remove.accept(member));

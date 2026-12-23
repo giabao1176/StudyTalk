@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="184dp" android:height="182dp" android:viewportWidth="184" android:viewportHeight="182">
+    <group android:rotation="-15" android:pivotX="26" android:pivotY="24">
+        <path android:strokeColor="@color/study_pattern" android:strokeWidth="1.3" android:strokeLineJoin="round"
+            android:pathData="M26,19Q21,15 14,16V32Q20,31 26,35Q31,31 38,32V16Q31,15 26,19V35 M34,16V23L32,21L30,23V17"/>
+    </group>
+    <path android:strokeColor="@color/study_pattern" android:strokeWidth="1.3" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M91,12L93,18L99,20L93,22L91,28L89,22L83,20L89,18Z M112,62L127,47L132,52L117,67L110,69Z M124,50L129,55 M48,83L59,78L66,95L74,60H90 M78,75L88,85M88,75L78,85 M159,92L171,92M165,86V98 M18,134Q9,125 15,119C19,115 25,116 28,120Q31,126 24,134Z M19,137H23 M7,124H4M34,124H37M21,111V108 M121,137L139,132L144,149L139,157L127,160Z M139,157L137,151L144,149M126,141L135,138M128,146L134,144 M149,18L157,14L154,22L149,18 M74,143L77,149L84,152L77,154L74,161L72,154L65,152L72,149Z M15,72H18 M150,64H151 M95,113H98 M47,171H49 M158,171H160 M51,50H53 M106,164H108" />
+</vector>

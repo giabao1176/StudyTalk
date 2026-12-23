@@ -1,0 +1,16 @@
+<resources>
+    <string name="loop_close">Close</string>
+    <string name="loop_just">Just now</string>
+    <string name="loop_yesterday">Yesterday</string>
+    <string name="loop_first">Create your first post</string>
+    <string name="loop_open_file">Open %1$s</string>
+    <string name="loop_new_chat">New chat</string>
+    <plurals name="loop_minutes">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="loop_hours">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+</resources>

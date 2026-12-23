@@ -8,6 +8,20 @@
 
 Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản tích hợp trên `main` dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi chạy toàn bộ, chỉ khởi động **một server tích hợp duy nhất** theo [../backend/README.md](../backend/README.md) (`npm.cmd start`, không chạy riêng `account/server.cjs`). Lưu ý module Account gốc trả `{}` khi lỗi, trong khi các router Express trả `{"error":{"code":"..."}}` — Android phải kiểm tra mã trạng thái HTTP trước khi đọc body.
 
+## Đổi mật khẩu trên nhánh gia-huy
+
+`POST /api/account/password` yêu cầu header `Authorization: Bearer <JWT>` và JSON `{"currentPassword":"...","newPassword":"..."}`. Hai mật khẩu dài 8–128 ký tự và phải khác nhau. Thành công trả 200 cùng `user`; phiên gửi yêu cầu được giữ, các phiên khác của tài khoản bị thu hồi. Socket của phiên bị thu hồi sẽ bị đóng khi kiểm tra phiên tiếp theo. Server kiểm tra mật khẩu hiện tại, cập nhật có điều kiện trong giao dịch và giới hạn 10 lần yêu cầu mỗi tài khoản trong một phút bằng bộ nhớ tiến trình. Khởi động lại server sẽ đặt lại giới hạn này; đây không phải cơ chế giới hạn phân tán. Không ghi mật khẩu hoặc token vào log.
+
+Mã lỗi: 400 dữ liệu không hợp lệ; 401 phiên không hợp lệ; 403 mật khẩu hiện tại sai; 409 mật khẩu đã thay đổi trong lúc xử lý; 429 vượt giới hạn; lỗi khác dùng xử lý lỗi chung. Chức năng này không cung cấp khôi phục mật khẩu hoặc OTP. Chỉ coi có trên `main` sau khi PR được merge.
+
+
+## Mốc đọc và số chưa đọc trên nhánh gia-huy
+
+`GET /api/chat` trả thêm `unreadCount` cho từng hội thoại. Số này đếm tin hiển thị do người khác gửi sau mốc đọc của thành viên; tin tự gửi không được tính. Nếu thành viên chưa có mốc, lịch sử hiện có được tính là chưa đọc. Khi bị xóa khỏi nhóm, mốc đọc bị xóa; nếu được thêm lại, lịch sử hiện có được tính lại.
+
+`POST /api/conversations/{id}/read` yêu cầu phiên hợp lệ và JSON `{"messageId":"<UUID>"}` của tin hiển thị trong hội thoại. Trả 200 với `messageId` là mốc hiện tại. Mốc chỉ tiến theo thứ tự thời gian và UUID; gửi lại mốc cũ không làm lùi. Không phải thành viên trả 404; tin không thuộc hội thoại hoặc không hiển thị trả 400. Sau khi mốc thực sự thay đổi, server phát `chat.read` chỉ gồm phiên bản, loại và ID hội thoại cho thành viên hiện tại; không kèm danh tính hoặc nội dung. Android gửi mốc của tin cuối đang hiển thị khi màn chat ở trạng thái hoạt động; tính năng không chứng minh người dùng đã đọc toàn bộ chữ. Khi mất mạng, mốc sẽ được thử lại khi giao diện làm mới hoặc cuộn lại; chưa có hàng đợi mốc đọc bền vững.
+
+Bảng `chat_read_receipts` dùng khóa ngoại tới membership và bị xóa theo membership. Database cũ được sao lưu trước khi thêm bảng. Backend đã kiểm thử phân quyền, thứ tự tiến, restart, xóa thành viên và realtime; chưa xác nhận giao diện trên hai Android. Chỉ coi tính năng có trên `main` sau khi PR được merge.
 
 ## Phiên trên Android · cập nhật 8.4
 
@@ -154,3 +168,31 @@ Kịch bản nghiệm thu sau khi có Chat gồm hai nhóm trùng tên nhưng kh
 ## Gọi thoại thử nghiệm 22/12/2026
 
 Kênh `GET /api/call-signal` và sự kiện `call.invite` đã được bổ sung cùng màn hình Android. `GET /api/calls/ice` yêu cầu phiên và trả cấu hình STUN/TURN; `join` có thể kèm `callId` để từ chối lời mời cũ. Tài liệu hợp đồng và giới hạn: [goi-thoai.md](goi-thoai.md). Đã có thử nghiệm gói âm thanh trên hai và bốn máy ảo; chưa xác nhận lời nói nghe rõ hay mọi thao tác gọi.
+
+## Loop UI 2.0 · Hồ sơ và ảnh cá nhân
+
+Áp dụng cho mã tại StudyTalk-UI. Cần chạy cùng phiên bản backend và Android. Giữ cơ chế Bearer JWT của Account, kiểm tra phiên còn hiệu lực cho cả tải ảnh. `me` do máy chủ suy ra từ phiên. Một người đã đăng nhập có thể tra cứu hồ sơ cộng đồng theo ID. Phản hồi riêng tư dùng `Cache-Control: private, no-store`.
+
+| Phương thức và đường dẫn | Nội dung |
+| --- | --- |
+| GET /api/profiles/me | Hồ sơ cá nhân, quyền hiển thị, số danh bạ và nhóm của mình |
+| GET /api/profiles/:id | Hồ sơ theo ID Account, chỉ các trường được phép, kèm cờ contact đối với người khác |
+| PUT /api/profiles/me | JSON tối đa 8 KiB, bắt buộc displayName. Bỏ qua trường tùy chọn để giữ giá trị cũ, gửi chuỗi rỗng để xóa. Trả hồ sơ sau khi lưu |
+| GET /api/profiles/:id/avatar | JPEG 512 × 512. Thêm `?size=thumb` để lấy ảnh 128 × 128. Có thể dùng me |
+| GET /api/profiles/:id/cover | JPEG 1280 × 640. Có thể dùng me |
+| PUT /api/profiles/me/avatar hoặc /cover | Thân yêu cầu là byte JPEG, Content-Type image/jpeg, tối đa 2 MiB, mỗi chiều không quá 4096 px. Kiểm tra định dạng và giải mã ở máy chủ, xoay theo EXIF, cắt vừa khung rồi nén lại và bỏ metadata. Kiểm tra lại phiên trước khi thay ảnh |
+| DELETE /api/profiles/me/avatar hoặc /cover | Gỡ ảnh, trả hồ sơ mới. Android trở về chữ cái đầu hoặc bìa mặc định |
+
+Tên tối đa 60 đơn vị UTF-16. username từ 3 đến 24 ký tự theo `[A-Za-z][A-Za-z0-9_]{2,23}`, duy nhất khi so sánh không phân biệt hoa thường. Các giới hạn khác gồm bio 180, statusText 64, school 100, major 80, className 48. birthDate theo YYYY-MM-DD từ 1900-01-01 đến ngày hiện tại UTC. Từ chối chuỗi chỉ có khoảng trắng, ký tự điều khiển, trường lạ và kiểu sai. Không truyền userId, số điện thoại hoặc đường dẫn tệp trong yêu cầu sửa.
+
+Ví dụ thân PUT hồ sơ của chính người gửi
+
+```json
+{"displayName":"An Demo","username":"an_2026","school":"UIT","showStudy":true,"showBirth":false}
+```
+
+Phản hồi có id, displayName, username, mine, hasAvatar, hasCover, updatedAt (mili giây Unix, có thể null trước lần ghi đầu), postCount và posts chứa tối đa 20 bài cộng đồng gần nhất với id, body, createdAt. showBio điều khiển bio và statusText (mặc định bật), showStudy điều khiển school, major và className, showBirth điều khiển birthDate (hai cờ sau mặc định tắt). Chỉ chủ tài khoản nhận ba cờ, contacts và groups. Máy chủ loại trường ẩn khỏi phản hồi của người khác. Ảnh và tên là thông tin chung trong cộng đồng đã đăng nhập.
+
+Lỗi trả dạng `{"error":{"code":"..."}}` cho xử lý của router hồ sơ. Mã chính gồm 400 INVALID_PROFILE hoặc INVALID_IMAGE, 401 khi phiên không hợp lệ, 404 NOT_FOUND hoặc NO_IMAGE, 409 USERNAME_TAKEN, 413 PAYLOAD_TOO_LARGE, 415 JPEG_REQUIRED. Android xử lý lại phiên trên 401. Không ghi JWT ở URL hoặc log.
+
+Sự kiện sau COMMIT qua /api/realtime có version 1, type `profile.changed`, userId và updatedAt. Client loại bản ảnh cũ theo phiên bản và lấy lại bằng HTTP. Sự kiện không mang dữ liệu ảnh hay nội dung riêng tư. Bản tóm tắt phòng DIRECT có thêm peerUserId, phản hồi bảng tin có authorId để mở hồ sơ theo ID. Giữ nguyên đường dẫn gửi tin, phân quyền nhóm, tệp Chat, tệp bảng tin và API AI.

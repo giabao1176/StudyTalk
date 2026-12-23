@@ -1,0 +1,210 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp">
+        <ImageButton
+            android:id="@+id/go_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_ai_back"
+            android:contentDescription="@string/loop_back"
+            app:tint="@color/study_primary" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/loop_settings"
+            android:textColor="@color/study_text"
+            android:textSize="21sp"
+            android:layout_weight="1"
+            android:textStyle="bold"
+            android:layout_marginStart="6dp" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingBottom="24dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_account"
+                android:textColor="@color/study_primary"
+                android:textSize="14sp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="6dp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/settings_edit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:paddingVertical="10dp"
+                android:gravity="center_vertical"
+                android:text="@string/profile_info"
+                android:textSize="16sp"
+                android:textColor="@color/study_text"
+                android:drawablePadding="16dp"
+                app:drawableStartCompat="@drawable/ic_study_edit"
+                app:drawableEndCompat="@drawable/ic_study_next"
+                app:drawableTint="@color/study_primary"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
+            <TextView
+                android:id="@+id/settings_logout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:paddingVertical="10dp"
+                android:gravity="center_vertical"
+                android:text="@string/ac_logout"
+                android:textSize="16sp"
+                android:textColor="@color/study_text"
+                android:drawablePadding="16dp"
+                app:drawableStartCompat="@drawable/ic_study_logout"
+                app:drawableEndCompat="@drawable/ic_study_next"
+                app:drawableTint="@color/study_primary"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_design"
+                android:textColor="@color/study_primary"
+                android:textSize="14sp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="6dp"
+                android:textStyle="bold" />
+            <RadioGroup
+                android:id="@+id/theme_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/mode_system"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/profile_system"
+                    android:textSize="16sp" />
+                <RadioButton
+                    android:id="@+id/mode_light"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/profile_light"
+                    android:textSize="16sp" />
+                <RadioButton
+                    android:id="@+id/mode_dark"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/profile_dark"
+                    android:textSize="16sp" />
+            </RadioGroup>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_privacy"
+                android:textColor="@color/study_primary"
+                android:textSize="14sp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="6dp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_visible"
+                android:textColor="@color/study_secondary"
+                android:textSize="14sp" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/show_bio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_show_bio"
+                android:gravity="center_vertical"
+                android:minHeight="54dp"
+                android:textSize="15sp"
+                android:enabled="false" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/show_study"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_show_study"
+                android:gravity="center_vertical"
+                android:minHeight="54dp"
+                android:textSize="15sp"
+                android:enabled="false" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/show_birth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_show_birth"
+                android:gravity="center_vertical"
+                android:minHeight="54dp"
+                android:textSize="15sp"
+                android:enabled="false" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/profile_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/profile_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/study_error"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profile_retry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_retry"
+                android:textAllCaps="false"
+                android:minHeight="50dp"
+                style="@style/Widget.Material3.Button.TonalButton"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_study_refresh"
+                app:iconGravity="textStart"
+                android:paddingHorizontal="10dp"
+                android:visibility="gone" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_about"
+                android:textColor="@color/study_primary"
+                android:textSize="14sp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="6dp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/app_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/study_text"
+                android:textSize="17sp"
+                app:drawableStartCompat="@drawable/ic_nav_ai"
+                android:gravity="center_vertical"
+                android:drawablePadding="12dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

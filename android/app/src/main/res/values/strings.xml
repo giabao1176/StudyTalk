@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">StudyTalk</string>
+    <string name="app_name">Loop</string>
     <string name="nav_feed">Home</string>
     <string name="intro">A starting point for the study chat app.</string>
-    <string name="nav_account">Account</string>
+    <string name="nav_account">Profile</string>
     <string name="nav_contacts">Contacts</string>
     <string name="nav_chat">Chat</string>
-    <string name="nav_groups">Groups &amp; AI</string>
+    <string name="nav_groups">Groups</string>
     <string name="account_description">Account and profile screens will be developed here.</string>
     <string name="contacts_description">Find people and view conversations here.</string>
     <string name="chat_description">The chat screen and message features will be developed here.</string>

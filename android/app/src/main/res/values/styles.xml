@@ -1,0 +1,104 @@
+<resources>
+    <style name="Widget.StudyTalk.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">@dimen/study_corner_control</item>
+        <item name="android:minHeight">@dimen/study_touch</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconSize">20dp</item>
+    </style>
+    <style name="StudyNavigation" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/loop_dock_text</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="StudyIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/study_panel</item>
+        <item name="android:width">48dp</item>
+        <item name="android:height">30dp</item>
+    </style>
+    <style name="StudyBody" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/study_text</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="StudyStrong" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/study_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="StudyCaption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">@color/study_secondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="StudyAvatar" parent="StudyStrong">
+        <item name="android:background">@drawable/groups_badge</item>
+        <item name="android:textColor">@color/study_ink</item>
+        <item name="android:gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="StudyRole" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/study_accent</item>
+        <item name="android:background">@drawable/study_pill</item>
+        <item name="android:paddingHorizontal">@dimen/study_space_small</item>
+        <item name="android:paddingVertical">@dimen/study_space_xs</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="StudySearch" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/study_glass_search</item>
+        <item name="boxStrokeColor">@color/groups_outline</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">1dp</item>
+        <item name="boxCornerRadiusTopStart">@dimen/loop_field</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/loop_field</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/loop_field</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/loop_field</item>
+    </style>
+
+
+    <style name="EmeraldTitle" parent="GroupsTitle">
+        <item name="android:textSize">@dimen/emerald_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
+    <style name="EmeraldDialogShape" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="EmeraldDialogMotion" parent="android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/study_enter</item>
+        <item name="android:windowExitAnimation">@anim/study_exit</item>
+    </style>
+    <style name="LoopScreen" parent="StudyStrong">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/loop_title</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="LoopSection" parent="StudyStrong">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/loop_section</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="LoopName" parent="StudyStrong">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">@dimen/loop_name</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="LoopContent" parent="StudyBody">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/loop_body</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="LoopCaption" parent="StudyCaption">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/loop_caption</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="LoopTime" parent="StudyCaption">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/loop_time</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+</resources>

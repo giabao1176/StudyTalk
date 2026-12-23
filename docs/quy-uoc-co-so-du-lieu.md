@@ -4,6 +4,12 @@
 
 > Tệp bảng tin dùng `feed_attachments` trong SQLite backend, không dùng bảng tệp tin nhắn `attachments`; xem quy trình backup `.before-feed-attachments-*` và giới hạn trong tài liệu bảng tin. Room cục bộ không tự đồng bộ tệp.
 
+> Nhánh `gia-huy` bổ sung `chat_read_receipts` trên backend cho mốc đọc theo cặp hội thoại và thành viên. Khi nâng cấp database cũ, backend sao lưu `.before-read-receipts-*` trước khi tạo bảng; không commit file backup hoặc database. Các thiết bị dùng chung mốc khi kết nối cùng backend, Git chỉ đồng bộ mã và schema. Xem [hợp đồng API](api-contract.md); chưa coi thay đổi này có trên `main` trước khi merge PR.
+
+> Công việc đang phát triển trên `gia-huy`: Room `studytalk-chat-outbox.db` lưu yêu cầu chờ theo tài khoản, hội thoại và mã gửi; bản sao tệp nằm trong thư mục riêng `files/chat-outbox`. Đây mới là lớp lưu trữ, chưa nối màn chat hay bộ gửi nền, nên chưa coi gửi lại sau khi đóng ứng dụng đã hoạt động. Không commit database hoặc bản sao tệp. Phải bảo đảm chỉ phiên đúng tài khoản được gửi, giữ nguyên mã yêu cầu, xử lý tệp mồ côi và quyền hội thoại khi nối chức năng.
+
+> Lớp lưu trữ đã được thử bằng Room trên `emulator-5562`: dữ liệu và tệp thử còn sau khi đóng/mở database, thao tác trên một tài khoản không xóa dữ liệu tài khoản khác. Android unit test, lint và build APK đã thành công. Đây chưa phải kiểm thử gửi lại sau khi ứng dụng hoặc máy khởi động lại.
+
 Áp dụng cho bốn thành viên và AI hỗ trợ. Mốc đối chiếu `main` **7cc3363**, ngày 20/12/2026; mã/PR mới có thể thay đổi. Đọc cùng [phân công](phan-cong.md), [hợp đồng API](api-contract.md), [hướng dẫn tích hợp](tich-hop-contacts-chat.md) và `AGENTS.md`. Trước khi sửa phải kiểm tra lại nguồn thực tế, không coi mốc lịch sử là trạng thái hiện tại.
 
 ## 1. Thống nhất: mã, cấu trúc và dữ liệu là ba việc khác nhau
@@ -63,3 +69,12 @@ Kịch bản gửi/nhận hai chiều bằng hai tài khoản lần lượt trê
 # Tệp trong hội thoại — cập nhật 22/12/2026
 
 Backend dùng `messages` và `attachments` hiện có, cùng bảng mới `chat_attachment_content` chứa tên và nội dung BLOB, khóa ngoại tới `attachments`. Hai người dùng cùng truy cập một backend mới thấy chung dữ liệu; kéo Git không sao chép dữ liệu SQLite đang chạy. Khi nâng cấp tệp hiện có, `open.js` sao lưu `VACUUM INTO` trước rồi tạo bảng trong giao dịch. Không commit cơ sở dữ liệu hoặc tệp người dùng. Cần chạy backend phiên bản mới cùng Android mới và tự sao lưu trước khi nâng cấp dữ liệu quan trọng.
+
+
+## Loop UI 2.0 · Hồ sơ dùng chung Account
+
+Chỉ áp dụng ở StudyTalk-UI. Nâng cấp bằng backend cùng phiên bản trên bản sao thử. Không trỏ thử nghiệm vào database demo. `backend/database/profiles.sql` thêm quan hệ tùy chọn 1–1 với `account_users(id)` qua `profiles.user_id` (PK, FK, ON DELETE CASCADE). Tên và số đăng nhập vẫn ở Account. username có UNIQUE COLLATE NOCASE, giá trị trống là NULL. Các trường bio, status_text, school, major, class_name, birth_date có thể NULL. show_bio mặc định 1, show_study và show_birth mặc định 0. updated_at là mili giây Unix, tăng sau mỗi lần ghi. Truy vấn thông tin dùng LEFT JOIN cho tài khoản cũ chưa có hàng profiles. Chỉ mục feed_posts_by_author phục vụ danh sách bài công khai.
+
+open.js tạo bản sao bằng VACUUM INTO trước khi nâng cấp database cũ. Khi chỉ thiếu profiles, tên bản sao theo mẫu `<db>.before-profiles-<uuid>.sqlite`. Database thiếu nhiều mô-đun dùng bản sao của bước nâng cấp đầu tiên. DDL nằm trong giao dịch BEGIN IMMEDIATE, kiểm tra cấu trúc và khóa ngoại. Máy chủ lưu UUID ảnh tại avatar và cover. Tệp JPEG và bản thu nhỏ nằm trong thư mục riêng `<đường dẫn database>.media`. Không phục vụ tệp tĩnh và không đưa database, khóa phiên, ảnh hay bản sao vào Git. Thay ảnh ghi tệp mới trước COMMIT, dọn tệp cũ sau khi ghi thành công. Nếu tiến trình bị dừng giữa chừng có thể còn tệp rời.
+
+Khi sao lưu, dừng ghi trên bản cần sao lưu, chụp SQLite nhất quán cùng thư mục ảnh tương ứng. Khôi phục vào đường dẫn mới, kiểm tra integrity_check và foreign_key_check, chạy đúng phiên bản server rồi mới chuyển ứng dụng sang. Không chép đè một tệp SQLite vào nơi đang chạy WAL. Xem thêm [hợp đồng API](api-contract.md).

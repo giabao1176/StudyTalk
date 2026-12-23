@@ -1,0 +1,8 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:ordering="together">
+    <objectAnimator android:propertyName="translateX" android:duration="520"
+        android:valueFrom="9" android:valueTo="0" android:valueType="floatType"
+        android:interpolator="@android:interpolator/fast_out_slow_in" />
+    <objectAnimator android:propertyName="translateY" android:duration="520"
+        android:valueFrom="-4" android:valueTo="0" android:valueType="floatType"
+        android:interpolator="@android:interpolator/fast_out_slow_in" />
+</set>

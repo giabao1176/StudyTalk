@@ -1,0 +1,136 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/study_space_medium"
+    android:paddingBottom="24dp"
+    android:background="@drawable/loop_sheet">
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/loop_grip"
+        android:layout_marginBottom="@dimen/study_space_xs" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/loop_new_post"
+            android:textColor="@color/study_text"
+            android:textSize="21sp"
+            android:layout_weight="1"
+            android:textStyle="bold" />
+        <ImageButton
+            android:id="@+id/compose_close"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/loop_close"
+            android:contentDescription="@string/loop_back"
+            app:tint="@color/study_secondary" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <EditText
+            android:id="@+id/feed_input"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/loop_thought"
+            android:inputType="textCapSentences|textMultiLine"
+            android:minHeight="48dp"
+            android:maxLines="6"
+            android:importantForAutofill="no"
+            android:background="@drawable/glass_search"
+            android:textSize="16sp"
+            android:textColor="@color/study_text"
+            android:textColorHint="@color/study_secondary"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="@dimen/study_space_small"
+            android:imeOptions="flagNoExtractUi"
+            android:layout_weight="1"
+            android:minLines="3"
+            android:gravity="top|start" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/feed_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/selected_file"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/feed_attachment_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/study_secondary"
+                android:textAppearance="@style/StudyCaption"
+                android:layout_marginStart="@dimen/study_space_small" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/feed_remove_attachment"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                style="@style/GroupsIcon"
+                android:contentDescription="@string/feed_remove_attachment"
+                android:tooltipText="@string/feed_remove_attachment"
+                app:icon="@drawable/ic_study_delete" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/feed_attach"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                style="@style/GroupsIcon"
+                android:contentDescription="@string/feed_attach"
+                android:tooltipText="@string/feed_attach"
+                app:icon="@drawable/ic_study_clip" />
+            <CheckBox
+                android:id="@+id/feed_ai"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/feed_ai"
+                android:minHeight="48dp"
+                android:textSize="14sp"
+                android:layout_marginEnd="@dimen/study_space_xs" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/feed_publish"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/feed_publish"
+                app:icon="@drawable/ic_study_send"
+                app:iconGravity="textEnd"
+                android:paddingHorizontal="@dimen/study_space_control"
+                android:minWidth="76dp"
+                android:minHeight="48dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/feed_visibility"
+        android:textColor="@color/study_secondary"
+        android:textAppearance="@style/StudyCaption"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:id="@+id/feed_audience"
+        android:textSize="12sp" />
+</LinearLayout>

@@ -1,0 +1,97 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="10dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp">
+        <ImageButton
+            android:id="@+id/go_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_ai_back"
+            android:contentDescription="@string/loop_back"
+            app:tint="@color/study_primary" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_crop"
+            android:textColor="@color/study_text"
+            android:textSize="21sp"
+            android:layout_weight="1"
+            android:textStyle="bold"
+            android:layout_marginStart="6dp" />
+    </LinearLayout>
+    <vn.edu.course.studytalk.ui.profile.CropCanvas
+        android:id="@+id/crop_preview"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:contentDescription="@string/profile_crop" />
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/profile_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/profile_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/study_error"
+        android:textSize="14sp"
+        android:padding="12dp"
+        android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/profile_retry"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/ai_retry"
+        android:textAllCaps="false"
+        android:minHeight="50dp"
+        style="@style/Widget.Material3.Button.TonalButton"
+        app:cornerRadius="20dp"
+        app:icon="@drawable/ic_study_refresh"
+        app:iconGravity="textStart"
+        android:paddingHorizontal="10dp"
+        android:visibility="gone" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingVertical="4dp">
+        <ImageButton
+            android:id="@+id/rotate_photo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_loop_rotate"
+            android:contentDescription="@string/profile_rotate"
+            app:tint="@color/study_primary" />
+        <SeekBar
+            android:id="@+id/zoom"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:max="300"
+            android:contentDescription="@string/profile_zoom" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/save_photo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_save"
+            android:textAllCaps="false"
+            android:minHeight="50dp"
+            style="@style/Widget.Material3.Button"
+            app:cornerRadius="20dp"
+            app:iconGravity="textStart"
+            android:paddingHorizontal="10dp" />
+    </LinearLayout>
+</LinearLayout>

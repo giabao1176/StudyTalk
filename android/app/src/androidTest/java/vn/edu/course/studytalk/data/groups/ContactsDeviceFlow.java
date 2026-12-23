@@ -19,9 +19,9 @@ import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
+import vn.edu.course.studytalk.ui.feed.FeedAttachmentDeviceTest;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
-import vn.edu.course.studytalk.ui.feed.FeedAttachmentDeviceTest;
 
 /** Opt-in test: only run against a disposable emulator and isolated fixture backend. */
 final class ContactsDeviceFlow {
@@ -44,13 +44,16 @@ final class ContactsDeviceFlow {
         activity = (MainActivity) test.startActivitySync(intent);
         try {
             login(alice ? phoneA : phoneB, password, alice ? "Alice" : "Bob");
-            click(R.id.nav_contacts);
+            click(R.id.nav_chat);
+            click(R.id.chat_new);
             await("contacts ready", () -> enabled(R.id.button_conversations));
             if (alice) {
                 test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.phone_input)).setText(phoneB));
                 click(R.id.button_search);
                 await("Bob found", () -> text(R.id.search_result).contains("Bob") && enabled(R.id.button_add));
                 click(R.id.button_add);
+                await("confirmation", () -> dialog() != null && dialog().findViewById(android.R.id.button1) != null);
+                clickDialogItem(android.R.id.button1);
                 await("Bob saved", () -> text(R.id.contact_name).equals("Bob") && enabled(R.id.contact_open));
                 click(R.id.contact_open);
                 await("Alice room", () -> currentChatId() != null);
@@ -93,6 +96,7 @@ final class ContactsDeviceFlow {
         try {
             login(phoneA, password, "Alice");
             click(R.id.nav_feed);
+            click(R.id.compose_post);
             await("community composer", () -> enabled(R.id.feed_publish));
             try { FeedAttachmentDeviceTest.selectImage(test, activity); }
             catch (java.io.IOException error) { throw new AssertionError(error); }
@@ -112,12 +116,15 @@ final class ContactsDeviceFlow {
                 await("live community reply count", () -> hasText(root(), R.id.feed_replies,
                         activity.getString(R.string.feed_reply_count, 1)));
             }
-            click(R.id.nav_contacts);
+            click(R.id.nav_chat);
+            click(R.id.chat_new);
             await("contact search ready", () -> enabled(R.id.button_search));
             test.runOnMainSync(() -> ((TextView) root().findViewById(R.id.phone_input)).setText(phoneB));
             click(R.id.button_search);
             await("account found", () -> text(R.id.search_result).contains("Bob") && enabled(R.id.button_add));
             click(R.id.button_add);
+            await("confirmation", () -> dialog() != null && dialog().findViewById(android.R.id.button1) != null);
+            clickDialogItem(android.R.id.button1);
             await("contact saved", () -> text(R.id.contact_name).equals("Bob") && enabled(R.id.contact_open));
             click(R.id.contact_open);
             await("open chat", () -> currentChatId() != null);
@@ -141,9 +148,14 @@ final class ContactsDeviceFlow {
             clickDialogItem(R.id.direct_peer);
             await("open cached direct", () -> firstId.equals(currentChatId()));
 
+            click(R.id.chat_back);
+            click(R.id.contacts_back);
             click(R.id.nav_account);
-            await("Alice profile", () -> text(R.id.name_field).equals("Alice"));
-            click(R.id.secondary_action);
+            await("Alice profile", () -> text(R.id.profile_name).equals("Alice"));
+            click(R.id.profile_settings);
+            click(R.id.settings_logout);
+            await("confirmation", () -> dialog() != null && dialog().findViewById(android.R.id.button1) != null);
+            clickDialogItem(android.R.id.button1);
             login(phoneB, password, "Bob");
             click(R.id.nav_feed);
             await("Bob sees Alice community post", () -> hasText(root(), R.id.feed_body, "Alice hỏi về Room?"));
@@ -152,7 +164,8 @@ final class ContactsDeviceFlow {
             awaitImagePreview("test-image.png");
             test.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
             awaitImagePreviewClosed("test-image.png");
-            click(R.id.nav_contacts);
+            click(R.id.nav_chat);
+            click(R.id.chat_new);
             await("Bob contacts isolated", () -> visible(R.id.empty_contacts) && !visible(R.id.contact_name)
                     && enabled(R.id.button_conversations));
             click(R.id.button_conversations);
@@ -163,15 +176,23 @@ final class ContactsDeviceFlow {
             if (checkChat) {
                 await("Bob receives Alice message", () -> hasText(root(), chatId("message_body"), "Hello Bob"));
                 send("Hello Alice");
+                click(R.id.chat_back);
+                click(R.id.contacts_back);
                 click(R.id.nav_account);
-                await("Bob profile", () -> text(R.id.name_field).equals("Bob"));
-                click(R.id.secondary_action);
+                await("Bob profile", () -> text(R.id.profile_name).equals("Bob"));
+                click(R.id.profile_settings);
+                click(R.id.settings_logout);
+                await("confirmation", () -> dialog() != null && dialog().findViewById(android.R.id.button1) != null);
+                clickDialogItem(android.R.id.button1);
                 login(phoneA, password, "Alice");
-                click(R.id.nav_contacts);
+                click(R.id.nav_chat);
+                click(R.id.chat_new);
                 await("Alice contact restored", () -> text(R.id.contact_name).equals("Bob")
                         && enabled(R.id.contact_open));
                 click(R.id.contact_open);
                 await("Alice receives Bob reply", () -> hasText(root(), chatId("message_body"), "Hello Alice"));
+                click(R.id.chat_back);
+                click(R.id.contacts_back);
                 click(R.id.nav_chat);
                 await("conversation preview", () -> hasText(root(), chatId("message_body"), "Bob")
                         && hasTextContaining(root(), chatId("message_meta"), "Hello Alice"));
@@ -197,7 +218,7 @@ final class ContactsDeviceFlow {
         click(R.id.primary_action);
         await("community home", () -> visible(R.id.feed_list));
         click(R.id.nav_account);
-        await("logged in " + name, () -> !visible(R.id.pass_field) && name.equals(text(R.id.name_field)));
+        await("logged in " + name, () -> !visible(R.id.pass_field) && name.equals(text(R.id.profile_name)));
     }
 
     private int chatId(String name) {
@@ -267,7 +288,14 @@ final class ContactsDeviceFlow {
         return null;
     }
 
-    private View root() { return activity.getWindow().getDecorView(); }
+    private View root() {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            for (View window : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+                if (window.isShown() && window.findViewById(R.id.feed_publish) != null) return window;
+            }
+        }
+        return activity.getWindow().getDecorView();
+    }
     private boolean visible(int id) { View v = root().findViewById(id); return v != null && v.isShown(); }
     private boolean enabled(int id) { View v = root().findViewById(id); return v != null && v.isShown() && v.isEnabled(); }
     private String text(int id) { View v = root().findViewById(id); return v instanceof TextView && v.isShown()

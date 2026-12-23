@@ -1,0 +1,14 @@
+<resources>
+    <string name="loop_close">Đóng</string>
+    <string name="loop_just">Vừa xong</string>
+    <string name="loop_yesterday">Hôm qua</string>
+    <string name="loop_first">Tạo bài viết đầu tiên</string>
+    <string name="loop_open_file">Mở %1$s</string>
+    <string name="loop_new_chat">Tạo cuộc trò chuyện</string>
+    <plurals name="loop_minutes">
+        <item quantity="other">%1$d phút trước</item>
+    </plurals>
+    <plurals name="loop_hours">
+        <item quantity="other">%1$d giờ trước</item>
+    </plurals>
+</resources>

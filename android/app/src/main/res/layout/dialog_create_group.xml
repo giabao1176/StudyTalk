@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -13,31 +12,29 @@
         android:paddingTop="@dimen/study_space_small"
         android:paddingEnd="@dimen/study_space_large"
         android:paddingBottom="@dimen/study_space_small">
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/groups_creation_note"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
-
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/group_name_layout"
-            style="@style/GroupsField"
+            style="@style/StudySearch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/study_space_medium"
             app:counterEnabled="true"
             app:counterMaxLength="100"
-            android:hint="@string/groups_name_hint">
-
+            android:hint="@string/groups_name_hint"
+            app:startIconDrawable="@drawable/ic_nav_groups">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/group_name_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:imeOptions="actionDone"
                 android:inputType="textCapSentences"
-                android:saveEnabled="true" />
+                android:saveEnabled="true"
+                android:minHeight="52dp" />
         </com.google.android.material.textfield.TextInputLayout>
-
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

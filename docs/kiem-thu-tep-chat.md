@@ -1,5 +1,17 @@
 # Kiểm thử tệp chat ngày 22/12/2026
 
+## Thử lại với máy ảo riêng
+
+Trong một lần thử có can thiệp bằng thao tác trên máy ảo, đã chọn TXT ở Downloads; kịch bản sau đó xác nhận tin tệp đã gửi và tài khoản Bob nhận được khi đăng nhập lần lượt trên cùng máy `emulator-5562`. Khi mở tệp, Android đã mở HTML Viewer nhưng màn hình vẫn đang tải đến khi kịch bản hết thời gian chờ; chưa xác nhận đọc được nội dung. Quan sát thêm cho thấy kịch bản tự động đôi lúc nhấn nhầm mục Downloads trong nền khi ngăn thư mục còn đang chuyển động. Đã điều chỉnh thử kịch bản local để chờ ngăn và chọn thẻ, nhưng các lần chạy tự động sau đó vẫn hết thời gian chờ ở bước gửi. Chưa xác nhận luồng tệp trên hai máy.
+
+Đã sửa tệp tải về được lưu với phần mở rộng phù hợp loại nội dung thay vì đuôi `.file`; điều này cho phép FileProvider xác định loại tệp phù hợp khi ứng dụng khác truy vấn. Unit test kiểm tra năm loại hỗ trợ và từ chối loại không hỗ trợ. `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` thành công sau sửa. Chưa có kết quả mở tệp thực tế sau sửa, nên chưa khẳng định thay đổi này giải quyết việc HTML Viewer tải lâu.
+
+Lần thử tiếp theo đã sửa trường hợp kết quả chọn tệp đến lúc hội thoại đang tải: ứng dụng giữ URI chờ lần tải kết thúc thay vì bỏ qua. URI chờ bị xóa khi rời hội thoại hoặc phiên bị chặn. `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest` chạy thành công. Tuy nhiên, kịch bản chọn TXT trên `emulator-5562` vẫn dừng tại `Timed out at sent attachment`; thay đổi này chưa chứng minh nguyên nhân của lần thử hoặc hoàn thành kiểm thử tệp hai thiết bị.
+
+Hai máy ảo API 30 mới `StudyTalk_Disposable_1` và `StudyTalk_Disposable_2` được tạo riêng để thử. Lệnh `node tools/verify-contacts.cjs emulator-5562 --disposable --two-devices emulator-5564` đã chạy thành công: hai tài khoản trên hai Android mở cùng hội thoại trực tiếp và trao đổi tin chữ. Backend và cơ sở dữ liệu dùng cho kịch bản là dữ liệu thử tạm thời.
+
+Lệnh `node tools/verify-contacts.cjs emulator-5562 --disposable --chat-file` sử dụng phiên bản kịch bản thử đang có ở máy, với hai tài khoản lần lượt trên một Android. Kịch bản dừng tại `Timed out at sent attachment`. Sau khi dừng, trình chọn hệ thống vẫn ở Downloads và hiển thị `studytalk-check.txt`; chưa xác nhận tệp đã được chọn, gửi, nhận hoặc mở. Chưa đủ căn cứ kết luận lỗi thuộc ứng dụng hay thao tác tự động. Chưa kiểm thử tệp giữa hai Android. Bản ứng dụng và APK kiểm thử đã được build thành công bằng `:app:assembleDebug :app:assembleDebugAndroidTest`.
+
 ## Thử chọn tệp thật trên một Android
 
 Một kịch bản đang phát triển dùng emulator API 30 `-read-only`, tài khoản thử và backend SQLite riêng, đưa tệp TXT thử vào Downloads rồi mở trình chọn từ nút đính kèm trong chat. Trình chọn đã mở và hiển thị tệp; MediaStore nhận tên và loại `text/plain`. Lần thử tự động đầu chọn nhầm nút xem trước; các lần sau đã điều hướng tới Downloads nhưng chưa đưa được lựa chọn về màn hình chat trước thời gian chờ. Do đó chưa thể kết luận việc gửi, nhận hoặc mở tệp chat thành công, cũng chưa đủ chứng cứ xác định lỗi ở ứng dụng hay trong tự động hóa trình chọn. Kịch bản thử chưa hoàn tất; không sử dụng ảnh trình chọn để khẳng định tệp đã được gửi. Hai Android đồng thời chưa được thử ở lần này.

@@ -1,0 +1,4 @@
+<resources>
+    <integer name="loop_motion">200</integer>
+    <integer name="loop_press">150</integer>
+</resources>

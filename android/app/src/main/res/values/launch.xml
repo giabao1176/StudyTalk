@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.StudyTalk.Launch" parent="Theme.StudyTalk">
+        <item name="android:windowBackground">@drawable/study_launch</item>
+    </style>
+</resources>

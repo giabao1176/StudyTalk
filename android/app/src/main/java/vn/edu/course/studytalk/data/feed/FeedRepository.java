@@ -39,7 +39,7 @@ public final class FeedRepository {
     }
     public static final int MAX_FILE_BYTES = 4 * 1024 * 1024;
     public static final class Reply {
-        public String id, authorName, body;
+        public String id, authorId, authorName, body;
     }
     public static final class Page { public List<Post> items; public String nextCursor; }
     public static final class Replies { public List<Reply> items; }
