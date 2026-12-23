@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import java.util.HashMap;
 import java.util.Map;
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.common.LoopAppearance;
 import vn.edu.course.studytalk.databinding.FragmentProfileSettingsBinding;
 import vn.edu.course.studytalk.ui.profile.ProfileRepository.Profile;
 
@@ -32,8 +33,7 @@ public final class SettingsFragment extends ProfileScreen {
         b.themeOptions.setOnCheckedChangeListener((group, id) -> {
             int next = id == R.id.mode_light ? AppCompatDelegate.MODE_NIGHT_NO :
                     id == R.id.mode_dark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-            requireContext().getSharedPreferences("loop.appearance", 0).edit().putInt("night", next).apply();
-            host().getDelegate().setLocalNightMode(next);
+            LoopAppearance.save(host(), next);
         });
         try {
             String version = requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0).versionName;

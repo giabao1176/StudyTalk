@@ -3,6 +3,7 @@ package vn.edu.course.studytalk.data.groups;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.pm.PackageManager;
 import android.Manifest;
 import android.media.AudioManager;
@@ -64,6 +65,12 @@ final class CallDeviceFlow {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             CallActivity call = (CallActivity) test.startActivitySync(intent);
             try {
+                int mask = Configuration.UI_MODE_NIGHT_MASK;
+                if (main.getDelegate().getLocalNightMode() != call.getDelegate().getLocalNightMode()
+                        || (main.getResources().getConfiguration().uiMode & mask)
+                        != (call.getResources().getConfiguration().uiMode & mask)) {
+                    throw new AssertionError("Call must use the same night mode as MainActivity");
+                }
                 await("joined call", () -> {
                     TextView count = call.findViewById(R.id.call_participants);
                     if (count == null) return false;

@@ -9,12 +9,14 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.button.MaterialButton;
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.common.LoopAppearance;
 
 /** Foreground-only call; leaving this screen ends microphone capture. */
 public final class CallActivity extends AppCompatActivity implements CallSession.Listener {
@@ -40,7 +42,9 @@ public final class CallActivity extends AppCompatActivity implements CallSession
         context.startActivity(new Intent(context, CallActivity.class).putExtra(CONVERSATION, conversation).putExtra(CALL, callId));
     }
     @Override protected void onCreate(Bundle state) {
+        LoopAppearance.restore(this);
         super.onCreate(state);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_call);
         conversation = getIntent().getStringExtra(CONVERSATION);
         if (conversation == null || !conversation.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) { finish(); return; }
