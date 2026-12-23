@@ -1,5 +1,5 @@
 <resources>
-    <string name="call_title">Cuộc gọi thoại</string>
+    <string name="call_title">Cuộc gọi</string>
     <string name="call_connecting">Đang kết nối cuộc gọi…</string>
     <string name="call_waiting">Đang chờ người khác tham gia</string>
     <string name="call_count">Người tham gia: %1$d / 4</string>
@@ -17,4 +17,8 @@
     <string name="call_active">Đã vào phòng gọi</string>
     <string name="call_connected">Đã thiết lập kết nối</string>
     <string name="call_button">Gọi thoại</string>
+    <string name="call_camera_on">Bật camera</string>
+    <string name="call_camera_off">Tắt camera</string>
+    <string name="call_camera_permission">Cần cấp quyền camera</string>
+    <string name="call_camera_failed">Không thể sử dụng camera</string>
 </resources>

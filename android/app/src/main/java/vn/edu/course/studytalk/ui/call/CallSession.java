@@ -7,6 +7,19 @@ import androidx.annotation.NonNull;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.webrtc.EglBase;
+import org.webrtc.DefaultVideoEncoderFactory;
+import org.webrtc.DefaultVideoDecoderFactory;
+import org.webrtc.Camera1Enumerator;
+import org.webrtc.Camera2Enumerator;
+import org.webrtc.CameraEnumerator;
+import org.webrtc.CameraVideoCapturer;
+import org.webrtc.SurfaceTextureHelper;
+import org.webrtc.SurfaceViewRenderer;
+import org.webrtc.VideoSource;
+import org.webrtc.VideoTrack;
+import org.webrtc.RtpReceiver;
+import org.webrtc.RtpTransceiver;
 import org.webrtc.AudioSource;
 import org.webrtc.AudioTrack;
 import org.webrtc.DataChannel;
@@ -37,7 +50,7 @@ import vn.edu.course.studytalk.ui.account.SessionStore;
 
 /** One foreground call. Socket and WebRTC state are serialized on a dedicated worker. */
 final class CallSession {
-    interface Listener { void onCount(int count); void onConnected(boolean connected); void onError(String code); }
+    interface Listener { void onCount(int count); void onConnected(boolean connected); void onError(String code); void onCameraState(boolean enabled, boolean failed); void onVideoAvailable(); }
     private final Context context;
     private final String conversation;
     private final String expectedCallId;
@@ -54,11 +67,33 @@ final class CallSession {
     private PeerConnectionFactory factory;
     private AudioSource source;
     private AudioTrack audio;
+    private EglBase egl;
+    private SurfaceViewRenderer localView;
+    private SurfaceViewRenderer[] remoteViews;
+    private final Map<String, Integer> videoSlots = new HashMap<>();
+    private final Map<String, VideoTrack> remoteVideo = new HashMap<>();
+    private VideoSource videoSource;
+    private VideoTrack video;
+    private CameraVideoCapturer capturer;
+    private SurfaceTextureHelper textureHelper;
+    private boolean cameraRunning;
     private List<PeerConnection.IceServer> iceServers;
     private static boolean initialized;
 
     CallSession(Context context, String conversation, String expectedCallId, Listener listener) {
         this.context = context.getApplicationContext(); this.conversation = conversation; this.expectedCallId = expectedCallId; this.listener = listener;
+    }
+    void setVideoViews(SurfaceViewRenderer local, SurfaceViewRenderer[] remote) {
+        localView = local; remoteViews = remote;
+        synchronized (CallSession.class) {
+            if (!initialized) {
+                PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context).createInitializationOptions());
+                initialized = true;
+            }
+        }
+        egl = EglBase.create();
+        local.init(egl.getEglBaseContext(), null); local.setMirror(true);
+        for (SurfaceViewRenderer view : remote) view.init(egl.getEglBaseContext(), null);
     }
     private void post(Runnable action) {
         if (closed) return;
@@ -76,9 +111,16 @@ final class CallSession {
                     initialized = true;
                 }
             }
-            factory = PeerConnectionFactory.builder().createPeerConnectionFactory();
+            factory = PeerConnectionFactory.builder()
+                    .setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(), true, true))
+                    .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext()))
+                    .createPeerConnectionFactory();
             source = factory.createAudioSource(new MediaConstraints());
             audio = factory.createAudioTrack("studytalk-audio", source);
+            videoSource = factory.createVideoSource(false);
+            video = factory.createVideoTrack("studytalk-video", videoSource);
+            video.setEnabled(false);
+            if (localView != null) video.addSink(localView);
             HttpUrl base = HttpUrl.get(context.getString(R.string.account_url));
             HttpUrl url = base.resolve("api/call-signal");
             if (url == null) { fail("NETWORK"); return; }
@@ -102,7 +144,7 @@ final class CallSession {
                 }
                 @Override public void onClosed(@NonNull WebSocket ws, int code, @NonNull String reason) { post(() -> fail("NETWORK")); }
             });
-        } catch (Exception | LinkageError error) { fail("INIT"); }
+        } catch (Exception | LinkageError error) { android.util.Log.e("StudyTalkCall", "Call initialization failed", error); fail("INIT"); }
     }); }
 
     private List<PeerConnection.IceServer> loadIceServers() throws Exception {
@@ -170,7 +212,7 @@ final class CallSession {
                 case "peer.left":
                     if (event.getString("callId").equals(callId)) {
                         Peer gone = peers.remove(event.getString("userId"));
-                        if (gone != null) gone.close();
+                        if (gone != null) { removeRemoteVideo(gone.id); gone.close(); }
                         count(peers.size() + 1);
                         reportConnection();
                     }
@@ -236,6 +278,7 @@ final class CallSession {
         if (next.connection == null) { fail("MEDIA"); return null; }
         peers.put(id, next);
         next.connection.addTrack(audio, Collections.singletonList("studytalk"));
+        next.connection.addTrack(video, Collections.singletonList("studytalk"));
         count(peers.size() + 1);
         return next;
     }
@@ -267,11 +310,64 @@ final class CallSession {
         @Override public void onIceConnectionReceivingChange(boolean receiving) {}
         @Override public void onIceGatheringChange(PeerConnection.IceGatheringState state) {}
         @Override public void onIceCandidatesRemoved(IceCandidate[] values) {}
+        @Override public void onAddTrack(RtpReceiver receiver, MediaStream[] streams) {
+            if (receiver.track() instanceof VideoTrack) {
+                VideoTrack track = (VideoTrack) receiver.track();
+                post(() -> attachRemoteVideo(id, track));
+            }
+        }
+        @Override public void onTrack(RtpTransceiver transceiver) {
+            if (transceiver.getReceiver().track() instanceof VideoTrack) {
+                VideoTrack track = (VideoTrack) transceiver.getReceiver().track();
+                post(() -> attachRemoteVideo(id, track));
+            }
+        }
         @Override public void onAddStream(MediaStream stream) {}
         @Override public void onRemoveStream(MediaStream stream) {}
         @Override public void onDataChannel(DataChannel channel) {}
         @Override public void onRenegotiationNeeded() {}
     }
+    private void attachRemoteVideo(String id, VideoTrack track) {
+        if (!peers.containsKey(id) || remoteVideo.containsKey(id) || remoteViews == null) return;
+        for (int i = 0; i < remoteViews.length; i++) {
+            if (!videoSlots.containsValue(i)) {
+                videoSlots.put(id, i); remoteVideo.put(id, track);
+                track.addSink(remoteViews[i]);
+                main.post(() -> { if (!closed) listener.onVideoAvailable(); });
+                break;
+            }
+        }
+    }
+    private void removeRemoteVideo(String id) {
+        VideoTrack track = remoteVideo.remove(id);
+        Integer slot = videoSlots.remove(id);
+        if (track != null && slot != null) track.removeSink(remoteViews[slot]);
+    }
+    void camera(boolean enable) { post(() -> {
+        try {
+            if (video == null) { main.post(() -> listener.onCameraState(false, true)); return; }
+            if (enable && !cameraRunning) {
+                if (capturer == null) {
+                    CameraEnumerator cameras = Camera2Enumerator.isSupported(context) ? new Camera2Enumerator(context) : new Camera1Enumerator(false);
+                    String chosen = null;
+                    for (String name : cameras.getDeviceNames()) if (cameras.isFrontFacing(name)) { chosen = name; break; }
+                    if (chosen == null && cameras.getDeviceNames().length > 0) chosen = cameras.getDeviceNames()[0];
+                    if (chosen == null || (capturer = cameras.createCapturer(chosen, null)) == null) throw new IllegalStateException("No camera");
+                    textureHelper = SurfaceTextureHelper.create("StudyTalkCamera", egl.getEglBaseContext());
+                    capturer.initialize(textureHelper, context, videoSource.getCapturerObserver());
+                }
+                capturer.startCapture(640, 480, 15); cameraRunning = true; video.setEnabled(true);
+            } else if (!enable && cameraRunning) {
+                video.setEnabled(false); capturer.stopCapture(); cameraRunning = false;
+                if (localView != null) localView.clearImage();
+            }
+            boolean running = cameraRunning;
+            main.post(() -> { if (!closed) listener.onCameraState(running, false); });
+        } catch (Exception error) {
+            if (video != null) video.setEnabled(false); cameraRunning = false;
+            main.post(() -> { if (!closed) listener.onCameraState(false, true); });
+        }
+    }); }
     void mute(boolean muted) { post(() -> { if (audio != null) audio.setEnabled(!muted); }); }
     private void reportConnection() {
         boolean connected = false;
@@ -286,11 +382,20 @@ final class CallSession {
         closed = true;
         worker.execute(() -> {
             if (socket != null) { socket.close(1000, "Leaving"); socket = null; }
+            for (String id : new ArrayList<>(remoteVideo.keySet())) removeRemoteVideo(id);
             for (Peer peer : peers.values()) peer.close();
             peers.clear();
+            if (cameraRunning && capturer != null) { try { capturer.stopCapture(); } catch (InterruptedException error) { Thread.currentThread().interrupt(); } }
+            if (capturer != null) capturer.dispose();
+            if (textureHelper != null) textureHelper.dispose();
+            if (video != null) { if (localView != null) video.removeSink(localView); video.dispose(); }
+            if (videoSource != null) videoSource.dispose();
+            if (localView != null) localView.release();
+            if (remoteViews != null) for (SurfaceViewRenderer view : remoteViews) view.release();
             if (audio != null) audio.dispose();
             if (source != null) source.dispose();
             if (factory != null) factory.dispose();
+            if (egl != null) egl.release();
             http.dispatcher().executorService().shutdown();
             http.connectionPool().evictAll();
         });

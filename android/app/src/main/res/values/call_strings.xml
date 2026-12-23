@@ -1,5 +1,5 @@
 <resources>
-    <string name="call_title">Voice call</string>
+    <string name="call_title">Call</string>
     <string name="call_connecting">Connecting to the call…</string>
     <string name="call_waiting">Waiting for others to join</string>
     <string name="call_count">Participants: %1$d / 4</string>
@@ -17,4 +17,8 @@
     <string name="call_active">Call room open</string>
     <string name="call_connected">Connection established</string>
     <string name="call_button">Start voice call</string>
+    <string name="call_camera_on">Turn camera on</string>
+    <string name="call_camera_off">Turn camera off</string>
+    <string name="call_camera_permission">Camera permission is required</string>
+    <string name="call_camera_failed">Camera is unavailable</string>
 </resources>

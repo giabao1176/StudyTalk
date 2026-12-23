@@ -55,6 +55,19 @@
                 app:icon="@drawable/ic_call_speaker" app:iconGravity="textStart" />
         </LinearLayout>
 
+        <GridLayout android:id="@+id/call_video_grid" android:layout_width="match_parent"
+            android:layout_height="140dp" android:columnCount="2" android:rowCount="2"
+            android:visibility="gone" android:layout_marginHorizontal="16dp">
+            <org.webrtc.SurfaceViewRenderer android:id="@+id/call_video_local" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" />
+            <org.webrtc.SurfaceViewRenderer android:id="@+id/call_video_remote_1" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" />
+            <org.webrtc.SurfaceViewRenderer android:id="@+id/call_video_remote_2" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" />
+            <org.webrtc.SurfaceViewRenderer android:id="@+id/call_video_remote_3" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" />
+        </GridLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/call_camera"
+            style="@style/GroupsSecondary" android:layout_width="match_parent" android:layout_height="48dp"
+            android:layout_marginHorizontal="16dp" android:layout_marginTop="16dp"
+            android:text="@string/call_camera_on" />
+
         <com.google.android.material.button.MaterialButton android:id="@+id/call_end"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginHorizontal="@dimen/study_space_medium" android:layout_marginTop="@dimen/study_space_large"

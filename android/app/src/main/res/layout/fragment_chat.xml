@@ -54,6 +54,7 @@
             android:id="@+id/chat_call"
             style="@style/GroupsIcon"
             android:contentDescription="@string/call_button"
+            android:tooltipText="@string/call_button"
             app:icon="@drawable/ic_study_call" />
 
         <com.google.android.material.button.MaterialButton

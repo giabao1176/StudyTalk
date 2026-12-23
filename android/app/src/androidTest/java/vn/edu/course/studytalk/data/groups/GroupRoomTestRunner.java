@@ -167,9 +167,12 @@ public final class GroupRoomTestRunner extends Instrumentation {
     }
 
     private static void checkLanguageResources(Context context) {
-        checkString(context, R.string.nav_feed, "Home");
-        checkString(context, R.string.chat_send, "Send message");
-        checkString(context, R.string.call_title, "Voice call");
+        Configuration englishConfig = new Configuration(context.getResources().getConfiguration());
+        englishConfig.setLocale(Locale.forLanguageTag("en-US"));
+        Context english = context.createConfigurationContext(englishConfig);
+        checkString(english, R.string.nav_feed, "Home");
+        checkString(english, R.string.chat_send, "Send message");
+        checkString(english, R.string.call_title, "Call");
 
         Configuration vietnameseConfig = new Configuration(context.getResources().getConfiguration());
         vietnameseConfig.setLocale(Locale.forLanguageTag("vi-VN"));
@@ -178,7 +181,7 @@ public final class GroupRoomTestRunner extends Instrumentation {
         checkString(vietnamese, R.string.ac_login, "Đăng nhập");
         checkString(vietnamese, R.string.chat_send, "Gửi tin nhắn");
         checkString(vietnamese, R.string.groups_title, "Nhóm học tập");
-        checkString(vietnamese, R.string.call_title, "Cuộc gọi thoại");
+        checkString(vietnamese, R.string.call_title, "Cuộc gọi");
     }
 
     private static void checkString(Context context, int id, String expected) {
