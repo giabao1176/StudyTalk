@@ -49,3 +49,9 @@ Các thông điệp là JSON text, giới hạn frame 32 KiB và 100 thông đi�
 - Hai máy ảo đã nhận lời mời gọi, chấp nhận thì cùng vào màn hình gọi và trao đổi RTP; từ chối thì người gọi tiếp tục ở lại cuộc gọi. Kiểm tra quyền micro cấp và từ chối đều đạt. Nút loa đổi trạng thái tuyến âm thanh rồi khôi phục trạng thái ban đầu.
 - Đã thử phát câu thoại tổng hợp qua âm thanh máy chủ vào máy ảo. Phía nhận ghi nhận `totalAudioEnergy=4.07e-8`, `audioLevel=1.22e-4`, `packetsReceived=1026`; mức năng lượng thấp, không đủ xác nhận câu thoại đã được thu hoặc nghe rõ. Kết quả này được xem là **chưa kiểm chứng tiếng nói thực tế**.
 - Một lượt kiểm thử lời mời trước đó gặp hộp thoại `System UI isn't responding` trên máy ảo. Sau khi khởi động lại cặp máy, lời mời nhận và từ chối đều đạt. Chưa thử mạng khác nhau, TURN, người thứ năm, xoay màn hình hoặc ứng dụng chạy nền.
+
+## Camera trong cuộc gọi
+
+Mỗi người có thể bật hoặc tắt camera riêng ngay trong phòng gọi cá nhân hoặc nhóm; camera mặc định tắt và chỉ được bật sau khi người dùng chọn và cấp quyền. Hình hiển thị tối đa một ô của mình và ba ô của người còn lại. Màn hình gọi vẫn hoạt động ở chế độ phía trước; đóng màn hình kết thúc cuộc gọi và giải phóng camera. Nút điện thoại trong màn hình hội thoại mở phòng gọi; để gọi video, mỗi người chọn **Bật camera** sau khi tham gia.
+
+Đã thử trên hai máy ảo API 30: hai người cùng tham gia, cấp quyền camera và nhận khung hình từ camera mô phỏng; tắt camera ở một phía thì hình phía còn lại chuyển đen sau vài giây. Chưa nghiệm thu video bốn thiết bị, camera trên thiết bị thật, âm thanh nghe nói thực tế hoặc TURN qua mạng khác nhau.

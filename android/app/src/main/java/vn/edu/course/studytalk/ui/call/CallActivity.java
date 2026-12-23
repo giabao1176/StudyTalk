@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.button.MaterialButton;
+import org.webrtc.SurfaceViewRenderer;
 import vn.edu.course.studytalk.R;
 
 /** Foreground-only call; leaving this screen ends microphone capture. */
@@ -23,7 +24,8 @@ public final class CallActivity extends AppCompatActivity implements CallSession
     private CallSession session;
     private String conversation;
     private TextView status, participants;
-    private MaterialButton mute, speaker;
+    private MaterialButton mute, speaker, camera;
+    private boolean cameraEnabled;
     private AudioManager sound;
     private int previousMode;
     private boolean previousSpeaker, muted, speakerEnabled, audioChanged;
@@ -33,6 +35,11 @@ public final class CallActivity extends AppCompatActivity implements CallSession
                 else { Toast.makeText(this, R.string.call_permission, Toast.LENGTH_LONG).show(); finish(); }
             });
 
+    private final ActivityResultLauncher<String> cameraPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted && session != null) session.camera(true);
+                else if (!granted) Toast.makeText(this, R.string.call_camera_permission, Toast.LENGTH_LONG).show();
+            });
     public static void open(Context context, String conversation) {
         context.startActivity(new Intent(context, CallActivity.class).putExtra(CONVERSATION, conversation));
     }
@@ -49,6 +56,13 @@ public final class CallActivity extends AppCompatActivity implements CallSession
         mute = findViewById(R.id.call_mute);
         speaker = findViewById(R.id.call_speaker);
         sound = (AudioManager) getSystemService(AUDIO_SERVICE);
+        camera = findViewById(R.id.call_camera);
+        camera.setOnClickListener(v -> {
+            if (session == null) return;
+            if (cameraEnabled) session.camera(false);
+            else if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) session.camera(true);
+            else cameraPermission.launch(Manifest.permission.CAMERA);
+        });
         mute.setOnClickListener(v -> {
             muted = !muted;
             if (session != null) session.mute(muted);
@@ -79,8 +93,17 @@ public final class CallActivity extends AppCompatActivity implements CallSession
         speaker.setContentDescription(getString(speakerEnabled ? R.string.call_speaker_off : R.string.call_speaker_on));
         speaker.setIconResource(speakerEnabled ? R.drawable.ic_call_speaker : R.drawable.ic_call_speaker_off);
         session = new CallSession(this, conversation, getIntent().getStringExtra(CALL), this);
+        session.setVideoViews(findViewById(R.id.call_video_local), new SurfaceViewRenderer[]{
+                findViewById(R.id.call_video_remote_1), findViewById(R.id.call_video_remote_2), findViewById(R.id.call_video_remote_3)});
         session.start();
     }
+    @Override public void onCameraState(boolean enabled, boolean failed) {
+        cameraEnabled = enabled;
+        camera.setText(enabled ? R.string.call_camera_off : R.string.call_camera_on);
+        if (enabled) findViewById(R.id.call_video_grid).setVisibility(View.VISIBLE);
+        if (failed) Toast.makeText(this, R.string.call_camera_failed, Toast.LENGTH_LONG).show();
+    }
+    @Override public void onVideoAvailable() { findViewById(R.id.call_video_grid).setVisibility(View.VISIBLE); }
     @Override public void onCount(int count) {
         findViewById(R.id.call_progress).setVisibility(View.GONE);
         if (count <= 1 || !getString(R.string.call_connected).contentEquals(status.getText())) status.setText(R.string.call_active);
