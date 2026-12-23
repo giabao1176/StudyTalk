@@ -1,7 +1,5 @@
 <resources>
     <string name="call_title">Cuộc gọi</string>
-    <string name="call_subtitle">StudyTalk</string>
-    <string name="call_avatar">ST</string>
     <string name="call_connecting">Đang kết nối cuộc gọi…</string>
     <string name="call_waiting">Đang chờ người khác tham gia</string>
     <string name="call_count">Người tham gia: %1$d / 4</string>
@@ -10,15 +8,15 @@
     <string name="call_speaker_on">Bật loa ngoài</string>
     <string name="call_speaker_off">Tắt loa ngoài</string>
     <string name="call_end">Kết thúc cuộc gọi</string>
-    <string name="call_invitation">Bạn có lời mời gọi. Bạn muốn tham gia không?</string>
+    <string name="call_invitation">Bạn có lời mời gọi thoại. Bạn muốn tham gia không?</string>
     <string name="call_join">Tham gia</string>
     <string name="call_decline">Từ chối</string>
-    <string name="call_permission">Cần quyền micro để tham gia cuộc gọi.</string>
+    <string name="call_permission">Cần quyền micro để tham gia cuộc gọi thoại.</string>
     <string name="call_failed">Không thể kết nối hoặc cuộc gọi đã bị ngắt. Vui lòng thử lại.</string>
     <string name="call_full">Cuộc gọi đã có đủ bốn người.</string>
     <string name="call_active">Đã vào phòng gọi</string>
     <string name="call_connected">Đã thiết lập kết nối</string>
-    <string name="call_button">Gọi</string>
+    <string name="call_button">Gọi thoại</string>
     <string name="call_camera_on">Bật camera</string>
     <string name="call_camera_off">Tắt camera</string>
     <string name="call_camera_permission">Cần cấp quyền camera</string>

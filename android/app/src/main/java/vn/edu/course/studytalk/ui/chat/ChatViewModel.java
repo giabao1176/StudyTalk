@@ -123,6 +123,7 @@ public final class ChatViewModel extends AndroidViewModel {
         draft = "";
         pickerRoom = null;
         selectedFile = null;
+        openedFile.setValue(null);
         readPending = readLast = null;
         readInFlight = false;
         retryFile = null;
@@ -144,6 +145,7 @@ public final class ChatViewModel extends AndroidViewModel {
     }
 
     private void block(boolean unauthorized) {
+        if (repo == null) return;
         repo.close();
         repo = null;
         groupRoom = false;
@@ -151,6 +153,7 @@ public final class ChatViewModel extends AndroidViewModel {
         draft = "";
         pickerRoom = null;
         selectedFile = null;
+        openedFile.setValue(null);
         readPending = readLast = null;
         readInFlight = false;
         retryFile = null;
@@ -370,6 +373,7 @@ public final class ChatViewModel extends AndroidViewModel {
                     if (repo != source) return;
                     readInFlight = false;
                     readLast = requested;
+                    if (requested.equals(readPending)) readPending = null;
                     flushRead();
                 });
             } catch (IOException | RuntimeException error) {

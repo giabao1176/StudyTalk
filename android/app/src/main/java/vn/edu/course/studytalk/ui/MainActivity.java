@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.navigation.NavigationBarView;
 
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.common.LoopAppearance;
 import vn.edu.course.studytalk.databinding.ActivityMainBinding;
 import vn.edu.course.studytalk.ui.account.AccountFragment;
 import vn.edu.course.studytalk.ui.account.AccountViewModel;
@@ -64,8 +65,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(R.style.Theme_StudyTalk);
-        getDelegate().setLocalNightMode(getSharedPreferences("loop.appearance", MODE_PRIVATE)
-                .getInt("night", androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
+        LoopAppearance.restore(this);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());

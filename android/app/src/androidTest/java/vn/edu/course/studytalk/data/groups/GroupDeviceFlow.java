@@ -574,8 +574,10 @@ final class GroupDeviceFlow {
     }
 
     boolean ready() {
-        return visible(R.id.retry_groups) && root().findViewById(R.id.retry_groups).isEnabled()
-                && !visible(R.id.groups_status);
+        View control = root().findViewById(visible(R.id.open_create_group)
+                ? R.id.open_create_group : R.id.retry_groups);
+        return control != null && control.isShown() && control.isEnabled()
+                && !visible(R.id.groups_progress) && !visible(R.id.groups_status);
     }
 
     private boolean offline() {

@@ -73,6 +73,21 @@ public class GroupRealtimeTest {
         assertEquals(Arrays.asList("snapshot", id, id, id, id, "invalidate"), syncs);
     }
 
+    @Test public void readReceiptsOnlyRefreshUnreadCountsOnTheCurrentSocket() {
+        List<String> reads = new ArrayList<>();
+        List<String> messages = new ArrayList<>();
+        realtime.onRead(reads::add);
+        realtime.onChat((room, removed) -> messages.add(room));
+        FakeSocket socket = start();
+        socket.sendEvent("chat.read", "bad");
+        socket.sendEvent("chat.read", id);
+        realtime.setActive(false);
+        socket.sendEvent("chat.read", id);
+        assertEquals(Collections.singletonList(id), reads);
+        assertTrue(messages.isEmpty());
+        assertTrue(syncs.isEmpty());
+    }
+
     @Test public void chatEventsUseCurrentSocketWithoutReadingTheGroupRoster() {
         List<String> events = new ArrayList<>();
         realtime.onChat((room, removed) -> events.add(room + removed));

@@ -1,5 +1,31 @@
 # Hạn chế và việc cần làm của StudyTalk
 
+## Loop 4.0 sau PR #17 · 23/12/2026
+
+Trên `thanh-nam`, ghép `origin/main` (`daa3774`) vào `7e62ae8`. PR #17 đã chứa Loop đến `6fc2f92`, gồm hồ sơ, dock và nền WebRTC. Xung đột Git chỉ ở AGENTS.md và quy ước giao diện. Đã rà lại 27 đường dẫn từ lần thử trước. Giữ backend của main, không thay schema hay phiên bản Room. Codex hỗ trợ tích hợp, thử nghiệm và ghi kết quả.
+
+| Phạm vi | Kết quả quan sát |
+|---|---|
+| Tự động | Trong backend với AI mock, `npm.cmd test` đạt 99/99. Trong android, `.\gradlew.bat testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug --rerun-tasks` đạt 125/125 unit test, hai APK và lint 0 lỗi, 66 cảnh báo. Không bỏ qua test. `node tools/verify-locales.cjs` khớp 404 khóa và tham số. |
+| Thiết bị | Hai AVD API 36 Loop17A và Loop17B, cùng server thử trên máy phát triển, dữ liệu giả và AI mock. Dùng GroupRoomTestRunner cùng instrumentation phụ ngoài Git. Các APK thử dùng cấu hình debug riêng trỏ cổng 18746. |
+| Account, Hồ sơ | Đăng nhập, đăng xuất, đổi tài khoản, sửa tên và đổi mật khẩu từ Cài đặt. Phiên hiện tại còn hoạt động, phiên trên máy kia trở về đăng nhập và mật khẩu cũ bị từ chối. Chọn ảnh bằng kết quả Photo Picker mô phỏng, cắt và lưu avatar, ảnh bìa rồi xem trên máy thứ hai. |
+| Danh bạ, bảng tin, AI | Tìm và lưu người dùng, mở DIRECT, Back, nhắn hai chiều. Trợ lý mock trả kết quả, bảng tin chỉ có bài mới sau bước xác nhận chia sẻ. |
+| Nhóm và Chat | Mời, nhắn hai chiều, phân biệt hai nhóm trùng tên, đổi tên, nhận bù 4 tin, loại và thêm lại thành viên, xoay màn hình, khởi động lại backend, đổi tài khoản và thu hồi phiên. Tin chờ gửi lại qua WorkManager giữ nguyên mã, SQLite có đúng một dòng. Kiểm tra Room và danh sách 120 dòng đạt. |
+| Tệp và hàng đợi | Chọn PNG và TXT thật trong DocumentsUI trên A (tiếng Việt, tối), gửi sang B (tiếng Anh, sáng). Dữ liệu SQLite khớp từng byte. Kiểm tra Intent mở tệp và trao đổi TXT hai chiều. Khi ngắt mạng, gửi chữ và TXT, buộc dừng rồi mở app lúc còn offline. WorkManager vẫn có công việc chờ. Khi có mạng, nội dung và mã gửi khớp. Đăng xuất khi còn một tin chờ, đăng nhập người khác trong cùng phòng, tin chỉ được gửi sau khi đúng chủ đăng nhập lại. Đối chiếu cả người gửi, phòng và số dòng trên server. |
+| Mốc đọc | Mở 30/45 tin, tải trang cũ, nhận tin thứ 46. Lần đầu cuộn bằng lệnh về cuối không làm giảm số chưa đọc vì không có thay đổi trạng thái cuộn. Đã kiểm tra lại sau bố trí khi danh sách dừng và có tiêu điểm. Chạy lại đạt 0 → 1 → 0, giữ vị trí xem cũ. Khi backend tạm dừng rồi hoạt động lại, TXT chỉ ghi một lần. |
+| Gọi thoại | Chọn chế độ ngược với hệ thống ở mỗi máy. Màn chính và màn gọi cùng chế độ. Qua Wi-Fi giả lập với hai IP, kết nối hai đầu, bật/tắt micro, loa và có gói RTP âm thanh vào và ra. |
+| SQLite | Tạo mới và mở bản sao có dữ liệu từ `75cc666`, `1c04ad0`, `7e62ae8`, `daa3774` hai lần mỗi loại. Các bản cần nâng cấp có đúng một bản sao, không tạo lại khi mở lần hai. Schema và chỉ mục khớp DB mới, integrity_check = ok, foreign_key_check rỗng. Bảo toàn phiên, tin, hồ sơ và mốc đọc đã có. |
+
+[Cài đặt](loop-4/screenshots/20261223/settings-vi-dark.png) · [Mật khẩu tiếng Việt](loop-4/screenshots/20261223/password-vi-dark.png) · [Mật khẩu tiếng Anh](loop-4/screenshots/20261223/password-en-light.png) · [Chọn tệp](loop-4/screenshots/20261223/documents-ui.png) · [Máy gửi](loop-4/screenshots/20261223/sent-vi-dark.png) · [Máy nhận](loop-4/screenshots/20261223/received-en-light.png) · [Mở phòng gọi](loop-4/screenshots/20261223/call-en-dark.png) · [Hai đầu kết nối](loop-4/screenshots/20261223/call-en-light.png)
+
+**Chạy lại.** Dùng hai emulator riêng, APK debug và backend cùng phiên bản, SQLite mới và AI mock. Đăng nhập hai tài khoản, tạo DIRECT rồi mở trên cả hai máy. Tắt Wi-Fi và dữ liệu di động trên A, gửi một tin và TXT. Đợi trạng thái chờ, buộc dừng và mở lại ứng dụng khi chưa có mạng, sau đó bật mạng. Kiểm tra nội dung trên B và đúng một dòng cho mỗi bộ (phòng, người gửi, mã gửi) ở server. Lặp với tin mới và đăng xuất trước khi bật mạng. Kiểm tra B không thấy tin chờ của A trong cùng phòng, sau đó đăng nhập lại A. Với mốc đọc, giữ danh sách ở trang cũ khi có tin đến, kiểm tra số chưa đọc trước và sau khi về cuối.
+
+**Lỗi môi trường khi thử.** Một lượt chạy song song bị trùng cổng thử và gián đoạn khi chuyển cấu hình thiết bị. Lần đầu chọn tệp chưa chạm được đúng mục trong DocumentsUI. Chạy lại tuần tự và chọn sau khi danh sách ổn định đã đạt. Các kết quả đạt trong bảng lấy từ lượt hoàn tất.
+
+**Giới hạn.** Nháp chưa bấm gửi được giữ qua xoay nhưng mất khi rời phòng rồi vào lại. Chưa có hàng đợi mốc đọc. Không suy rộng kết quả sang giọng nói nghe rõ, TURN, mạng di động thật, ứng dụng xem tệp bên ngoài, AI thật, tất cả loại tệp hoặc mọi kích cỡ màn hình. Một lần System UI trên AVD báo không phản hồi, đã chọn chờ và kiểm tra lại. Chưa ghép Camera. Các mốc phía dưới là lịch sử.
+
+## Mốc trước khi tích hợp
+
 Mốc tham chiếu: `main` commit `5dbe475`, ngày 22/12/2026. Tài liệu này ghi nhận trạng thái và bằng chứng tại mốc trên; kiểm tra lại mã và kết quả mới trước khi kết luận. Phân công ban đầu xem [phan-cong.md](phan-cong.md); việc hỗ trợ không thay đổi người phụ trách hay suy ra mức đóng góp.
 
 | Ưu tiên | Nội dung | Trạng thái và việc cần làm |

@@ -11,6 +11,9 @@ import androidx.appcompat.app.AppCompatDelegate;
 import java.util.HashMap;
 import java.util.Map;
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.account.AccountFragment;
+import vn.edu.course.studytalk.ui.account.AccountViewModel;
+import vn.edu.course.studytalk.ui.common.LoopAppearance;
 import vn.edu.course.studytalk.databinding.FragmentProfileSettingsBinding;
 import vn.edu.course.studytalk.ui.profile.ProfileRepository.Profile;
 
@@ -24,7 +27,11 @@ public final class SettingsFragment extends ProfileScreen {
         super.onViewCreated(view, saved);
         b = FragmentProfileSettingsBinding.bind(view);
         b.settingsEdit.setOnClickListener(v -> host().detail(new EditProfileFragment()));
-        b.settingsLogout.setOnClickListener(v -> new vn.edu.course.studytalk.ui.account.AccountFragment.ConfirmLogout()
+        AccountViewModel account = new androidx.lifecycle.ViewModelProvider(requireActivity()).get(AccountViewModel.class);
+        account.session().observe(getViewLifecycleOwner(), session ->
+                b.changePassword.setEnabled(session == AccountViewModel.Session.VALID));
+        b.changePassword.setOnClickListener(v -> AccountFragment.ChangePassword.open(this));
+        b.settingsLogout.setOnClickListener(v -> new AccountFragment.ConfirmLogout()
                 .showNow(getChildFragmentManager(), "logout"));
         int mode = host().getDelegate().getLocalNightMode();
         b.themeOptions.check(mode == AppCompatDelegate.MODE_NIGHT_NO ? R.id.mode_light :
@@ -32,8 +39,7 @@ public final class SettingsFragment extends ProfileScreen {
         b.themeOptions.setOnCheckedChangeListener((group, id) -> {
             int next = id == R.id.mode_light ? AppCompatDelegate.MODE_NIGHT_NO :
                     id == R.id.mode_dark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-            requireContext().getSharedPreferences("loop.appearance", 0).edit().putInt("night", next).apply();
-            host().getDelegate().setLocalNightMode(next);
+            LoopAppearance.save(host(), next);
         });
         try {
             String version = requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0).versionName;

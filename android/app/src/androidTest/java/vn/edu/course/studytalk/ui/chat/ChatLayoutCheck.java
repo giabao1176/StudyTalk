@@ -90,6 +90,7 @@ public final class ChatLayoutCheck {
         int last = adapter.getItemCount() - 1;
         ChatAdapter.Holder failed = adapter.onCreateViewHolder(list, adapter.getItemViewType(last));
         adapter.onBindViewHolder(failed, last);
+        check(adapter.messageIdAt(last) == null, "Failed drafts cannot advance a read receipt");
         View retry = failed.itemView.findViewById(R.id.retry);
         check(retry != null && retry.getVisibility() == View.VISIBLE && retry.hasOnClickListeners(),
                 "Failed messages still offer retry");
@@ -108,6 +109,7 @@ public final class ChatLayoutCheck {
         for (int i = 0; i < 3; i++) {
             ChatAdapter.Holder holder = adapter.onCreateViewHolder(list, adapter.getItemViewType(i));
             adapter.onBindViewHolder(holder, i);
+            check(adapter.messageIdAt(i) == null, "Outbox rows cannot advance a read receipt");
             View retry = holder.itemView.findViewById(R.id.retry);
             View discard = holder.itemView.findViewById(R.id.discard);
             check(retry != null && discard != null, "Queued row must expose actions");
@@ -187,6 +189,7 @@ public final class ChatLayoutCheck {
             adapter.onViewRecycled(holder);
         }
         ChatAdapter.Holder plain = adapter.onCreateViewHolder(list, type);
+        check("1".equals(adapter.messageIdAt(1)), "Read receipt uses the server message ID");
         adapter.onBindViewHolder(plain, 1);
         check(plain.itemView.findViewById(R.id.room_avatar) == null
                 && plain.itemView.findViewById(R.id.retry) == null, "No unused controls in plain messages");

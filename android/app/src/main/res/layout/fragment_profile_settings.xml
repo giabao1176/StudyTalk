@@ -66,6 +66,23 @@
                 android:clickable="true"
                 android:focusable="true" />
             <TextView
+                android:id="@+id/change_password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="54dp"
+                android:paddingVertical="10dp"
+                android:gravity="center_vertical"
+                android:text="@string/ac_password_title"
+                android:textSize="16sp"
+                android:textColor="@color/study_text"
+                android:drawablePadding="16dp"
+                app:drawableStartCompat="@drawable/ic_study_lock"
+                app:drawableEndCompat="@drawable/ic_study_next"
+                app:drawableTint="@color/study_primary"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true" />
+            <TextView
                 android:id="@+id/settings_logout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

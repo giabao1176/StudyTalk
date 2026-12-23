@@ -120,7 +120,12 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
                     || (model.roomFilter == R.id.filter_direct && group)) continue;
             String preview = room.lastMessage == null ? context.getString(group ? R.string.chat_group : R.string.chat_direct)
                     : room.lastMessage.replace('\n', ' ');
-            if (room.unreadCount > 0) preview += " · " + context.getString(R.string.chat_unread_count, room.unreadCount);
+            if (room.unreadCount > 0) {
+                String unread = context.getString(R.string.chat_unread_count, room.unreadCount) + " · ";
+                // Keep the attachment prefix for bindRoomPreview, ahead of any ellipsized text.
+                preview = preview.startsWith("\uD83D\uDCCE ")
+                        ? "\uD83D\uDCCE " + unread + preview.substring(3) : unread + preview;
+            }
             Row row = new Row(room.id, room.name, preview, false, room.id, null);
             row.groupRoom = group;
             row.peer = room.peerUserId;
@@ -156,6 +161,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
                 String meta = mine ? context.getString(R.string.chat_sent, time.label) : time.label;
                 row = new Row(key, m.attachment == null ? m.body : m.attachment.filename,
                         meta, mine, null, null);
+                row.message = m;
                 row.time = time;
                 row.peer = m.senderId;
                 row.attachment = m.attachment == null ? null : m;
@@ -166,7 +172,6 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
             }
             previous = date;
             author = m.senderId;
-            row.message = m;
             result.add(row);
         }
         for (OutboxItem pending : model.outboxItems) {
@@ -207,7 +212,8 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
 
     private static boolean canReuseText(Row row, Message message, String key, MessageTime time,
                                         boolean mine, boolean grouped, String sender) {
-        return row != null && row.time == time && row.day == null
+        return row != null && row.message != null && Objects.equals(row.message.id, message.id)
+                && row.time == time && row.day == null
                 && row.attachment == null && message.attachment == null
                 && row.mine == mine && row.grouped == grouped && row.key.equals(key)
                 && Objects.equals(row.peer, message.senderId) && Objects.equals(row.sender, sender)
