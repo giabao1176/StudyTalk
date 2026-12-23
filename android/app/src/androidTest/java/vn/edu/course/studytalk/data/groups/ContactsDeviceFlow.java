@@ -19,6 +19,7 @@ import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
+import vn.edu.course.studytalk.ui.chat.RetryProbe;
 import vn.edu.course.studytalk.ui.feed.FeedAttachmentDeviceTest;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
@@ -239,7 +240,7 @@ final class ContactsDeviceFlow {
         int body = chatId("message_body");
         await("chat input", this::chatReady);
         test.runOnMainSync(() -> ((TextView) root().findViewById(input)).setText(value));
-        click(send);
+        await("send when ready", () -> visible(send) && enabled(send) && root().findViewById(send).performClick());
         await("sent " + value, () -> hasText(root(), body, value));
         int meta = chatId("message_meta");
         int sendingId = activity.getResources().getIdentifier("chat_sending", "string", activity.getPackageName());
@@ -248,6 +249,7 @@ final class ContactsDeviceFlow {
         String sending = activity.getString(sendingId);
         String failed = activity.getString(failedId);
         await("server accepted " + value, () -> hasText(root(), body, value)
+                && RetryProbe.delivered(root().findViewById(R.id.chat_list), value, null)
                 && !hasText(root(), meta, sending) && !hasText(root(), meta, failed));
     }
 

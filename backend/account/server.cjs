@@ -31,6 +31,12 @@ function accountApi(db, secret, ttl = 86400) {
   }
 
   const attempts = new Map();
+  function limited(key, limit) {
+    for (const [entry, value] of attempts) if (value.until <= now()) attempts.delete(entry);
+    const counter = attempts.get(key) || {count:0,until:now()+60};
+    attempts.set(key,counter);
+    return ++counter.count > limit;
+  }
   async function handler(req,res,next) {
     const path = req.url.split('?')[0];
     if (!path.startsWith('/api/account/') && next) return next();
@@ -55,11 +61,7 @@ function accountApi(db, secret, ttl = 86400) {
       const validName = name.length >= 1 && name.length <= 60 && !/[\x00-\x1f]/.test(name);
       const register = route === 'POST /api/account/register';
       if (register || route === 'POST /api/account/login') {
-        const ip = req.socket.remoteAddress;
-        for (const [key,v] of attempts) if (v.until <= now()) attempts.delete(key);
-        const counter = attempts.get(ip) || {count:0,until:now()+60};
-        attempts.set(ip,counter);
-        if (++counter.count > 20) return send(429);
+        if (limited('login:'+req.socket.remoteAddress, 20)) return send(429);
         const {phone,password} = body || {};
         if (typeof phone !== 'string' || !/^0[0-9]{9}$/.test(phone) ||
             typeof password !== 'string' || password.length < 8 || password.length > 128 ||
@@ -74,6 +76,9 @@ function accountApi(db, secret, ttl = 86400) {
           if (!insert.run(id,phone,name,salt,key.toString('hex')).changes) return send(409);
         } else {
           if (!user || !timingSafeEqual(key,Buffer.from(user.digest,'hex'))) return send(401);
+          // A password change may complete while scrypt is running.
+          const current = db.prepare('SELECT salt,digest FROM account_users WHERE id=?').get(user.id);
+          if (!current || current.salt !== user.salt || current.digest !== user.digest) return send(401);
           id = user.id;
         }
         const jti = randomUUID(), exp = now()+ttl;
@@ -84,6 +89,29 @@ function accountApi(db, secret, ttl = 86400) {
       }
       const session = authenticate(req.headers.authorization);
       if (!session) return send(401);
+      if (route === 'POST /api/account/password') {
+        if (limited('password:'+session.userId, 10)) return send(429);
+        const {currentPassword,newPassword} = body || {};
+        if (typeof currentPassword !== 'string' || currentPassword.length < 8 || currentPassword.length > 128 ||
+            typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128 ||
+            currentPassword === newPassword) return send(400);
+        const user = db.prepare('SELECT salt,digest FROM account_users WHERE id=?').get(session.userId);
+        if (!user) return send(401);
+        const oldKey = await derive(currentPassword,user.salt,64);
+        if (!timingSafeEqual(oldKey,Buffer.from(user.digest,'hex'))) return send(403);
+        const salt = randomBytes(16).toString('hex');
+        const digest = (await derive(newPassword,salt,64)).toString('hex');
+        db.exec('BEGIN IMMEDIATE');
+        try {
+          if (!authenticate(req.headers.authorization)) { db.exec('ROLLBACK'); return send(401); }
+          const changed = db.prepare('UPDATE account_users SET salt=?,digest=? WHERE id=? AND salt=? AND digest=?')
+            .run(salt,digest,session.userId,user.salt,user.digest).changes;
+          if (!changed) { db.exec('ROLLBACK'); return send(409); }
+          db.prepare('DELETE FROM account_sessions WHERE userId=? AND jti<>?').run(session.userId,session.jti);
+          db.exec('COMMIT');
+        } catch (error) { db.exec('ROLLBACK'); throw error; }
+        return send(200,{user:profile(session.userId)});
+      }
       if (route === 'POST /api/account/logout') {
         db.prepare('DELETE FROM account_sessions WHERE jti=?').run(session.jti);
         return send(200);

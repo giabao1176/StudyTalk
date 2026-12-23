@@ -20,6 +20,16 @@
     <string name="ac_duplicate">Số điện thoại này đã được đăng ký.</string>
     <string name="ac_limit">Thử quá nhiều lần. Vui lòng đợi một phút.</string>
     <string name="ac_saved">Đã lưu thay đổi.</string>
+    <string name="ac_password_title">Đổi mật khẩu</string>
+    <string name="ac_password_current">Mật khẩu hiện tại</string>
+    <string name="ac_password_new">Mật khẩu mới</string>
+    <string name="ac_password_confirm">Nhập lại mật khẩu mới</string>
+    <string name="ac_password_submit">Đổi mật khẩu</string>
+    <string name="ac_password_invalid">Mật khẩu cần từ 8 đến 128 ký tự và phải khác mật khẩu hiện tại.</string>
+    <string name="ac_password_mismatch">Mật khẩu mới nhập lại không khớp.</string>
+    <string name="ac_password_wrong">Mật khẩu hiện tại không đúng.</string>
+    <string name="ac_password_conflict">Mật khẩu đã thay đổi ở phiên khác. Vui lòng thử lại.</string>
+    <string name="ac_password_changed">Đã đổi mật khẩu. Các phiên khác đã được đăng xuất.</string>
     <string name="ac_unreachable">Không kết nối được máy chủ Loop. Kiểm tra kết nối.</string>
     <string name="ac_storage">Không đọc được phiên bảo mật. Hãy đăng xuất rồi thử lại.</string>
     <string name="ac_server">Máy chủ không xử lý được yêu cầu. Vui lòng thử lại sau.</string>

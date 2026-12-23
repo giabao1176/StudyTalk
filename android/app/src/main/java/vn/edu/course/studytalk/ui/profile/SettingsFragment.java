@@ -11,6 +11,8 @@ import androidx.appcompat.app.AppCompatDelegate;
 import java.util.HashMap;
 import java.util.Map;
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.account.AccountFragment;
+import vn.edu.course.studytalk.ui.account.AccountViewModel;
 import vn.edu.course.studytalk.ui.common.LoopAppearance;
 import vn.edu.course.studytalk.databinding.FragmentProfileSettingsBinding;
 import vn.edu.course.studytalk.ui.profile.ProfileRepository.Profile;
@@ -25,7 +27,11 @@ public final class SettingsFragment extends ProfileScreen {
         super.onViewCreated(view, saved);
         b = FragmentProfileSettingsBinding.bind(view);
         b.settingsEdit.setOnClickListener(v -> host().detail(new EditProfileFragment()));
-        b.settingsLogout.setOnClickListener(v -> new vn.edu.course.studytalk.ui.account.AccountFragment.ConfirmLogout()
+        AccountViewModel account = new androidx.lifecycle.ViewModelProvider(requireActivity()).get(AccountViewModel.class);
+        account.session().observe(getViewLifecycleOwner(), session ->
+                b.changePassword.setEnabled(session == AccountViewModel.Session.VALID));
+        b.changePassword.setOnClickListener(v -> AccountFragment.ChangePassword.open(this));
+        b.settingsLogout.setOnClickListener(v -> new AccountFragment.ConfirmLogout()
                 .showNow(getChildFragmentManager(), "logout"));
         int mode = host().getDelegate().getLocalNightMode();
         b.themeOptions.check(mode == AppCompatDelegate.MODE_NIGHT_NO ? R.id.mode_light :

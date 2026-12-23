@@ -8,6 +8,20 @@
 
 Server tài khoản thử nghiệm đã có các endpoint đăng ký, đăng nhập, hồ sơ và đăng xuất; xem [hướng dẫn account](account-hai.md) để biết hợp đồng hiện tại và cách chạy. Bản tích hợp trên `main` dùng lại xác thực và phiên của Hải cho [Groups REST](groups/api-3.3.md), [tra cứu thành viên](groups/groups-4.1.md), [đồng bộ WebSocket](groups/realtime-4.2.md) và [trợ lý học tập](ai/assistant-6.md). Khi chạy toàn bộ, chỉ khởi động **một server tích hợp duy nhất** theo [../backend/README.md](../backend/README.md) (`npm.cmd start`, không chạy riêng `account/server.cjs`). Lưu ý module Account gốc trả `{}` khi lỗi, trong khi các router Express trả `{"error":{"code":"..."}}` — Android phải kiểm tra mã trạng thái HTTP trước khi đọc body.
 
+## Đổi mật khẩu · PR #17
+
+`POST /api/account/password` yêu cầu header `Authorization: Bearer <JWT>` và JSON `{"currentPassword":"...","newPassword":"..."}`. Hai mật khẩu dài 8–128 ký tự và phải khác nhau. Thành công trả 200 cùng `user`; phiên gửi yêu cầu được giữ, các phiên khác của tài khoản bị thu hồi. Socket của phiên bị thu hồi sẽ bị đóng khi kiểm tra phiên tiếp theo. Server kiểm tra mật khẩu hiện tại, cập nhật có điều kiện trong giao dịch và giới hạn 10 lần yêu cầu mỗi tài khoản trong một phút bằng bộ nhớ tiến trình. Khởi động lại server sẽ đặt lại giới hạn này; đây không phải cơ chế giới hạn phân tán. Không ghi mật khẩu hoặc token vào log.
+
+Mã lỗi: 400 dữ liệu không hợp lệ; 401 phiên không hợp lệ; 403 mật khẩu hiện tại sai; 409 mật khẩu đã thay đổi trong lúc xử lý; 429 vượt giới hạn; lỗi khác dùng xử lý lỗi chung. Chức năng này không cung cấp khôi phục mật khẩu hoặc OTP. Trên Loop, mở Hồ sơ → Cài đặt → Đổi mật khẩu.
+
+
+## Mốc đọc và số chưa đọc · PR #17
+
+`GET /api/chat` trả `unreadCount` cho từng hội thoại và `peerUserId` cho DIRECT. Số này đếm tin hiển thị do người khác gửi sau mốc đọc của thành viên; tin tự gửi không được tính. Nếu thành viên chưa có mốc, lịch sử hiện có được tính là chưa đọc. Khi bị xóa khỏi nhóm, mốc đọc bị xóa; nếu được thêm lại, lịch sử hiện có được tính lại.
+
+`POST /api/conversations/{id}/read` yêu cầu phiên hợp lệ và JSON `{"messageId":"<UUID>"}` của tin hiển thị trong hội thoại. Trả 200 với `messageId` là mốc hiện tại. Mốc chỉ tiến theo thứ tự thời gian và UUID; gửi lại mốc cũ không làm lùi. Không phải thành viên trả 404; tin không thuộc hội thoại hoặc không hiển thị trả 400. Sau khi mốc thực sự thay đổi, server phát `chat.read` chỉ gồm phiên bản, loại và ID hội thoại cho thành viên hiện tại; không kèm danh tính hoặc nội dung. Android gửi mốc của tin cuối đang hiển thị khi màn chat ở trạng thái hoạt động; tính năng không chứng minh người dùng đã đọc toàn bộ chữ. Khi mất mạng, mốc sẽ được thử lại khi giao diện làm mới hoặc cuộn lại; chưa có hàng đợi mốc đọc bền vững.
+
+Bảng `chat_read_receipts` dùng khóa ngoại tới membership và bị xóa theo membership. Database cũ được sao lưu trước khi thêm bảng. Client cập nhật số chưa đọc ở danh sách khi nhận `chat.read`. Trong phòng, `chat.message` yêu cầu nạp lại tin và `chat.read` không làm gián đoạn ô soạn. Đánh dấu khi danh sách đã bố trí xong, đang hiển thị, có tiêu điểm và dừng cuộn.
 
 ## Phiên trên Android · cập nhật 8.4
 
@@ -133,7 +147,7 @@ Trước khi code phần phụ thuộc nhau, bổ sung phương thức/đường
 
 ### Điểm nối Groups với Chat và Outbox
 
-Đề xuất ngày 16/12/2026 về Groups và Outbox; Chat văn bản hiện đã được triển khai, Outbox vẫn chờ nhóm thống nhất.
+Lịch sử đề xuất ngày 16/12/2026. Trạng thái sau PR #17 được mô tả bên dưới.
 
 | Phần | Mã hiện có | Việc cần thống nhất |
 | --- | --- | --- |
@@ -149,15 +163,19 @@ Kịch bản nghiệm thu sau khi có Chat gồm hai nhóm trùng tên nhưng kh
 - `POST /api/conversations/{id}/files` yêu cầu phiên hợp lệ và thành viên hội thoại. JSON gồm `clientMessageId` UUID và `attachment` chứa `filename`, `mime`, `data` Base64. Hỗ trợ PNG, JPEG, WebP, PDF và TXT UTF-8, tối đa 4 MiB mỗi tệp. Server kiểm tra chữ ký/loại và nội dung, lưu tệp trong SQLite. Lặp lại cùng mã và nội dung trả về tin cũ; thay nội dung cùng mã trả 409.
 - `GET /api/conversations/{id}/messages?includeAttachments=1` trả lịch sử gồm văn bản và tệp. Nếu không có tham số này, client cũ tiếp tục chỉ nhận văn bản. Tệp có metadata `attachment` gồm `id`, `filename`, `mime`, `size`. Phân trang dùng cùng `before` và `limit`.
 - `GET /api/conversations/{id}/messages/{messageId}/attachment` tải nội dung sau khi kiểm tra phiên và quyền thành viên hiện tại. Người ngoài hoặc thành viên đã bị xóa nhận 404.
-- Sau khi giao dịch thành công server phát `chat.message` không chứa nội dung. Danh sách hội thoại xem trước tin mới nhất, với tệp dùng ký hiệu kẹp giấy và tên tệp. Android giữ bản tệp và mã yêu cầu trong bộ nhớ khi lỗi kết nối tạm thời; nút gửi lại dùng cùng mã, và lịch sử có tin tương ứng sẽ xóa trạng thái chờ. Người dùng có thể bỏ tệp chờ. Bản chờ mất khi rời hội thoại, đổi phiên hoặc kết thúc tiến trình; đây không phải outbox bền vững. Nếu bỏ tệp rồi chọn lại sau khi server đã lưu nhưng mất phản hồi, vẫn có thể tạo tin trùng.
+- Sau khi giao dịch thành công server phát `chat.message` không chứa nội dung. Danh sách hội thoại xem trước tin mới nhất, với tệp dùng ký hiệu kẹp giấy và tên tệp. Android lưu bản sao tệp khi đưa vào hàng đợi.
+
+## Outbox sau PR #17
+
+Room lưu yêu cầu văn bản và tệp theo tài khoản, hội thoại và `clientMessageId`. WorkManager chờ mạng, kiểm tra phiên và thành viên trước khi gửi qua các API hiện có. Mất mạng, HTTP 408, 429 hoặc lỗi 5xx dẫn tới thử lại với cùng mã. Khi đổi tài khoản hoặc gặp 401, dừng gửi cho tài khoản cũ. Lỗi cố định đưa mục vào trạng thái thất bại để người dùng thử lại hoặc bỏ. Bỏ một yêu cầu cục bộ không thu hồi tin đã ghi trên máy chủ. Nháp chưa bấm gửi và mốc đọc không dùng Outbox.
 
 ## Gọi thoại thử nghiệm 22/12/2026
 
 Kênh `GET /api/call-signal` và sự kiện `call.invite` đã được bổ sung cùng màn hình Android. `GET /api/calls/ice` yêu cầu phiên và trả cấu hình STUN/TURN; `join` có thể kèm `callId` để từ chối lời mời cũ. Tài liệu hợp đồng và giới hạn: [goi-thoai.md](goi-thoai.md). Đã có thử nghiệm gói âm thanh trên hai và bốn máy ảo; chưa xác nhận lời nói nghe rõ hay mọi thao tác gọi.
 
-## Loop UI 2.0 · Hồ sơ và ảnh cá nhân
+## Loop · Hồ sơ và ảnh cá nhân
 
-Áp dụng cho mã tại StudyTalk-UI. Cần chạy cùng phiên bản backend và Android. Giữ cơ chế Bearer JWT của Account, kiểm tra phiên còn hiệu lực cho cả tải ảnh. `me` do máy chủ suy ra từ phiên. Một người đã đăng nhập có thể tra cứu hồ sơ cộng đồng theo ID. Phản hồi riêng tư dùng `Cache-Control: private, no-store`.
+Cần chạy cùng phiên bản backend và Android. Giữ cơ chế Bearer JWT của Account, kiểm tra phiên còn hiệu lực cho cả tải ảnh. `me` do máy chủ suy ra từ phiên. Một người đã đăng nhập có thể tra cứu hồ sơ cộng đồng theo ID. Phản hồi riêng tư dùng `Cache-Control: private, no-store`.
 
 | Phương thức và đường dẫn | Nội dung |
 | --- | --- |

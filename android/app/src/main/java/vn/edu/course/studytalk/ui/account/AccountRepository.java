@@ -19,6 +19,8 @@ final class AccountRepository {
         @PATCH("api/account/me") Call<Result> edit(@Header("Authorization") String auth,
                                                    @Body Map<String,String> fields);
         @POST("api/account/logout") Call<Result> logout(@Header("Authorization") String auth);
+        @POST("api/account/password") Call<Result> changePassword(@Header("Authorization") String auth,
+                                                                    @Body Map<String,String> fields);
     }
     final SessionStore store;
     private final Api api;
@@ -37,6 +39,7 @@ final class AccountRepository {
         String auth = "Bearer " + token;
         if (action.equals("logout")) return api.logout(auth).execute();
         if (action.equals("edit")) return api.edit(auth, fields).execute();
+        if (action.equals("password")) return api.changePassword(auth, fields).execute();
         return api.me(auth).execute();
     }
 }

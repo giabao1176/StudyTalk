@@ -2,7 +2,7 @@
 
 > **Hạn chế và việc còn lại:** đọc [docs/han-che-va-viec-can-lam.md](docs/han-che-va-viec-can-lam.md) và cập nhật theo bằng chứng sau khi sửa hoặc kiểm thử; không coi kết quả API là minh chứng hai thiết bị.
 
-> **Tệp chat 22/12/2026:** có API và giao diện chọn/gửi/mở PNG, JPEG, WebP, PDF, TXT tối đa 4 MiB. Xem `docs/api-contract.md` và `docs/quy-uoc-co-so-du-lieu.md` để đồng bộ schema và giới hạn. Chưa có outbox bền vững, audio hoặc mốc đã đọc; không suy ra đã kiểm thử mọi thiết bị.
+> **Chat và giao diện 23/12/2026:** PR #17 đã vào `main` tại `daa3774`. Chat hỗ trợ PNG, JPEG, WebP, PDF và TXT tối đa 4 MiB, mốc đọc và hàng đợi Room với WorkManager. Đối chiếu phạm vi kiểm thử thiết bị theo từng phiên bản trong tài liệu hạn chế. Không khẳng định có audio chat. Xem `docs/han-che-va-viec-can-lam.md`, `docs/api-contract.md` và `docs/quy-uoc-co-so-du-lieu.md`.
 
 > **Dữ liệu dùng chung:** mọi thành viên và AI đọc [docs/quy-uoc-co-so-du-lieu.md](docs/quy-uoc-co-so-du-lieu.md) trước khi thay schema, cache, đồng bộ hay API liên quan.
 
@@ -16,7 +16,7 @@
 
 > Hướng dẫn áp dụng bài mẫu của thầy và phân công dữ liệu: [docs/ap-dung-course-catalog.md](docs/ap-dung-course-catalog.md). Đây là đề xuất cần nhóm thống nhất trước khi đổi kiến trúc.
 
-> **Tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
+> **Lịch sử tích hợp Chat 20/12/2026:** nhánh `hieu-nhan` đã ghép `main` để kiểm tra Chat văn bản cùng Danh bạ/DIRECT. Chỉ coi là có trên `main` sau khi PR được merge. Sự kiện hiện dùng là `chat.message`; Room Outbox và tệp đính kèm chưa hoàn thành. Xem [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md).
 
 > **Cập nhật trạng thái 18/12/2026:** các mốc ngày 15/12 trong tài liệu này là lịch sử. Nhánh `hieu-nhan` đã phát triển Chat văn bản, chưa tích hợp vào `main` tại thời điểm kiểm tra. Đọc [hướng dẫn tích hợp](docs/tich-hop-contacts-chat.md), giữ nguyên quyền và phần việc của các thành viên khi xử lý xung đột.
 
@@ -74,7 +74,7 @@ Trong Android, nhóm tách theo tính năng như `auth`, `contacts`, `chat`, `gr
 
 ## 6. Giao diện và cách trình bày thống nhất
 
-Trên nhánh tích hợp của Nam, làm theo [Loop 4.0](docs/giao-dien/quy-uoc.md) và [mục 2.1](docs/dong-nhat-4-nhanh.md). Giữ logo Loop, Emerald và `Theme.StudyTalk` Material 3 DayNight dùng chung `study_design.xml` cùng tài nguyên màu sáng và tối. Giữ một thanh nổi trong `MainActivity` theo thứ tự Trang chủ, Chat, AI, Nhóm, Hồ sơ. Mở Danh bạ từ Chat. Khi sửa màn hình, giữ trạng thái tiến trình, banner lỗi, vùng chạm tối thiểu `48dp` và kiểm tra cả hai ngôn ngữ. Giữ luồng đăng nhập, phiên hợp lệ về Trang chủ và nghiệp vụ của các thành viên. Mốc Auralis cũ được ghi trong tài liệu để đối chiếu khi review.
+Áp dụng [Loop 4.0](docs/giao-dien/quy-uoc.md) theo [kiến trúc Loop](docs/loop-4/ARCHITECTURE.md) và [mục 2.1](docs/dong-nhat-4-nhanh.md). Giữ logo Loop, Emerald và `Theme.StudyTalk` Material 3 DayNight với `study_design.xml` cùng tài nguyên sáng và tối. Dùng một thanh nổi trong `MainActivity` theo thứ tự Trang chủ (bảng tin), Chat, AI, Nhóm, Hồ sơ. Mở Danh bạ từ Chat. Giữ luồng đăng nhập, phiên hợp lệ về Trang chủ và nghiệp vụ của các thành viên. Dùng thành phần chung, có trạng thái tải, rỗng, banner lỗi, vùng chạm tối thiểu 48dp và kiểm tra tương phản ở cả hai chế độ, tiếng Anh và tiếng Việt. Auralis là mốc lịch sử.
 
 - Màu: một màu chính, một màu phụ, màu nền, màu chữ và màu lỗi; khai báo bằng theme/colors, không để mỗi màn hình tự chọn màu.
 - Chữ và đơn vị: cùng họ chữ, cấp tiêu đề/nội dung/chú thích; kích thước chữ dùng `sp`, khoảng cách dùng `dp`. Gợi ý khoảng đệm màn hình 16dp, khoảng cách nội dung 8dp hoặc 16dp; chỉ thay đổi khi giao diện cần.

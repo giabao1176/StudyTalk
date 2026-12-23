@@ -4,6 +4,10 @@
 
 > Tệp bảng tin dùng `feed_attachments` trong SQLite backend, không dùng bảng tệp tin nhắn `attachments`; xem quy trình backup `.before-feed-attachments-*` và giới hạn trong tài liệu bảng tin. Room cục bộ không tự đồng bộ tệp.
 
+> **Sau PR #17** · Bảng `chat_read_receipts` lưu mốc đọc theo hội thoại và thành viên. Khi chỉ thiếu bảng này, bản sao có hậu tố `.before-read-receipts-<uuid>.sqlite`. Khi thiếu cả hồ sơ và mốc đọc, backend sao lưu một lần trước giao dịch và kiểm tra cả hai bảng. Không tăng user_version. Xem [hợp đồng](api-contract.md).
+
+> Room `studytalk-chat-outbox.db` phiên bản 1 và thư mục riêng `files/chat-outbox` lưu yêu cầu và tệp chờ. WorkManager xử lý theo tài khoản, kiểm tra chủ phiên và quyền hội thoại, dùng lại mã gửi. Khóa chính gồm accountId, conversationId và clientMessageId. Khi người khác đăng nhập, hàng đợi cũ vẫn thuộc về chủ tài khoản ban đầu. Không đưa database, bản sao hoặc tệp vào Git.
+
 Áp dụng cho bốn thành viên và AI hỗ trợ. Mốc đối chiếu `main` **7cc3363**, ngày 20/12/2026; mã/PR mới có thể thay đổi. Đọc cùng [phân công](phan-cong.md), [hợp đồng API](api-contract.md), [hướng dẫn tích hợp](tich-hop-contacts-chat.md) và `AGENTS.md`. Trước khi sửa phải kiểm tra lại nguồn thực tế, không coi mốc lịch sử là trạng thái hiện tại.
 
 ## 1. Thống nhất: mã, cấu trúc và dữ liệu là ba việc khác nhau
@@ -67,7 +71,7 @@ Backend dùng `messages` và `attachments` hiện có, cùng bảng mới `chat_
 
 ## Loop UI 2.0 · Hồ sơ dùng chung Account
 
-Chỉ áp dụng ở StudyTalk-UI. Nâng cấp bằng backend cùng phiên bản trên bản sao thử. Không trỏ thử nghiệm vào database demo. `backend/database/profiles.sql` thêm quan hệ tùy chọn 1–1 với `account_users(id)` qua `profiles.user_id` (PK, FK, ON DELETE CASCADE). Tên và số đăng nhập vẫn ở Account. username có UNIQUE COLLATE NOCASE, giá trị trống là NULL. Các trường bio, status_text, school, major, class_name, birth_date có thể NULL. show_bio mặc định 1, show_study và show_birth mặc định 0. updated_at là mili giây Unix, tăng sau mỗi lần ghi. Truy vấn thông tin dùng LEFT JOIN cho tài khoản cũ chưa có hàng profiles. Chỉ mục feed_posts_by_author phục vụ danh sách bài công khai.
+Nâng cấp bằng backend cùng phiên bản trên bản sao thử. Không trỏ thử nghiệm vào database demo. `backend/database/profiles.sql` thêm quan hệ tùy chọn 1–1 với `account_users(id)` qua `profiles.user_id` (PK, FK, ON DELETE CASCADE). Tên và số đăng nhập vẫn ở Account. username có UNIQUE COLLATE NOCASE, giá trị trống là NULL. Các trường bio, status_text, school, major, class_name, birth_date có thể NULL. show_bio mặc định 1, show_study và show_birth mặc định 0. updated_at là mili giây Unix, tăng sau mỗi lần ghi. Truy vấn thông tin dùng LEFT JOIN cho tài khoản cũ chưa có hàng profiles. Chỉ mục feed_posts_by_author phục vụ danh sách bài công khai.
 
 open.js tạo bản sao bằng VACUUM INTO trước khi nâng cấp database cũ. Khi chỉ thiếu profiles, tên bản sao theo mẫu `<db>.before-profiles-<uuid>.sqlite`. Database thiếu nhiều mô-đun dùng bản sao của bước nâng cấp đầu tiên. DDL nằm trong giao dịch BEGIN IMMEDIATE, kiểm tra cấu trúc và khóa ngoại. Máy chủ lưu UUID ảnh tại avatar và cover. Tệp JPEG và bản thu nhỏ nằm trong thư mục riêng `<đường dẫn database>.media`. Không phục vụ tệp tĩnh và không đưa database, khóa phiên, ảnh hay bản sao vào Git. Thay ảnh ghi tệp mới trước COMMIT, dọn tệp cũ sau khi ghi thành công. Nếu tiến trình bị dừng giữa chừng có thể còn tệp rời.
 

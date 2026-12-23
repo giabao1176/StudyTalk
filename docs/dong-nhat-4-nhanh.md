@@ -100,7 +100,7 @@ Mục tiêu của tài liệu này là chấm dứt tình trạng **mỗi nhánh
 
 ### 2.1. Giao diện và điều hướng
 
-Trên `thanh-nam`, áp dụng [Loop 4.0](giao-dien/quy-uoc.md) theo lựa chọn của Nam ngày 23/12/2026. Dùng Emerald sáng và tối toàn ứng dụng, giữ AI ở giữa thanh nổi và mở Danh bạ từ Chat. Cần review trên PR trước khi áp dụng cho `main`.
+Từ PR #17 (`daa3774`), áp dụng [Loop 4.0](giao-dien/quy-uoc.md) theo lựa chọn của Nam ngày 23/12/2026. Dùng Emerald sáng và tối toàn ứng dụng, giữ AI ở giữa thanh nổi và mở Danh bạ từ Chat. Mọi thay đổi tiếp theo cần được review qua PR.
 
 #### Mốc Auralis trước Loop 4.0
 

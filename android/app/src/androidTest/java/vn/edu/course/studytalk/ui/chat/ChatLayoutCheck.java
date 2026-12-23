@@ -20,6 +20,7 @@ import java.util.List;
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Draft;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Message;
+import vn.edu.course.studytalk.data.chat.OutboxItem;
 
 /** Exercises the actual layouts with in-memory boundary cases only. Never opens a session or calls the API. */
 public final class ChatLayoutCheck {
@@ -77,6 +78,7 @@ public final class ChatLayoutCheck {
             checkName(context, list, width, R.layout.item_group_roster_member, R.id.member_name, longName);
             list.setAdapter(null);
             checkRetry(context, list, model);
+            checkQueuedControls(context, list);
         });
     }
 
@@ -88,10 +90,33 @@ public final class ChatLayoutCheck {
         int last = adapter.getItemCount() - 1;
         ChatAdapter.Holder failed = adapter.onCreateViewHolder(list, adapter.getItemViewType(last));
         adapter.onBindViewHolder(failed, last);
+        check(adapter.messageIdAt(last) == null, "Failed drafts cannot advance a read receipt");
         View retry = failed.itemView.findViewById(R.id.retry);
         check(retry != null && retry.getVisibility() == View.VISIBLE && retry.hasOnClickListeners(),
                 "Failed messages still offer retry");
         adapter.onViewRecycled(failed);
+    }
+
+    private static void checkQueuedControls(Context context, RecyclerView list) {
+        ChatViewModel model = new ChatViewModel((Application) context.getApplicationContext());
+        model.user = "self";
+        model.outboxItems = java.util.Arrays.asList(
+                new OutboxItem("self", "room", "one", "TEXT", "Waiting", null, null, null, 1, "QUEUED", 0),
+                new OutboxItem("self", "room", "two", "TEXT", "Sending", null, null, null, 2, "SENDING", 0),
+                new OutboxItem("self", "room", "three", "TEXT", "Failed", null, null, null, 3, "FAILED", 400));
+        ChatAdapter adapter = new ChatAdapter(model);
+        adapter.submitList(adapter.rows(context));
+        for (int i = 0; i < 3; i++) {
+            ChatAdapter.Holder holder = adapter.onCreateViewHolder(list, adapter.getItemViewType(i));
+            adapter.onBindViewHolder(holder, i);
+            check(adapter.messageIdAt(i) == null, "Outbox rows cannot advance a read receipt");
+            View retry = holder.itemView.findViewById(R.id.retry);
+            View discard = holder.itemView.findViewById(R.id.discard);
+            check(retry != null && discard != null, "Queued row must expose actions");
+            check((retry.getVisibility() == View.VISIBLE) == (i == 2), "Only failed sends can retry");
+            check((discard.getVisibility() == View.VISIBLE) == (i != 1), "Sending cannot be discarded");
+            adapter.onViewRecycled(holder);
+        }
     }
 
     // Exercise the same distance on the same list, without fling velocity or emulator GPU noise.
@@ -164,6 +189,7 @@ public final class ChatLayoutCheck {
             adapter.onViewRecycled(holder);
         }
         ChatAdapter.Holder plain = adapter.onCreateViewHolder(list, type);
+        check("1".equals(adapter.messageIdAt(1)), "Read receipt uses the server message ID");
         adapter.onBindViewHolder(plain, 1);
         check(plain.itemView.findViewById(R.id.room_avatar) == null
                 && plain.itemView.findViewById(R.id.retry) == null, "No unused controls in plain messages");

@@ -12,7 +12,7 @@ Dùng một [backend Express](backend/README.md) cho Account, Groups, đồng b�
 
 1. Cài Android Studio, Android SDK Platform 36 và JDK tương thích với Android Gradle Plugin của dự án (Android Studio thường dùng JDK đi kèm).
 2. Chọn **File → Open**, chọn thư mục `android` trong repository này, rồi đợi Gradle Sync. Trên máy đầu tiên có thể phải tải các phụ thuộc.
-3. Tạo/chọn máy ảo API 26 trở lên hoặc kết nối điện thoại, chọn cấu hình `app`, nhấn **Run**. Ứng dụng có năm tab: Trang chủ, Tài khoản, Danh bạ, Trò chuyện và Nhóm & AI.
+3. Tạo/chọn máy ảo API 26 trở lên hoặc kết nối điện thoại, chọn cấu hình `app`, nhấn **Run**. Ứng dụng có năm tab: Trang chủ, Chat, AI, Nhóm và Hồ sơ. Mở Danh bạ từ Chat.
 4. `local.properties` được Android Studio tạo theo SDK của từng máy và không được đưa lên Git.
 
 Trên Windows, có thể biên dịch bằng PowerShell trong thư mục `android`:
@@ -58,9 +58,9 @@ Trạng thái ngày 14/12/2026 tại `64bfb7e`. Bản này cập nhật định 
 | Đồng bộ nhóm | `ws` phía server và WebSocket của OkHttp báo thay đổi. Sau khi kết nối lại, Android đọc đủ các trang REST để cập nhật Room. |
 | Kiểm thử | Node.js Test Runner, JUnit và instrumentation trên Android. [Cách chạy và kết quả](docs/groups/handover.md). |
 
-### Phần còn chờ tích hợp
+### Loop 4.0 sau PR #17
 
-Chat văn bản hỗ trợ hội thoại GROUP và DIRECT; tin lỗi có thể thử gửi lại trong màn hình. **Chat chưa có** hàng đợi bền vững Room/WorkManager hoặc tệp đính kèm; tệp của bảng tin là chức năng và bảng dữ liệu riêng. Xem [giới hạn Chat](docs/chat-hieu-nhan.md) và [quy ước đồng bộ](docs/dong-nhat-4-nhanh.md).
+Chat DIRECT và GROUP hỗ trợ văn bản, ảnh và tệp, mốc đọc và số chưa đọc. Room lưu yêu cầu gửi theo tài khoản. WorkManager gửi khi có mạng. Xem [hợp đồng](docs/api-contract.md), [quy ước dữ liệu](docs/quy-uoc-co-so-du-lieu.md) và [kết quả thử trên thiết bị](docs/han-che-va-viec-can-lam.md). Chạy Android và backend cùng phiên bản.
 
 Các chủ đề môn học liên quan gồm Socket Programming và Node.js (chương 12), MVVM và Room (buổi 4), Retrofit, WebSocket và xử lý ngoại tuyến (buổi 5), xác thực bằng token và Android Keystore (buổi 6).
 
@@ -72,4 +72,4 @@ Tiêu đề commit và PR: `[dd/mm/yyyy] - Author - Action - Description`. Ví d
 
 **Khai báo dùng AI:** khung Android, các file hướng dẫn và quy tắc trong phiên bản khởi đầu được tạo với sự hỗ trợ của Codex. Nhóm cần xem lại, hiểu, tự kiểm tra, điều chỉnh và cập nhật việc sử dụng AI khi phát triển/nộp bài theo quy định môn học.
 
-Nguyễn Thành Nam sử dụng Codex để hỗ trợ triển khai và kiểm thử Groups, đồng bộ nhóm và trợ lý học tập. Codex cũng hỗ trợ đối chiếu lịch sử Git và cập nhật tài liệu bàn giao. Xem phạm vi đóng góp trong [báo cáo bàn giao](docs/groups/handover.md).
+Nguyễn Thành Nam sử dụng Codex để hỗ trợ triển khai và kiểm thử Groups, đồng bộ nhóm và trợ lý học tập. Codex cũng hỗ trợ tích hợp Loop với PR #17, kiểm thử hồi quy, đối chiếu lịch sử Git và cập nhật tài liệu bàn giao. Xem phạm vi đóng góp trong [báo cáo bàn giao](docs/groups/handover.md).

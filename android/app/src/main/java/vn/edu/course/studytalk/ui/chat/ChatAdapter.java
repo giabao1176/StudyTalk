@@ -32,6 +32,7 @@ import vn.edu.course.studytalk.data.chat.ChatRepository.Draft;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Message;
 import vn.edu.course.studytalk.data.chat.ChatRepository.Room;
 import vn.edu.course.studytalk.databinding.ItemChatTextBinding;
+import vn.edu.course.studytalk.data.chat.OutboxItem;
 import vn.edu.course.studytalk.databinding.ItemMessageBinding;
 import vn.edu.course.studytalk.ui.common.StudyAvatar;
 import vn.edu.course.studytalk.ui.common.ImagePreviews;
@@ -43,9 +44,11 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         final String room;
         final Draft retry;
         Message attachment;
+        Message message;
         private MessageTime time;
         String day, sender, roomTime, peer;
         boolean grouped, groupRoom;
+        OutboxItem queued;
 
         Row(String key, String body, String meta, boolean mine, String room, Draft retry) {
             this.key = key;
@@ -117,13 +120,18 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
                     || (model.roomFilter == R.id.filter_direct && group)) continue;
             String preview = room.lastMessage == null ? context.getString(group ? R.string.chat_group : R.string.chat_direct)
                     : room.lastMessage.replace('\n', ' ');
+            if (room.unreadCount > 0) {
+                String unread = context.getString(R.string.chat_unread_count, room.unreadCount) + " · ";
+                // Keep the attachment prefix for bindRoomPreview, ahead of any ellipsized text.
+                preview = preview.startsWith("\uD83D\uDCCE ")
+                        ? "\uD83D\uDCCE " + unread + preview.substring(3) : unread + preview;
+            }
             Row row = new Row(room.id, room.name, preview, false, room.id, null);
             row.groupRoom = group;
             row.peer = room.peerUserId;
             if (room.lastMessageAt != null) {
                 ZonedDateTime time = Instant.parse(room.lastMessageAt).atZone(zone);
-                row.roomTime = today.equals(time.toLocalDate()) ? clock.format(time)
-                        : shortDate.format(time);
+                row.roomTime = today.equals(time.toLocalDate()) ? clock.format(time) : shortDate.format(time);
             }
             result.add(row);
         }
@@ -153,6 +161,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
                 String meta = mine ? context.getString(R.string.chat_sent, time.label) : time.label;
                 row = new Row(key, m.attachment == null ? m.body : m.attachment.filename,
                         meta, mine, null, null);
+                row.message = m;
                 row.time = time;
                 row.peer = m.senderId;
                 row.attachment = m.attachment == null ? null : m;
@@ -165,19 +174,46 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
             author = m.senderId;
             result.add(row);
         }
+        for (OutboxItem pending : model.outboxItems) {
+            boolean acknowledged = false;
+            for (Message sent : model.timeline.sent.values()) {
+                if (pending.accountId.equals(sent.senderId) && pending.clientMessageId.equals(sent.clientMessageId)) {
+                    acknowledged = true;
+                    break;
+                }
+            }
+            if (acknowledged) continue;
+            int status = "FAILED".equals(pending.state) ? R.string.chat_failed :
+                    "SENDING".equals(pending.state) ? R.string.chat_sending : R.string.chat_queued;
+            String body = "FILE".equals(pending.type) ? context.getString(R.string.chat_queued_file, pending.body) : pending.body;
+            Row row = new Row(pending.accountId + pending.clientMessageId, body, context.getString(status), true, null, null);
+            row.queued = pending;
+            result.add(row);
+        }
         for (Draft draft : model.timeline.failed.values()) {
-            result.add(new Row(model.user + draft.clientMessageId, draft.body,
+            String key = model.user + draft.clientMessageId;
+            if (result.stream().noneMatch(row -> row.key.equals(key))) result.add(new Row(key, draft.body,
                     context.getString(R.string.chat_failed), true, null, draft));
         }
         Draft draft = model.timeline.sending;
-        if (draft != null) result.add(new Row(model.user + draft.clientMessageId, draft.body,
-                context.getString(R.string.chat_sending), true, null, null));
+        if (draft != null) {
+            String key = model.user + draft.clientMessageId;
+            if (result.stream().noneMatch(row -> row.key.equals(key))) result.add(new Row(key, draft.body,
+                    context.getString(R.string.chat_sending), true, null, null));
+        }
         return result;
+    }
+
+    String messageIdAt(int position) {
+        if (position < 0 || position >= getItemCount()) return null;
+        Message message = getItem(position).message;
+        return message == null ? null : message.id;
     }
 
     private static boolean canReuseText(Row row, Message message, String key, MessageTime time,
                                         boolean mine, boolean grouped, String sender) {
-        return row != null && row.time == time && row.day == null
+        return row != null && row.message != null && Objects.equals(row.message.id, message.id)
+                && row.time == time && row.day == null
                 && row.attachment == null && message.attachment == null
                 && row.mine == mine && row.grouped == grouped && row.key.equals(key)
                 && Objects.equals(row.peer, message.senderId) && Objects.equals(row.sender, sender)
@@ -254,7 +290,7 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         Row row = getItem(position);
         if (row.room != null) return ROOM;
         if (row.attachment != null) return FILE;
-        return row.day == null && row.sender == null && row.retry == null ? PLAIN_TEXT : TEXT;
+        return row.day == null && row.sender == null && row.retry == null && row.queued == null ? PLAIN_TEXT : TEXT;
     }
 
     // A pooled row keeps its typography, width and accessibility role across rebinds.
@@ -404,8 +440,12 @@ final class ChatAdapter extends ListAdapter<ChatAdapter.Row, ChatAdapter.Holder>
         if (!room && row.sender != null) ProfileModel.link(view.messageSender, row.peer);
         if (room) view.bubble.setOnClickListener(v -> model.open(row.room));
         else if (row.attachment != null) view.bubble.setOnClickListener(v -> model.openFile(row.attachment));
-        view.retry.setVisibility(row.retry == null ? View.GONE : View.VISIBLE);
-        view.retry.setOnClickListener(row.retry == null ? null : v -> model.send(row.retry));
+        boolean canRetry = row.queued != null && "FAILED".equals(row.queued.state);
+        view.retry.setVisibility(row.retry != null || canRetry ? View.VISIBLE : View.GONE);
+        view.retry.setOnClickListener(v -> { if (row.queued != null) model.retryOutbox(row.queued); else model.send(row.retry); });
+        boolean canDiscard = row.queued != null && !"SENDING".equals(row.queued.state);
+        view.discard.setVisibility(canDiscard ? View.VISIBLE : View.GONE);
+        view.discard.setOnClickListener(v -> model.discardOutbox(row.queued));
     }
 
     private static void bindRoomPreview(Holder holder, Row row, Context context) {

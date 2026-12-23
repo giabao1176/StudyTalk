@@ -227,3 +227,18 @@ test('file upload notifies only current members once without exposing content', 
         assert.deepEqual(await outsider.drain(), []);
     });
 });
+
+test('read events notify current members without user or message details and are idempotent', async t => {
+    await withServer(testSettings(t), async (call, base) => {
+        const a = await register(call, 1), b = await register(call, 2), c = await register(call, 3);
+        const { id } = await call('POST', '/conversations', 201, a.token, { ...group, memberIds: [b.user.id] });
+        const message = await call('POST', '/conversations/' + id + '/messages', 201, a.token,
+            { type: 'TEXT', clientMessageId: randomUUID(), body: 'Private' });
+        const peer = await connect(base, a.token), outsider = await connect(base, c.token);
+        const url = '/conversations/' + id + '/read';
+        await call('POST', url, 200, b.token, { messageId: message.id });
+        await call('POST', url, 200, b.token, { messageId: message.id });
+        assert.deepEqual(await peer.drain(), [{ version: 1, type: 'chat.read', conversationId: id }]);
+        assert.deepEqual(await outsider.drain(), []);
+    });
+});

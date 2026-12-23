@@ -11,9 +11,13 @@
     <string name="chat_no_matches">No conversations match your search.</string>
     <string name="chat_new">Start a conversation from contacts</string>
     <string name="chat_preview">%1$s · %2$s · %3$s</string>
+    <string name="chat_unread_count">%1$d unread</string>
     <string name="chat_input">Message</string>
     <string name="chat_send">Send message</string>
     <string name="chat_sending">Sending…</string>
+    <string name="chat_queued">Waiting to send</string>
+    <string name="chat_queued_file">File: %1$s</string>
+    <string name="chat_discard_pending">Remove pending copy</string>
     <string name="chat_failed">Send failed</string>
     <string name="chat_retry">Retry</string>
     <string name="chat_sent">%1$s · Sent</string>

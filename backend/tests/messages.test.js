@@ -56,6 +56,36 @@ test('existing database is backed up before adding chat file storage', async t =
     assert.equal(names.filter(n => n.includes('.before-chat-attachments-')).length, 1);
 });
 
+test('existing database is backed up before adding read receipts', async t => {
+    const settings = testSettings(t);
+    let user;
+    await withServer(settings, async call => { user = await register(call, 9); });
+    const db = new DatabaseSync(settings.databasePath);
+    db.exec('DROP TABLE chat_read_receipts');
+    db.close();
+    await withServer(settings, async call => { await call('GET', '/chat', 200, user.token); });
+    const names = readdirSync(nodePath.dirname(settings.databasePath));
+    assert.equal(names.filter(n => n.includes('.before-read-receipts-')).length, 1);
+});
+
+test('upgrades profiles and read receipts together with one backup', async t => {
+    const settings = testSettings(t);
+    let user;
+    await withServer(settings, async call => { user = await register(call, 10); });
+    const old = new DatabaseSync(settings.databasePath);
+    old.exec('DROP TABLE chat_read_receipts; DROP TABLE profiles');
+    old.close();
+    await withServer(settings, async call => { await call('GET', '/chat', 200, user.token); });
+    const names = readdirSync(nodePath.dirname(settings.databasePath));
+    assert.equal(names.filter(n => n.includes('.before-read-receipts-')).length, 1);
+    assert.equal(names.filter(n => n.includes('.before-profiles-')).length, 0);
+    const upgraded = new DatabaseSync(settings.databasePath);
+    try {
+        assert.equal(upgraded.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name IN ('profiles', 'chat_read_receipts')").get().n, 2);
+        assert.equal(upgraded.prepare('SELECT count(*) n FROM account_users WHERE id=?').get(user.user.id).n, 1);
+    } finally { upgraded.close(); }
+});
+
 async function group(call, owner, memberIds = []) {
     const result = await call('POST', '/conversations', 201, owner.token, { type: 'GROUP', name: 'Chat', memberIds });
     return result.id;
@@ -131,7 +161,7 @@ test('DIRECT uses the peer name and cursor pages do not skip older text on a con
         } finally { db.close(); }
         const url = path(id);
         assert.deepEqual((await call('GET', '/chat', 200, b.token)).items,
-            [{ id, type: 'DIRECT', peerUserId: a.user.id, name: a.user.displayName, lastMessage: null, lastMessageAt: null }]);
+            [{ id, type: 'DIRECT', peerUserId: a.user.id, name: a.user.displayName, lastMessage: null, lastMessageAt: null, unreadCount: 0 }]);
         const first = await call('POST', url, 201, a.token, draft('first'));
         const second = await call('POST', url, 201, b.token, draft('second'));
         const summary = (await call('GET', '/chat', 200, b.token)).items.find(item => item.id === id);
@@ -151,6 +181,37 @@ test('DIRECT uses the peer name and cursor pages do not skip older text on a con
         const next = await call('GET', '/chat?after=' + list.nextCursor, 200, a.token);
         assert.deepEqual([...list.items, ...next.items].map(item => item.id), [id, other].sort());
     });
+});
+
+test('read markers are private, monotonic and removed with membership', async t => {
+    const settings = testSettings(t);
+    const saved = await withServer(settings, async call => {
+        const a = await register(call, 1), b = await register(call, 2), outsider = await register(call, 3);
+        const id = await group(call, a, [b.user.id]);
+        const url = path(id), mark = '/conversations/' + id + '/read';
+        const first = await call('POST', url, 201, a.token, draft('first'));
+        const own = await call('POST', url, 201, b.token, draft('own'));
+        const last = await call('POST', url, 201, a.token, draft('last'));
+        const count = async token => (await call('GET', '/chat', 200, token)).items.find(item => item.id === id).unreadCount;
+        assert.equal(await count(b.token), 2);
+        await call('POST', mark, 404, outsider.token, {messageId:first.id});
+        await call('POST', mark, 400, b.token, {messageId:randomUUID()});
+        assert.equal((await call('POST', mark, 200, b.token, {messageId:own.id})).messageId, own.id);
+        assert.equal(await count(b.token), 1);
+        assert.equal((await call('POST', mark, 200, b.token, {messageId:first.id})).messageId, own.id);
+        assert.equal(await count(b.token), 1);
+        await call('POST', mark, 200, b.token, {messageId:last.id});
+        assert.equal(await count(b.token), 0);
+        return {id, a, b, mark};
+    });
+    await withServer(settings, async call => {
+        assert.equal((await call('GET', '/chat', 200, saved.b.token)).items.find(x => x.id === saved.id).unreadCount, 0);
+        await call('DELETE', '/conversations/' + saved.id + '/members/' + saved.b.user.id, 204, saved.a.token);
+        await call('POST', saved.mark, 404, saved.b.token, {messageId:randomUUID()});
+    });
+    const db = new DatabaseSync(settings.databasePath);
+    try { assert.equal(db.prepare('SELECT count(*) n FROM chat_read_receipts WHERE user_id=?').get(saved.b.user.id).n, 0); }
+    finally { db.close(); }
 });
 
 test('rejects invalid payloads, spoofed identity, malformed cursors and unexpected parameters', async t => {

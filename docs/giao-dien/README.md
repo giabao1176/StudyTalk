@@ -1,6 +1,6 @@
 # Thống nhất giao diện StudyTalk
 
-Nam đã chọn [Loop 4.0](quy-uoc.md) cho nhánh tích hợp ngày 23/12/2026. Nhóm sẽ review thay đổi so với Auralis qua PR vào `main`. Các bản thiết kế cũ được giữ để đối chiếu.
+Giao diện [Loop 4.0](quy-uoc.md) đã vào `main` qua PR #17 ngày 23/12/2026. Các bản thiết kế cũ được giữ để đối chiếu.
 
 ## Các tài liệu
 

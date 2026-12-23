@@ -18,8 +18,11 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
 
 import java.util.List;
+import java.util.Collections;
 
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.ui.profile.ProfileModel;
@@ -33,6 +36,9 @@ import vn.edu.course.studytalk.ui.common.StudyMotion;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
 import vn.edu.course.studytalk.ui.call.CallActivity;
+import vn.edu.course.studytalk.data.chat.OutboxDatabase;
+import vn.edu.course.studytalk.data.chat.OutboxItem;
+import vn.edu.course.studytalk.data.chat.OutboxScheduler;
 
 public final class ChatFragment extends Fragment {
     private FragmentChatBinding binding;
@@ -48,6 +54,11 @@ public final class ChatFragment extends Fragment {
     private static final int DEFAULT_CACHED_ROWS = 8;
     private static final int TEXT_CACHED_ROWS = 16;
     private static final String FOLLOW_LATEST = "chat.followLatest";
+    private final android.view.ViewTreeObserver.OnWindowFocusChangeListener readFocus = focused -> {
+        if (focused) markVisibleMessage();
+    };
+    private LiveData<List<OutboxItem>> outboxSource;
+    private String observedAccount, observedRoom;
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> { if (uri != null && model != null) model.sendFile(uri); });
 
@@ -83,6 +94,19 @@ public final class ChatFragment extends Fragment {
         // The viewport is constrained by the screen and composer, independent of row heights.
         binding.chatList.setHasFixedSize(true);
         binding.chatList.setAdapter(adapter);
+        binding.chatList.getViewTreeObserver().addOnWindowFocusChangeListener(readFocus);
+        binding.chatList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override public void onScrolled(@NonNull RecyclerView list, int dx, int dy) {
+                // scrollBy and the jump-to-latest action can move rows without changing scroll state.
+                if (model.id != null && list.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) {
+                    androidx.core.view.OneShotPreDrawListener.add(list, ChatFragment.this::markVisibleMessage);
+                }
+            }
+
+            @Override public void onScrollStateChanged(@NonNull RecyclerView view, int state) {
+                if (state == RecyclerView.SCROLL_STATE_IDLE) markVisibleMessage();
+            }
+        });
         binding.chatList.setItemAnimator(null);
         lowRam = requireContext().getSystemService(android.app.ActivityManager.class).isLowRamDevice();
         binding.chatList.setItemViewCacheSize(DEFAULT_CACHED_ROWS);
@@ -159,6 +183,10 @@ public final class ChatFragment extends Fragment {
         });
         realtime.chat().observe(getViewLifecycleOwner(), id -> {
             if (ChatViewModel.shouldRefreshForMessage(model.id, id)) model.load(false);
+        });
+        // Receipts affect the conversation list, never the open timeline or its composer.
+        realtime.read().observe(getViewLifecycleOwner(), id -> {
+            if (id != null && model.id == null) model.load(false);
         });
         realtime.removed().observe(getViewLifecycleOwner(), model::removed);
         realtime.state().observe(getViewLifecycleOwner(), status -> {
@@ -265,6 +293,7 @@ public final class ChatFragment extends Fragment {
     }
 
     private void render() {
+        observeOutbox();
         boolean inRoom = model.id != null;
         binding.chatCall.setVisibility(inRoom ? View.VISIBLE : View.GONE);
         binding.chatCall.setEnabled(model.active && model.user != null);
@@ -361,7 +390,53 @@ public final class ChatFragment extends Fragment {
                     }
                 });
             }
+            androidx.core.view.OneShotPreDrawListener.add(list, this::markVisibleMessage);
         });
+    }
+
+    private void observeOutbox() {
+        String account = model.user, room = model.id;
+        if (java.util.Objects.equals(account, observedAccount) && java.util.Objects.equals(room, observedRoom)) return;
+        if (outboxSource != null) outboxSource.removeObservers(getViewLifecycleOwner());
+        outboxSource = null;
+        observedAccount = account;
+        observedRoom = room;
+        model.outboxItems = Collections.emptyList();
+        if (account == null || room == null) return;
+        outboxSource = OutboxDatabase.get(requireContext()).outbox().observe(account, room);
+        outboxSource.observe(getViewLifecycleOwner(), items -> {
+            if (!account.equals(model.user) || !room.equals(model.id)) return;
+            boolean removed = model.outboxItems.stream().anyMatch(previous -> items.stream().noneMatch(
+                    current -> current.clientMessageId.equals(previous.clientMessageId)));
+            model.outboxItems = items;
+            render();
+            if (removed) model.load(false);
+        });
+        try { OutboxScheduler.schedule(requireContext(), account); }
+        catch (RuntimeException ignored) { /* queued entries remain on disk */ }
+    }
+
+    private void markVisibleMessage() {
+        if (binding == null || adapter == null || model.id == null ||
+                !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
+        LinearLayoutManager layout = (LinearLayoutManager) binding.chatList.getLayoutManager();
+        RecyclerView list = binding.chatList;
+        if (layout == null || !list.isShown() || !list.hasWindowFocus() || list.hasPendingAdapterUpdates()
+                || list.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) return;
+        int first = layout.findFirstVisibleItemPosition();
+        int last = layout.findLastVisibleItemPosition();
+        if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) return;
+        for (int position = last; position >= first; position--) {
+            View row = layout.findViewByPosition(position);
+            if (row == null || !row.getGlobalVisibleRect(new android.graphics.Rect())) continue;
+            String id = adapter.messageIdAt(position);
+            if (id != null) { model.markVisible(id); return; }
+        }
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (binding != null) binding.chatList.post(this::markVisibleMessage);
     }
 
     @Override public void onDestroyView() {
@@ -370,7 +445,11 @@ public final class ChatFragment extends Fragment {
         paper = null;
         roomChrome = null;
         renderedRoom = null;
+        binding.chatList.getViewTreeObserver().removeOnWindowFocusChangeListener(readFocus);
         binding.chatList.setAdapter(null);
+        if (outboxSource != null) outboxSource.removeObservers(getViewLifecycleOwner());
+        outboxSource = null;
+        observedAccount = observedRoom = null;
         adapter = null;
         binding = null;
         super.onDestroyView();
