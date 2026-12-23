@@ -27,7 +27,7 @@ public final class AccountFragment extends Fragment {
     @Override public void onViewCreated(View view, Bundle state) {
         FragmentAccountBinding b = FragmentAccountBinding.bind(view);
         AccountViewModel vm = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
-        b.changePassword.setOnClickListener(v -> showPasswordDialog(vm));
+        b.changePassword.setOnClickListener(v -> ChangePassword.open(this));
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             updateBrand(b, vm, insets);
             return insets;
@@ -118,47 +118,84 @@ public final class AccountFragment extends Fragment {
         });
     }
 
-    private void showPasswordDialog(AccountViewModel vm) {
-        LinearLayout fields = new LinearLayout(requireContext());
-        fields.setOrientation(LinearLayout.VERTICAL);
-        int padding = (int) (24 * getResources().getDisplayMetrics().density);
-        fields.setPadding(padding, 0, padding, 0);
-        EditText current = passwordField(R.string.ac_password_current);
-        EditText replacement = passwordField(R.string.ac_password_new);
-        EditText confirmation = passwordField(R.string.ac_password_confirm);
-        fields.addView(current);
-        fields.addView(replacement);
-        fields.addView(confirmation);
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.ac_password_title).setView(fields)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.ac_password_submit, null).create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String oldValue = current.getText().toString();
-            String newValue = replacement.getText().toString();
-            if (oldValue.length() < 8 || oldValue.length() > 128 || newValue.length() < 8
-                    || newValue.length() > 128 || oldValue.equals(newValue)) {
-                replacement.setError(getString(R.string.ac_password_invalid));
-                return;
-            }
-            if (!newValue.equals(confirmation.getText().toString())) {
-                confirmation.setError(getString(R.string.ac_password_mismatch));
-                return;
-            }
-            if (vm.user == null || vm.busy) { dialog.dismiss(); return; }
-            vm.run("password", oldValue, newValue, "");
-            dialog.dismiss();
-        }));
-        dialog.show();
-    }
+    public static final class ChangePassword extends DialogFragment {
+        private boolean submitting;
 
-    private EditText passwordField(int hint) {
-        EditText field = new EditText(requireContext());
-        field.setHint(hint);
-        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        field.setSingleLine(true);
-        field.setSaveEnabled(false);
-        return field;
+        public static void open(Fragment parent) {
+            androidx.fragment.app.FragmentManager manager = parent.getChildFragmentManager();
+            if (!manager.isStateSaved() && manager.findFragmentByTag("password") == null) {
+                new ChangePassword().showNow(manager, "password");
+            }
+        }
+
+        @NonNull @Override public Dialog onCreateDialog(Bundle state) {
+            AccountViewModel vm = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
+            submitting = state != null && state.getBoolean("submitting");
+            LinearLayout fields = new LinearLayout(requireContext());
+            fields.setOrientation(LinearLayout.VERTICAL);
+            int padding = (int) (24 * getResources().getDisplayMetrics().density);
+            fields.setPadding(padding, 0, padding, 0);
+            EditText current = passwordField(R.string.ac_password_current);
+            EditText replacement = passwordField(R.string.ac_password_new);
+            EditText confirmation = passwordField(R.string.ac_password_confirm);
+            fields.addView(current);
+            fields.addView(replacement);
+            fields.addView(confirmation);
+            android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
+            scroll.addView(fields);
+            AlertDialog dialog = new GlassDialog(requireContext())
+                    .setTitle(R.string.ac_password_title).setView(scroll)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.ac_password_submit, null).create();
+            dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String oldValue = current.getText().toString();
+                String newValue = replacement.getText().toString();
+                if (oldValue.length() < 8 || oldValue.length() > 128 || newValue.length() < 8
+                        || newValue.length() > 128 || oldValue.equals(newValue)) {
+                    replacement.setError(getString(R.string.ac_password_invalid));
+                    return;
+                }
+                if (!newValue.equals(confirmation.getText().toString())) {
+                    confirmation.setError(getString(R.string.ac_password_mismatch));
+                    return;
+                }
+                if (vm.user == null || vm.busy) return;
+                submitting = true;
+                vm.run("password", oldValue, newValue, "");
+            }));
+            vm.message.observe(this, notice -> {
+                if (vm.user == null) {
+                    dismissAllowingStateLoss();
+                    return;
+                }
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!vm.busy);
+                if (!submitting || vm.busy) return;
+                submitting = false;
+                if (notice == R.string.ac_password_changed) {
+                    android.widget.Toast.makeText(requireContext(), notice, android.widget.Toast.LENGTH_LONG).show();
+                    dismissAllowingStateLoss();
+                } else if (notice != 0) {
+                    current.setError(getString(notice));
+                    current.requestFocus();
+                }
+            });
+            return dialog;
+        }
+
+        @Override public void onSaveInstanceState(@NonNull Bundle state) {
+            super.onSaveInstanceState(state);
+            state.putBoolean("submitting", submitting);
+        }
+
+        private EditText passwordField(int hint) {
+            EditText field = new EditText(requireContext());
+            field.setHint(hint);
+            field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            field.setSingleLine(true);
+            field.setMinHeight((int) (48 * getResources().getDisplayMetrics().density));
+            field.setSaveEnabled(false);
+            return field;
+        }
     }
 
     public static final class ConfirmLogout extends DialogFragment {

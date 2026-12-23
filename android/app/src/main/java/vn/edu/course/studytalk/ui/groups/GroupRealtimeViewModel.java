@@ -13,6 +13,7 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
     private final MutableLiveData<GroupRealtime.State> state = new MutableLiveData<>();
     private final GroupRealtime connection;
     private Runnable rejected;
+    private final MutableLiveData<String> read = new MutableLiveData<>();
     private final MutableLiveData<String> chat = new MutableLiveData<>();
     private final MutableLiveData<String> removed = new MutableLiveData<>();
     private final MutableLiveData<String> feed = new MutableLiveData<>();
@@ -22,6 +23,7 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
     }
     private final MutableLiveData<Invitation> call = new MutableLiveData<>();
 
+    public LiveData<String> read() { return read; }
     public LiveData<String> chat() { return chat; }
     public LiveData<String> removed() { return removed; }
     public LiveData<String> feed() { return feed; }
@@ -34,6 +36,7 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
             if (update == GroupRealtime.State.REJECTED) rejected.run();
             else state.setValue(update);
         });
+        connection.onRead(id -> { read.setValue(id); read.setValue(null); });
         connection.onChat((id, revoked) -> {
             MutableLiveData<String> event = revoked ? removed : chat;
             event.setValue(id);

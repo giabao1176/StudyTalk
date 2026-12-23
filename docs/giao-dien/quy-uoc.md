@@ -1,6 +1,20 @@
-# Giao diện chung StudyTalk
+# Giao diện StudyTalk · Loop 4.0
 
-> **Cập nhật 23/12/2026:** nhánh tích hợp dùng giao diện Loop, hỗ trợ chế độ sáng và tối toàn ứng dụng. Quy định Auralis và chỉ sáng ở phần dưới là mốc lịch sử, không áp dụng cho bản Loop. Xem [kiến trúc Loop](../loop-4/ARCHITECTURE.md). Chỉ coi đã vào `main` sau khi PR được merge.
+## Lựa chọn tích hợp ngày 23/12/2026
+
+PR #17 đã đưa [giao diện Loop của Nguyễn Thành Nam](../loop-4/ARCHITECTURE.md) vào `main` tại `daa3774`. Chế độ sáng và tối áp dụng toàn ứng dụng. Các mục Auralis và Loop UI 2.0 bên dưới lưu lại quyết định ở từng giai đoạn. Khi có khác biệt về màu, chế độ hiển thị hay vị trí tab, áp dụng phần này cho Loop 4.0.
+
+| Thành phần | Quy ước Loop và cách kiểm tra |
+|---|---|
+| Nhận diện | Giữ tên và logo Loop. Dùng Emerald `@color/study_primary`, sáng `#007B61` và tối `#2DD4AA`, thay cho màu chính đen của Auralis. Đọc màu từ tài nguyên theo chế độ. |
+| Chủ đề | Dùng `Theme.StudyTalk` trên Material 3 DayNight, `study_design.xml` và các tài nguyên `values`, `values-night`. Thử theo hệ thống, sáng và tối từ Hồ sơ. Kiểm tra cả hộp thoại, AI, phòng chat và màn gọi sau khi đổi chế độ. |
+| Điều hướng | Giữ một `MainActivity` và `FragmentManager`. `LoopDock` dùng `main_navigation.xml` theo thứ tự Trang chủ, Chat, **AI**, Nhóm, Hồ sơ. Mở Danh bạ bằng một lần chạm nút tạo chat. AI ở giữa thay vị trí Danh bạ trên thanh cũ. |
+| Trở về | Ẩn thanh nổi khi bàn phím mở, trong phòng chat và màn chi tiết. Thử Back từ chi tiết, trở về Trang chủ từ tab khác, xoay màn hình và kiểm tra không tạo thêm host hoặc tab. |
+| Tài khoản | Giữ ảnh bìa, ảnh đại diện, chỉnh sửa và nhận diện người gửi. Mở hộp thoại đổi mật khẩu từ Cài đặt hồ sơ qua `AccountViewModel`, kiểm tra thu hồi phiên và đổi tài khoản. |
+
+Giữ Java, XML, View Binding và MVVM. Dùng `GroupChatContract.arguments(conversationId)` cho DIRECT và GROUP. Giữ kênh báo hiệu cuộc gọi riêng. Quick Camera nằm ngoài phạm vi. Trước khi merge, một thành viên khác cần kiểm tra ảnh sáng và tối, chuỗi Anh và Việt, cỡ chữ lớn, vùng chạm tối thiểu 48dp và màn hẹp.
+
+## Lịch sử · Auralis
 
 Thiết kế tham khảo là phong cách tối giản ấm áp của Auralis, được chuyển đổi phù hợp cho ứng dụng di động Android StudyTalk. Đọc kèm **[../dong-nhat-4-nhanh.md](../dong-nhat-4-nhanh.md)** để xem đầy đủ các điểm lệch hiện tại giữa 4 nhánh và checklist sửa cho từng màn hình.
 

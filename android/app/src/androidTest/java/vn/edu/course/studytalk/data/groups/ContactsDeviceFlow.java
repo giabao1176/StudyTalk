@@ -19,6 +19,7 @@ import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.groups.GroupRealtime;
 import vn.edu.course.studytalk.ui.MainActivity;
 import vn.edu.course.studytalk.ui.chat.ChatFragment;
+import vn.edu.course.studytalk.ui.chat.RetryProbe;
 import vn.edu.course.studytalk.ui.feed.FeedAttachmentDeviceTest;
 import vn.edu.course.studytalk.ui.groups.GroupChatContract;
 import vn.edu.course.studytalk.ui.groups.GroupRealtimeViewModel;
@@ -66,7 +67,7 @@ final class ContactsDeviceFlow {
             }
             await("socket connected", () -> new ViewModelProvider(activity)
                     .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
-            await("chat loaded", () -> enabled(chatId("chat_refresh")) && !visible(chatId("chat_progress")));
+            await("chat loaded", this::chatReady);
             if (alice) {
                 Bundle status = new Bundle();
                 status.putString("stream", "STEP direct-ready " + currentChatId() + "\n");
@@ -133,8 +134,7 @@ final class ContactsDeviceFlow {
             if (checkRealtime) {
                 await("realtime connected", () -> new ViewModelProvider(activity)
                         .get(GroupRealtimeViewModel.class).state().getValue() == GroupRealtime.State.SYNCED);
-                await("initial chat load complete", () -> enabled(chatId("chat_refresh"))
-                        && !visible(chatId("chat_progress")));
+                await("initial chat load complete", this::chatReady);
                 SystemClock.sleep(500);
                 Bundle status = new Bundle();
                 status.putString("stream", "STEP direct-ready " + firstId + "\n");
@@ -227,14 +227,20 @@ final class ContactsDeviceFlow {
         return id;
     }
 
+    private boolean chatReady() {
+        // Loop only shows the refresh button on error. Its enabled state still tracks loading and access.
+        View refresh = root().findViewById(R.id.chat_refresh);
+        return currentChatId() != null && enabled(R.id.chat_input) && !visible(R.id.chat_progress)
+                && refresh != null && refresh.isEnabled() && !refresh.isShown();
+    }
+
     private void send(String value) {
         int input = chatId("chat_input");
-        int refresh = chatId("chat_refresh");
         int send = chatId("chat_send");
         int body = chatId("message_body");
-        await("chat input", () -> visible(input) && enabled(refresh));
+        await("chat input", this::chatReady);
         test.runOnMainSync(() -> ((TextView) root().findViewById(input)).setText(value));
-        click(send);
+        await("send when ready", () -> visible(send) && enabled(send) && root().findViewById(send).performClick());
         await("sent " + value, () -> hasText(root(), body, value));
         int meta = chatId("message_meta");
         int sendingId = activity.getResources().getIdentifier("chat_sending", "string", activity.getPackageName());
@@ -243,6 +249,7 @@ final class ContactsDeviceFlow {
         String sending = activity.getString(sendingId);
         String failed = activity.getString(failedId);
         await("server accepted " + value, () -> hasText(root(), body, value)
+                && RetryProbe.delivered(root().findViewById(R.id.chat_list), value, null)
                 && !hasText(root(), meta, sending) && !hasText(root(), meta, failed));
     }
 

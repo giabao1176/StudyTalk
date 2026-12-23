@@ -52,6 +52,7 @@ public final class GroupRealtime {
     private final Executor main;
     private final Consumer<State> observer;
     private java.util.function.BiConsumer<String, Boolean> chatObserver;
+    private Consumer<String> readObserver;
     private Consumer<String> feedObserver;
     private java.util.function.BiConsumer<String, String> callObserver;
 
@@ -60,6 +61,8 @@ public final class GroupRealtime {
     public void onProfile(java.util.function.BiConsumer<String, Long> observer) { profileObserver = observer; }
 
     public void onFeed(Consumer<String> observer) { feedObserver = observer; }
+
+    public void onRead(Consumer<String> observer) { readObserver = observer; }
 
     public void onChat(java.util.function.BiConsumer<String, Boolean> observer) {
         chatObserver = observer;
@@ -228,7 +231,13 @@ public final class GroupRealtime {
                     return;
                 }
                 boolean removed = "group.invalidated".equals(event.type);
-                if (removed || "chat.message".equals(event.type) || "chat.read".equals(event.type)) {
+                if ("chat.read".equals(event.type)) {
+                    main.execute(() -> {
+                        if (generation == ticket && readObserver != null) readObserver.accept(event.conversationId);
+                    });
+                    return;
+                }
+                if (removed || "chat.message".equals(event.type)) {
                     main.execute(() -> {
                         if (generation == ticket && chatObserver != null) {
                             chatObserver.accept(event.conversationId, removed);

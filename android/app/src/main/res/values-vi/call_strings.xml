@@ -1,7 +1,5 @@
 <resources>
     <string name="call_title">Cuộc gọi thoại</string>
-    <string name="call_subtitle">StudyTalk</string>
-    <string name="call_avatar">ST</string>
     <string name="call_connecting">Đang kết nối cuộc gọi…</string>
     <string name="call_waiting">Đang chờ người khác tham gia</string>
     <string name="call_count">Người tham gia: %1$d / 4</string>

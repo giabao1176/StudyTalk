@@ -1,6 +1,6 @@
 # Thống nhất giao diện StudyTalk
 
-Thư mục này dùng để nhóm cùng quyết định phong cách giao diện trước khi các bạn phát triển từng màn hình. Không có thiết kế cuối cùng nào đã được duyệt.
+Giao diện [Loop 4.0](quy-uoc.md) đã vào `main` qua PR #17 ngày 23/12/2026. Các bản thiết kế cũ được giữ để đối chiếu.
 
 ## Các tài liệu
 

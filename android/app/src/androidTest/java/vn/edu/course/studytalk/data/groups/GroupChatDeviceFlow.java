@@ -151,7 +151,10 @@ final class GroupChatDeviceFlow {
 
     private void send(String body) {
         ui.test.runOnMainSync(() -> ui.set(R.id.chat_input, body));
-        ui.click(R.id.chat_send);
+        ui.await("send when ready", () -> {
+            View send = ui.root().findViewById(R.id.chat_send);
+            return send.isShown() && send.isEnabled() && send.performClick();
+        });
         ui.await("input cleared", () -> ui.text(R.id.chat_input, ""));
     }
 
@@ -174,6 +177,7 @@ final class GroupChatDeviceFlow {
 
     private void history(String last, int count) {
         ui.await("history count " + count, () -> rows() == count && contains(ui.root(), last)
+                && RetryProbe.delivered(ui.root().findViewById(R.id.chat_list), last, null)
                 && !ui.visible(R.id.chat_progress) && !ui.visible(R.id.retry));
     }
 
@@ -318,10 +322,8 @@ final class GroupChatDeviceFlow {
         pause("create-c");
         ui.await("live C group", () -> ui.text(R.id.group_name, "Nhóm của Chi") && ui.ready());
         pause("revoke");
-        ui.await("session revoked", () -> !ui.visible(R.id.empty_groups) && !ui.visible(R.id.group_name)
-                && ui.visible(R.id.groups_status) && !ui.root().findViewById(R.id.open_create_group).isEnabled());
-        pause("revoked");
         loginRequired();
+        pause("revoked");
     }
 
     private void rotateDraft() throws Exception {
@@ -359,18 +361,22 @@ final class GroupChatDeviceFlow {
         pause("caught-up");
         ui.await("offline again", () -> ui.text(R.id.chat_notice, ui.string(R.string.chat_offline)));
         send(RETRY);
-        ui.await("retry offered", () -> ui.visible(R.id.retry));
+        String[] queuedId = new String[1];
+        ui.await("persisted in Room", () -> {
+            queuedId[0] = RetryProbe.queuedId(ui.root().findViewById(R.id.chat_list), RETRY);
+            return queuedId[0] != null;
+        });
         showLatest();
-        ui.await("retry on screen", this::retryVisible);
-        String[] failedId = new String[1];
-        ui.test.runOnMainSync(() -> failedId[0] = RetryProbe.failedId(ui.root().findViewById(R.id.chat_list)));
-        ui.signal("failed-id-" + failedId[0]);
+        ui.await("queued on screen", () -> contains(ui.root(), RETRY)
+                && ui.visible(R.id.discard) && !ui.visible(R.id.retry));
+        ui.signal("failed-id-" + queuedId[0]);
         pause("failed-send");
         ui.await("reconnected", () -> new ViewModelProvider(ui.activity)
                 .get(GroupRealtimeViewModel.class).state().getValue()
                 == GroupRealtime.State.SYNCED && !ui.visible(R.id.chat_progress));
         sync("10-b", () -> !ui.visible(R.id.chat_notice) && !ui.visible(R.id.chat_progress));
-        ui.click(R.id.retry);
+        ui.await("automatic delivery with original ID", () -> RetryProbe.delivered(
+                ui.root().findViewById(R.id.chat_list), RETRY, queuedId[0]));
         history(RETRY, 7);
         ui.test.runOnMainSync(() -> ui.set(R.id.chat_input, "Nháp phải được xóa"));
         pause("retried");
@@ -389,18 +395,8 @@ final class GroupChatDeviceFlow {
         pause("persisted");
         ui.test.runOnMainSync(() -> ui.set(R.id.chat_input, "Nháp trước khi hết hạn"));
         pause("expire");
-        ui.await("expired in room", () -> ui.text(R.id.chat_notice, ui.string(R.string.chat_login))
-                && !ui.visible(R.id.chat_input) && rows() == 0 && inputEmpty());
-        pause("expired");
         loginRequired();
-    }
-
-    private boolean retryVisible() {
-        RecyclerView list = ui.root().findViewById(R.id.chat_list);
-        RecyclerView.ViewHolder last = list.findViewHolderForAdapterPosition(rows() - 1);
-        if (last == null) return false;
-        View retry = last.itemView.findViewById(R.id.retry);
-        return retry != null && retry.isShown() && retry.getGlobalVisibleRect(new android.graphics.Rect());
+        pause("expired");
     }
 
     private boolean inputEmpty() {

@@ -54,6 +54,9 @@ public final class ChatFragment extends Fragment {
     private static final int DEFAULT_CACHED_ROWS = 8;
     private static final int TEXT_CACHED_ROWS = 16;
     private static final String FOLLOW_LATEST = "chat.followLatest";
+    private final android.view.ViewTreeObserver.OnWindowFocusChangeListener readFocus = focused -> {
+        if (focused) markVisibleMessage();
+    };
     private LiveData<List<OutboxItem>> outboxSource;
     private String observedAccount, observedRoom;
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
@@ -91,7 +94,15 @@ public final class ChatFragment extends Fragment {
         // The viewport is constrained by the screen and composer, independent of row heights.
         binding.chatList.setHasFixedSize(true);
         binding.chatList.setAdapter(adapter);
+        binding.chatList.getViewTreeObserver().addOnWindowFocusChangeListener(readFocus);
         binding.chatList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override public void onScrolled(@NonNull RecyclerView list, int dx, int dy) {
+                // scrollBy and the jump-to-latest action can move rows without changing scroll state.
+                if (model.id != null && list.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) {
+                    androidx.core.view.OneShotPreDrawListener.add(list, ChatFragment.this::markVisibleMessage);
+                }
+            }
+
             @Override public void onScrollStateChanged(@NonNull RecyclerView view, int state) {
                 if (state == RecyclerView.SCROLL_STATE_IDLE) markVisibleMessage();
             }
@@ -172,6 +183,10 @@ public final class ChatFragment extends Fragment {
         });
         realtime.chat().observe(getViewLifecycleOwner(), id -> {
             if (ChatViewModel.shouldRefreshForMessage(model.id, id)) model.load(false);
+        });
+        // Receipts affect the conversation list, never the open timeline or its composer.
+        realtime.read().observe(getViewLifecycleOwner(), id -> {
+            if (id != null && model.id == null) model.load(false);
         });
         realtime.removed().observe(getViewLifecycleOwner(), model::removed);
         realtime.state().observe(getViewLifecycleOwner(), status -> {
@@ -375,7 +390,7 @@ public final class ChatFragment extends Fragment {
                     }
                 });
             }
-            if (binding != null) binding.chatList.post(this::markVisibleMessage);
+            androidx.core.view.OneShotPreDrawListener.add(list, this::markVisibleMessage);
         });
     }
 
@@ -405,11 +420,15 @@ public final class ChatFragment extends Fragment {
         if (binding == null || adapter == null || model.id == null ||
                 !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
         LinearLayoutManager layout = (LinearLayoutManager) binding.chatList.getLayoutManager();
-        if (layout == null) return;
+        RecyclerView list = binding.chatList;
+        if (layout == null || !list.isShown() || !list.hasWindowFocus() || list.hasPendingAdapterUpdates()
+                || list.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) return;
         int first = layout.findFirstVisibleItemPosition();
         int last = layout.findLastVisibleItemPosition();
         if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) return;
         for (int position = last; position >= first; position--) {
+            View row = layout.findViewByPosition(position);
+            if (row == null || !row.getGlobalVisibleRect(new android.graphics.Rect())) continue;
             String id = adapter.messageIdAt(position);
             if (id != null) { model.markVisible(id); return; }
         }
@@ -426,6 +445,7 @@ public final class ChatFragment extends Fragment {
         paper = null;
         roomChrome = null;
         renderedRoom = null;
+        binding.chatList.getViewTreeObserver().removeOnWindowFocusChangeListener(readFocus);
         binding.chatList.setAdapter(null);
         if (outboxSource != null) outboxSource.removeObservers(getViewLifecycleOwner());
         outboxSource = null;
