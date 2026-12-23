@@ -1,7 +1,7 @@
 <resources>
     <string name="ac_login">Sign in</string>
     <string name="ac_register">Create account</string>
-    <string name="ac_profile">My profile</string>
+    <string name="ac_profile">Loop profile</string>
     <string name="ac_switch">Already registered? Sign in</string>
     <string name="ac_phone">Phone number</string>
     <string name="ac_name">Display name</string>
@@ -20,7 +20,7 @@
     <string name="ac_duplicate">This phone number is already registered.</string>
     <string name="ac_limit">Too many attempts. Wait a minute.</string>
     <string name="ac_saved">Changes saved.</string>
-    <string name="ac_unreachable">Cannot reach the StudyTalk server. Check the connection.</string>
+    <string name="ac_unreachable">Cannot reach the Loop server. Check the connection.</string>
     <string name="ac_storage">Could not access the protected session. Sign out and try again.</string>
     <string name="ac_server">The server could not process the request. Try again later.</string>
 </resources>

@@ -1,8 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/group_list"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:theme="@style/Theme.StudyTalk.Groups"
-    android:clipToPadding="false"
-    android:padding="@dimen/study_space_medium" />
+    android:id="@+id/groups_swipe">
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/group_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:theme="@style/Theme.StudyTalk.Groups"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/study_space_medium"
+        android:paddingBottom="@dimen/study_space_medium" />
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

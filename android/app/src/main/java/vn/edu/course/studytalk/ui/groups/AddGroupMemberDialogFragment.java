@@ -14,6 +14,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import vn.edu.course.studytalk.ui.common.GlassDialog;
 
 import vn.edu.course.studytalk.R;
 import vn.edu.course.studytalk.data.groups.GroupCandidate;
@@ -32,7 +33,7 @@ public final class AddGroupMemberDialogFragment extends DialogFragment {
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         model = GroupsViewModel.from(requireParentFragment());
         id = requireArguments().getString(GroupInfoFragment.ARG_GROUP_ID);
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(
+        MaterialAlertDialogBuilder builder = new GlassDialog(
                 new ContextThemeWrapper(requireContext(), R.style.Theme_StudyTalk_Groups));
         DialogAddGroupMemberBinding form = DialogAddGroupMemberBinding.inflate(
                 getLayoutInflater().cloneInContext(builder.getContext()));

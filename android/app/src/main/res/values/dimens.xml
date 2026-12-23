@@ -1,0 +1,37 @@
+<resources>
+    <dimen name="study_space_xs">4dp</dimen>
+    <dimen name="study_space_small">8dp</dimen>
+    <dimen name="study_space_control">12dp</dimen>
+    <dimen name="study_space_medium">16dp</dimen>
+    <dimen name="study_space_large">24dp</dimen>
+    <dimen name="study_corner_card">18dp</dimen>
+    <dimen name="study_corner_control">16dp</dimen>
+    <dimen name="study_avatar">48dp</dimen>
+    <dimen name="study_avatar_compact">40dp</dimen>
+    <dimen name="study_touch">48dp</dimen>
+    <dimen name="study_bubble_gap">40dp</dimen>
+    <dimen name="study_editor_min_height">192dp</dimen>
+    <dimen name="study_search_preview">112dp</dimen>
+    <dimen name="emerald_nav_radius">32dp</dimen>
+    <dimen name="emerald_avatar">52dp</dimen>
+    <dimen name="emerald_photo">210dp</dimen>
+    <dimen name="emerald_chat_title">17sp</dimen>
+    <dimen name="emerald_title">28sp</dimen>
+    <dimen name="emerald_shadow">3dp</dimen>
+    <dimen name="emerald_split_width">540dp</dimen>
+    <dimen name="emerald_split_height">144dp</dimen>
+    <dimen name="loop_title">23sp</dimen>
+    <dimen name="loop_section">17sp</dimen>
+    <dimen name="loop_name">16sp</dimen>
+    <dimen name="loop_body">15sp</dimen>
+    <dimen name="loop_caption">13sp</dimen>
+    <dimen name="loop_time">12sp</dimen>
+    <dimen name="loop_dock_text">11sp</dimen>
+    <dimen name="loop_chip">12dp</dimen>
+    <dimen name="loop_field">18dp</dimen>
+    <dimen name="loop_sheet">26dp</dimen>
+    <dimen name="loop_bar">30dp</dimen>
+    <dimen name="loop_post_avatar">42dp</dimen>
+    <dimen name="loop_group_avatar">50dp</dimen>
+    <dimen name="loop_action_icon">20dp</dimen>
+</resources>

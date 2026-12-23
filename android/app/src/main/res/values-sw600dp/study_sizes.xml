@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="study_space_medium">24dp</dimen>
+    <dimen name="study_space_large">32dp</dimen>
+</resources>

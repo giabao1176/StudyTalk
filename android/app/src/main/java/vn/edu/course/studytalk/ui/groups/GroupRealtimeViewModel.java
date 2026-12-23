@@ -45,6 +45,10 @@ public final class GroupRealtimeViewModel extends AndroidViewModel {
 
     public LiveData<GroupRealtime.State> state() { return state; }
 
+    public void onProfile(java.util.function.BiConsumer<String, Long> callback) {
+        connection.onProfile(callback);
+    }
+
     public void onRejected(Runnable callback) { rejected = callback; }
 
     public void setActive(boolean active) {

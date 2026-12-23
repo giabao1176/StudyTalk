@@ -1,13 +1,13 @@
 <resources>
     <string name="chat_open">Open chat</string>
-    <string name="chat_login">Sign in on the Account tab to chat.</string>
-    <string name="chat_title">Conversations</string>
+    <string name="chat_login">Sign in to continue chatting.</string>
+    <string name="chat_title">Chat</string>
     <string name="chat_back">Back</string>
     <string name="chat_refresh">Refresh</string>
     <string name="chat_older">Earlier messages</string>
     <string name="chat_empty">No messages yet. Say hello!</string>
     <string name="chat_no_rooms">Start a chat from contacts or join a study group.</string>
-    <string name="chat_search">Search conversations</string>
+    <string name="chat_search">Search</string>
     <string name="chat_no_matches">No conversations match your search.</string>
     <string name="chat_new">Start a conversation from contacts</string>
     <string name="chat_preview">%1$s · %2$s · %3$s</string>

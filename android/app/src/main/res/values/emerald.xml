@@ -1,0 +1,10 @@
+<resources>
+    <string name="emerald_menu">Conversation options</string>
+    <string name="emerald_latest">Go to latest message</string>
+    <string name="emerald_preview">Preview unavailable. Tap to retry.</string>
+    <string name="emerald_loading">Loading photo…</string>
+    <string name="emerald_all">All</string>
+    <string name="emerald_groups">Groups</string>
+    <string name="emerald_direct">Personal</string>
+    <string name="emerald_file_meta">%1$s · %2$s</string>
+</resources>

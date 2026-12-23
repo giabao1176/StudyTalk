@@ -54,3 +54,8 @@ git merge origin/main
 ```
 
 Thay `ten-nhanh-cua-ban` bằng `thanh-hai`, `gia-huy`, `hieu-nhan` hoặc `thanh-nam`. Sau khi chỉnh giao diện, kiểm tra cả tiếng Việt/tiếng Anh, màn nhỏ, xoay ngang, chạy `gradlew.bat testDebugUnitTest lintDebug assembleDebug` và đính kèm ảnh chụp màn hình vào PR để thành viên khác review trước khi merge vào `main`.
+
+
+## Loop UI 2.0 · Bản thử tại StudyTalk-UI
+
+Phạm vi riêng của bản Loop do Nam yêu cầu, chưa xác nhận đã vào main. Dùng Material 3 DayNight, Java, XML và View Binding. Dock 5 mục theo thứ tự Trang chủ, Chat, AI, Nhóm, Hồ sơ, ẩn trong phòng tin và màn chi tiết. Danh bạ ở nút nổi Chat. Trang chủ mở biểu mẫu bằng bảng trượt. Nhóm chỉ quản lý nhóm học. Loop AI dùng tab riêng và giữ xác nhận trước khi chia sẻ. Chủ hồ sơ chọn ảnh bằng trình chọn ảnh hệ thống, bìa 2:1, avatar 1:1. Cài đặt lưu giao diện theo hệ thống, sáng hoặc tối. Tránh hiệu ứng mờ theo từng dòng, lấy ảnh thu nhỏ và giới hạn bộ nhớ theo phiên. Giữ cả tiếng Việt và tiếng Anh.

@@ -1,0 +1,21 @@
+<resources>
+    <string name="study_logout_title">Sign out of Loop?</string>
+    <string name="study_logout_detail">Sign in again to access your chats and study groups on this device.</string>
+    <string name="study_role_admin">Admin</string>
+    <string name="study_role_member">Member</string>
+    <string name="study_ask">What would you like to learn?</string>
+    <string name="study_try_explain">Why does the Moon change shape?</string>
+    <string name="study_try_quiz">Quiz me on Java inheritance</string>
+    <string name="study_try_summary">Room stores data locally. A DAO defines queries. An entity represents a table.</string>
+    <string name="study_ai">Loop AI</string>
+    <string name="study_today">Today</string>
+    <string name="study_feed_meta">%1$s  ·  %2$s</string>
+    <string name="study_share">Share</string>
+    <string name="study_start">Open assistant</string>
+    <string name="study_register_intro">Join your study community</string>
+    <string name="study_login_intro">Welcome back</string>
+    <string name="study_find">Find a classmate</string>
+    <string name="study_add_confirm">Save this contact?</string>
+    <string name="study_phone_short">Phone</string>
+    <string name="loop_slogan">Stay in the loop.</string>
+</resources>

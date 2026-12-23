@@ -7,6 +7,8 @@
     <application
         android:allowBackup="false"
         android:label="@string/app_name"
+        android:icon="@mipmap/ic_studytalk"
+        android:roundIcon="@mipmap/ic_loop_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.StudyTalk">
         <provider android:name="androidx.core.content.FileProvider"
@@ -15,7 +17,7 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/feed_file_paths" />
         </provider>
         <activity android:name=".ui.call.CallActivity" android:exported="false" />
-        <activity android:name=".ui.MainActivity" android:exported="true">
+        <activity android:name=".ui.MainActivity" android:exported="true" android:theme="@style/Theme.StudyTalk.Launch" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

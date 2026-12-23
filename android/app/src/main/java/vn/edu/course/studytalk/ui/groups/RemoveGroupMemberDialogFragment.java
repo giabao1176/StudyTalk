@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import vn.edu.course.studytalk.ui.common.GlassDialog;
 
 import java.util.List;
 
@@ -39,7 +40,7 @@ public final class RemoveGroupMemberDialogFragment extends DialogFragment {
         String groupId = requireArguments().getString(GroupInfoFragment.ARG_GROUP_ID);
         String memberId = requireArguments().getString(ARG_MEMBER_ID);
         List<GroupMembership> rows = model.members().getValue();
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(
+        MaterialAlertDialogBuilder builder = new GlassDialog(
                 new ContextThemeWrapper(requireContext(), R.style.Theme_StudyTalk_Groups))
                 .setTitle(R.string.groups_remove_title).setNegativeButton(R.string.groups_cancel, null);
         if (rows != null) {

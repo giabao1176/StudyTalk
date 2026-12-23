@@ -1,0 +1,5 @@
+<resources>
+    <!-- Semantic surfaces shared by the navigation, dialogs and editors. -->
+    <color name="study_toolbar">@color/study_glass_bar</color>
+    <color name="study_editor">@color/study_glass_top</color>
+</resources>

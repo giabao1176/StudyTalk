@@ -11,8 +11,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.function.Consumer;
 
 import vn.edu.course.studytalk.R;
+import vn.edu.course.studytalk.ui.profile.ProfileModel;
 import vn.edu.course.studytalk.data.contacts.SavedContact;
 import vn.edu.course.studytalk.databinding.ItemContactBinding;
+import vn.edu.course.studytalk.ui.common.StudyAvatar;
 
 final class ContactAdapter extends ListAdapter<SavedContact, ContactAdapter.Holder> {
     private final Consumer<SavedContact> onContactClick;
@@ -47,7 +49,8 @@ final class ContactAdapter extends ListAdapter<SavedContact, ContactAdapter.Hold
 
     @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
         SavedContact contact = getItem(position);
-        holder.binding.contactInitial.setText(ContactFilter.initialOf(contact.displayName));
+        ProfileModel.avatar(holder.binding.contactInitial, contact.userId, contact.displayName);
+        ProfileModel.link(holder.binding.contactName, contact.userId);
         holder.binding.contactName.setText(contact.displayName);
         holder.binding.contactPhone.setText(contact.phone);
         holder.binding.contactOpen.setContentDescription(holder.itemView.getContext().getString(

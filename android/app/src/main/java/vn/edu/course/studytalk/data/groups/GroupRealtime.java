@@ -35,8 +35,8 @@ public final class GroupRealtime {
         int version;
         String type;
         String conversationId;
-        String postId;
-        String callId;
+        String postId, userId, callId;
+        long updatedAt;
     }
 
     private static final int MAX_DELAY_SECONDS = 30;
@@ -56,6 +56,8 @@ public final class GroupRealtime {
     private java.util.function.BiConsumer<String, String> callObserver;
 
     public void onCall(java.util.function.BiConsumer<String, String> observer) { callObserver = observer; }
+    private java.util.function.BiConsumer<String, Long> profileObserver;
+    public void onProfile(java.util.function.BiConsumer<String, Long> observer) { profileObserver = observer; }
 
     public void onFeed(Consumer<String> observer) { feedObserver = observer; }
 
@@ -206,6 +208,14 @@ public final class GroupRealtime {
                     return;
                 }
                 if (event == null || event.version != 1 || event.type == null) return;
+                if ("profile.changed".equals(event.type)) {
+                    if (!GroupSession.validId(event.userId) || event.updatedAt <= 0) return;
+                    main.execute(() -> {
+                        if (generation == ticket && profileObserver != null)
+                            profileObserver.accept(event.userId, event.updatedAt);
+                    });
+                    return;
+                }
                 if ("feed.changed".equals(event.type)) {
                     if (!GroupSession.validId(event.postId)) return;
                     main.execute(() -> { if (generation == ticket && feedObserver != null) feedObserver.accept(event.postId); });

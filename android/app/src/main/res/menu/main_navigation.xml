@@ -1,7 +1,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/nav_feed" android:icon="@drawable/ic_nav_feed" android:title="@string/nav_feed" />
-    <item android:id="@+id/nav_account" android:icon="@drawable/ic_nav_account" android:title="@string/nav_account" />
-    <item android:id="@+id/nav_contacts" android:icon="@drawable/ic_nav_contacts" android:title="@string/nav_contacts" />
     <item android:id="@+id/nav_chat" android:icon="@drawable/ic_nav_chat" android:title="@string/nav_chat" />
+    <item android:id="@+id/nav_ai" android:icon="@drawable/ic_nav_ai" android:title="@string/nav_ai" />
     <item android:id="@+id/nav_groups" android:icon="@drawable/ic_nav_groups" android:title="@string/nav_groups" />
+    <item android:id="@+id/nav_account" android:icon="@drawable/ic_nav_account" android:title="@string/nav_account" />
 </menu>

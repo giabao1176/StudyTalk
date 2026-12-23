@@ -30,7 +30,7 @@
     <string name="groups_creation_note">Bạn sẽ là quản trị viên. Mở thông tin nhóm để thêm thành viên bằng số điện thoại.</string>
     <string name="groups_add_member">Thêm thành viên</string>
     <string name="groups_lookup_hint">Số điện thoại</string>
-    <string name="groups_lookup_help">Nhập đầy đủ số điện thoại dùng để đăng ký StudyTalk.</string>
+    <string name="groups_lookup_help">Nhập đầy đủ số điện thoại dùng để đăng ký Loop.</string>
     <string name="groups_lookup_invalid">Nhập 10 chữ số bắt đầu bằng 0.</string>
     <string name="groups_lookup_button">Tìm tài khoản</string>
     <string name="groups_lookup_empty">Không tìm thấy tài khoản có thể thêm. Người này có thể đã ở trong nhóm.</string>

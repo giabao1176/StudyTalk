@@ -1,31 +1,36 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
     android:theme="@style/Theme.StudyTalk.Groups">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:focusableInTouchMode="true"
         android:orientation="vertical"
         android:padding="@dimen/study_space_medium">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-
+            <ImageButton
+                android:id="@+id/contacts_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_ai_back"
+                android:contentDescription="@string/loop_back"
+                app:tint="@color/study_primary" />
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/contacts_title"
-                android:textAppearance="@style/GroupsTitle" />
-
+                android:textAppearance="@style/EmeraldTitle"
+                android:textSize="28sp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_retry"
                 style="@style/GroupsIcon"
@@ -33,15 +38,6 @@
                 android:tooltipText="@string/contacts_retry"
                 app:icon="@drawable/ic_study_refresh" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
-            android:text="@string/contacts_subtitle"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="@color/study_secondary" />
-
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/contacts_progress"
             android:layout_width="match_parent"
@@ -49,58 +45,77 @@
             android:layout_marginTop="@dimen/study_space_small"
             android:indeterminate="true"
             android:visibility="gone" />
-
         <TextView
             android:id="@+id/contacts_banner"
             style="@style/GroupsNotice"
             android:visibility="gone" />
-
         <com.google.android.material.card.MaterialCardView
             style="@style/GroupsCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_medium">
-
+            android:layout_marginTop="8dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="@color/study_card"
+            app:cardCornerRadius="22dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/study_space_medium">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/phone_box"
-                    style="@style/GroupsField"
+                android:padding="@dimen/study_space_control">
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/contacts_phone_hint">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/phone_input"
-                        android:layout_width="match_parent"
+                    style="@style/StudyStrong"
+                    android:text="@string/study_find"
+                    android:layout_marginBottom="@dimen/study_space_small" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/phone_box"
+                        style="@style/StudySearch"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:autofillHints="phone"
-                        android:inputType="phone"
-                        android:maxLength="10" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/button_search"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/study_space_small"
-                    android:text="@string/contacts_search"
-                    app:icon="@drawable/ic_study_search"
-                    app:iconGravity="textStart" />
-
+                        android:hint="@string/study_phone_short"
+                        android:layout_weight="1"
+                        app:startIconDrawable="@drawable/ic_study_phone">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/phone_input"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="phone"
+                            android:inputType="phone"
+                            android:maxLength="10"
+                            android:imeOptions="actionSearch"
+                            android:contentDescription="@string/contacts_phone_hint"
+                            android:tooltipText="@string/contacts_subtitle" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/button_search"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        app:icon="@drawable/ic_study_search"
+                        app:iconGravity="textStart"
+                        style="@style/GroupsIcon"
+                        android:layout_marginStart="@dimen/study_space_small"
+                        android:padding="0dp"
+                        android:contentDescription="@string/contacts_search"
+                        android:tooltipText="@string/contacts_search"
+                        app:iconPadding="0dp"
+                        app:iconTint="@color/study_on_primary"
+                        app:backgroundTint="@color/study_primary"
+                        app:cornerRadius="24dp" />
+                </LinearLayout>
                 <TextView
                     android:id="@+id/search_status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/study_space_small"
                     android:accessibilityLiveRegion="polite"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textAppearance="@style/StudyCaption"
                     android:textColor="@color/study_secondary" />
-
                 <TextView
                     android:id="@+id/search_result"
                     android:layout_width="match_parent"
@@ -109,7 +124,6 @@
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="@color/study_text"
                     android:visibility="gone" />
-
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_add"
                     android:layout_width="match_parent"
@@ -118,39 +132,37 @@
                     android:enabled="false"
                     android:text="@string/contacts_add"
                     app:icon="@drawable/ic_study_plus"
-                    app:iconGravity="textStart" />
+                    app:iconGravity="textStart"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_conversations"
             style="@style/GroupsSecondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_medium"
+            android:layout_marginTop="@dimen/study_space_small"
             android:text="@string/conversations_title"
-            app:icon="@drawable/ic_study_people"
-            app:iconGravity="textStart" />
-
+            app:icon="@drawable/ic_nav_chat"
+            app:iconGravity="textStart"
+            app:cornerRadius="24dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_medium"
+            android:layout_marginTop="12dp"
             android:text="@string/contacts_list_title"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="@color/study_text" />
-
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/contact_filter_box"
-            style="@style/GroupsField"
+            style="@style/StudySearch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
+            android:layout_marginTop="4dp"
             android:hint="@string/contacts_filter_hint"
             android:visibility="gone"
             app:endIconMode="clear_text"
             app:startIconDrawable="@drawable/ic_study_search">
-
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/contact_query"
                 android:layout_width="match_parent"
@@ -158,7 +170,6 @@
                 android:imeOptions="actionDone"
                 android:inputType="text" />
         </com.google.android.material.textfield.TextInputLayout>
-
         <TextView
             android:id="@+id/empty_contacts"
             android:layout_width="match_parent"
@@ -166,13 +177,16 @@
             android:layout_marginTop="@dimen/study_space_small"
             android:text="@string/contacts_empty"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="@color/study_secondary" />
-
+            android:textColor="@color/study_secondary"
+            app:drawableTopCompat="@drawable/loop_empty_contacts"
+            android:drawablePadding="10dp"
+            android:gravity="center"
+            android:padding="@dimen/study_space_medium" />
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/contact_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/study_space_small"
+            android:layout_marginTop="4dp"
             android:clipToPadding="false"
             android:nestedScrollingEnabled="false" />
     </LinearLayout>
